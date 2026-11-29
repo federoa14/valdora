@@ -97,5 +97,14 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Promesas que se cobran y palabra del legislador; lo que se saca del Ejecutivo depende del peso y del tema; la jefatura del bloque es más estable con más peso
 - [x] Hitos en la trayectoria (obras inauguradas, presidencias de comisión, figura del Congreso) y pruebas automáticas nuevas
 
+## Etapa 13: v0.14 — Ciclo político y realismo argentino
+- [x] Estudio del juego contra la política argentina 1983-hoy (informe aparte con brechas e ideas priorizadas)
+- [x] `js/ciclo.js`: etapas del mandato (luna de miel, año electoral, pato rengo, reelección o delfín) que mueven el apoyo en el Congreso (modelo simple y motor legislativo) y la velocidad de las causas judiciales
+- [x] Calendario social: diciembres calientes (aguinaldo, salario real, pobreza), verano tranquilo, marzo de paritarias y clases; acuartelamiento policial con saqueos en diciembre
+- [x] Desempate del vicepresidente en el Senado (art. 57) en las dos máquinas de votación, con "voto no positivo" si está enfrentado
+- [x] Borocotazos y rupturas del bloque oficialista en Diputados (las bancas siempre suman 257)
+- [x] Nueve expedientes nuevos del presidente y uno del intendente; candidaturas testimoniales que suman en el medio término
+- [x] Pruebas automáticas: etapas, desempate, conservación de bancas, todas las opciones de los expedientes nuevos y partidas viejas sin el estado nuevo
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)

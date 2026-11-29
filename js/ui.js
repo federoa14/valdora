@@ -46,6 +46,7 @@ function renderEstado() {
     const etM = etiquetaMes(S.mes || 1);
     el.innerHTML = `
       <span class="pill">${etM} de 48</span>
+      ${typeof etapaMandato === "function" ? `<span class="pill" title="${esc(etapaMandato().desc)}">${esc(etapaMandato().nombre)}</span>` : ""}
       <span class="pill">Imagen <b>≈${Math.round(imagenPublicada())}%</b></span>
       <span class="pill">Inflación <b>${fmt(S.ind.inflacion)}%</b> mensual</span>
       <span class="pill">Tensión <b>${Math.round(S.ind.tension)}</b></span>
@@ -426,6 +427,7 @@ function renderGobierno() {
       <table class="tally"><tr><th>Cargo</th><th>Titular</th><th>Capacidad</th><th>Desgaste</th></tr>
       ${S.gabinete.map(m => `<tr><td>${m.cargo}</td><td>${esc(m.nombre)}</td><td>${m.comp}/10</td><td>${m.desgaste}</td></tr>`).join("")}</table>
       <p class="small muted">Vicepresidente: <b>${esc(S.vice.nombre)}</b>, lealtad ${Math.round(S.vice.lealtad)}/100${S.vice.lealtad < 30 ? " (su sector vota con libertad de acción en el Senado)" : ""}.${S.delegacion > 0 ? ` Facultades delegadas por ${S.delegacion} trimestres más.` : ""}${S.enDefault ? " El país está en default." : ""}</p>
+      ${typeof textoCiclo === "function" && textoCiclo() ? `<p class="small muted">${textoCiclo()}</p>` : ""}
       <h3 style="margin-top:12px">Factores de poder</h3>
       <p class="small muted">Debajo de 25 pasan a la acción en tu contra; arriba de 75 te ayudan. Se mueven con tus decisiones y con la economía.</p>
       ${ACTORES.map(a => { const pc = S.percepcion && S.percepcion[a.id]; return pc ? barra(a.nombre, pc.v).replace(`<span class="v">${Math.round(pc.v)}</span>`, `<span class="v">${rango(pc.v, pc.sd * 0.6)}</span>`) : barra(a.nombre, S.actoresRel[a.id]); }).join("")}
