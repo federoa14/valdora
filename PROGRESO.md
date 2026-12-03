@@ -113,7 +113,13 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Menú con tamaño de letra (A−/A+), alto contraste y opción de apagar las explicaciones; se guardan en el navegador
 - [x] Frente de Trabajadores pasa a naranja para no confundirse con la Unión Republicana
 
-## Etapa 16: v0.17 — Ciclo político y realismo argentino
+## Etapa 16: v0.17 — Que tenga alma (paquete C de Referentes y Diseño)
+- [x] `js/ui_alma.js`: retratos generados por código (SVG, sin imágenes) para candidatos, funcionarios y el asesor
+- [x] Expedientes en formato carta: quién te lo trae, la cita y, en cada opción, una pista sin números de qué se mueve (indicadores, grupos sociales, factores de poder, consecuencias diferidas)
+- [x] Termómetro de tensión social en la barra (Calma, Malestar, Protestas, Crisis, Estallido) y borde rojizo cuando la calle se calienta
+- [x] La voz del Operador: un comentario con ironía rioplatense en cada resumen del mes, según cómo vas
+
+## Etapa 17: v0.18 — Ciclo político y realismo argentino
 - [x] Estudio del juego contra la política argentina 1983-hoy (informe aparte con brechas e ideas priorizadas)
 - [x] `js/ciclo.js`: etapas del mandato (luna de miel, año electoral, pato rengo, reelección o delfín) que mueven el apoyo en el Congreso (modelo simple y motor legislativo) y la velocidad de las causas judiciales
 - [x] Calendario social: diciembres calientes (aguinaldo, salario real, pobreza), verano tranquilo, marzo de paritarias y clases; acuartelamiento policial con saqueos en diciembre
