@@ -119,6 +119,16 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Termómetro de tensión social en la barra (Calma, Malestar, Protestas, Crisis, Estallido) y borde rojizo cuando la calle se calienta
 - [x] La voz del Operador: un comentario con ironía rioplatense en cada resumen del mes, según cómo vas
 
+## Etapa 17: v0.18 — Mecánicas electorales del Departamento de Historia
+- [x] `js/historia_elec.js` y `js/ui_historia.js`
+- [x] Voto bronca (1.3): confianza en los partidos según la época (2001 arranca en 25); debajo de 45 los partidos tradicionales pierden y lo nuevo o antisistema gana, sobre todo entre los jóvenes; los escándalos la bajan
+- [x] Pacto de balotaje (2.18): ofrecer ministerios, un programa común o nada al que salió tercero; el traspaso depende de la afinidad ideológica
+- [x] Bajarse del balotaje (2.17): si saliste primero y las encuestas te dan 15 puntos abajo
+- [x] Coalición con línea roja (1.4): el socio del pacto entra al gobierno con lealtad; cruzar su línea roja en un expediente la baja 25 y debajo de 20 rompe y se lleva su bloque
+- [x] PASO de medio término (1.10): perder por más de 10 puntos dispara una corrida; ganar trae alivio en los mercados
+- [x] Entrega anticipada (1.6): al borde del estallido y sin legitimidad, elegir entre resistir, adelantar las elecciones (salida ordenada) o renunciar
+- [x] Pruebas automáticas de cada mecánica
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
 
