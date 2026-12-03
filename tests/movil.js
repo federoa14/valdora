@@ -79,6 +79,46 @@ async function sinDesborde(p, donde) {
     check(/Zona elegida/.test(await p.textContent("#avisoSR")), `${C.obj} campaña: el lector de pantalla no anuncia la zona`);
     check(await p.$$eval(".barra .track", ts => ts.every(t => t.getAttribute("aria-hidden") === "true")), `${C.obj} campaña: las barras de color no están ocultas al lector`);
     if (await p.isVisible("#fichaZona")) await p.click("#fichaZona .fz-cerrar");
+    // gestos: pellizcar y arrastrar el mapa grande, deslizar la ficha para cerrarla
+    await p.click(".bm-agrandar");
+    const gestos = await p.evaluate(async () => {
+      const espera = ms => new Promise(r => setTimeout(r, ms));
+      const cont = document.querySelector(".card.mapa-completo #mapa");
+      const r = cont.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 3;
+      const toque = (el, tipo, pts) => {
+        const ts = pts.map((q, i) => new Touch({ identifier: i, target: el, clientX: q[0], clientY: q[1] }));
+        el.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tipo === "touchend" ? [] : ts, targetTouches: tipo === "touchend" ? [] : ts, changedTouches: ts }));
+      };
+      const blanco = cont.querySelector("svg.mapa [data-prov]");
+      toque(blanco, "touchstart", [[cx - 20, cy], [cx + 20, cy]]);
+      toque(blanco, "touchmove", [[cx - 80, cy], [cx + 80, cy]]);
+      toque(blanco, "touchend", [[cx - 80, cy], [cx + 80, cy]]);
+      const zoom = UI.mapaZoom.s;
+      await espera(400);
+      // arrastre: no debe elegir zona
+      const antes = UI.provSel;
+      const otro = [...cont.querySelectorAll("svg.mapa [data-prov]")].find(x => x.dataset.prov !== antes);
+      toque(otro, "touchstart", [[cx, cy]]);
+      toque(otro, "touchmove", [[cx + 60, cy + 40]]);
+      toque(otro, "touchend", [[cx + 60, cy + 40]]);
+      otro.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await espera(50);
+      const eligioTrasArrastre = UI.provSel !== antes;
+      await espera(400);
+      // toque corto: abre la ficha; deslizarla hacia abajo la cierra
+      otro.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await espera(100);
+      const f = document.getElementById("fichaZona");
+      const abrio = !!f;
+      if (f) { const fr = f.getBoundingClientRect(); const cab = f.querySelector(".fz-cab"); toque(cab, "touchstart", [[fr.left + 50, fr.top + 10]]); toque(cab, "touchmove", [[fr.left + 50, fr.top + 160]]); toque(cab, "touchend", [[fr.left + 50, fr.top + 160]]); }
+      await espera(300);
+      return { zoom, eligioTrasArrastre, abrio, cerro: !document.getElementById("fichaZona") };
+    });
+    check(gestos.zoom > 1.5, `${C.obj} campaña: pellizcar no acerca el mapa (${gestos.zoom})`);
+    check(!gestos.eligioTrasArrastre, `${C.obj} campaña: arrastrar el mapa elige una zona sin querer`);
+    check(gestos.abrio, `${C.obj} campaña: después del zoom un toque no abre la ficha`);
+    check(gestos.cerro, `${C.obj} campaña: deslizar la ficha hacia abajo no la cierra`);
+    await p.click(".bm-agrandar");
     // Escape cierra el menú y devuelve el foco
     await p.click("#btnMenu"); await p.keyboard.press("Escape");
     check(await p.evaluate(() => document.getElementById("modal").classList.contains("oculto")), `${C.obj}: Escape no cierra el menú`);
@@ -110,6 +150,36 @@ async function sinDesborde(p, donde) {
     console.log(`${C.obj}: listo`);
     await ctx.close();
   }
+  // aplicación instalable: manifiesto, íconos y funcionamiento sin conexión (servido por http)
+  const fs = require("fs"), http = require("http");
+  const raiz = path.join(__dirname, "..");
+  const man = JSON.parse(fs.readFileSync(path.join(raiz, "manifest.webmanifest"), "utf8"));
+  check(man.icons.some(i => i.sizes === "512x512" && i.purpose === "maskable"), "manifiesto: falta ícono adaptable de 512");
+  for (const i of man.icons) check(fs.existsSync(path.join(raiz, i.src)), `manifiesto: falta ${i.src}`);
+  const tipos = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml" };
+  const srv = http.createServer((req, res) => {
+    let f = decodeURIComponent(req.url.split("?")[0]); if (f.endsWith("/")) f += "index.html";
+    const ruta = path.join(raiz, f);
+    if (!ruta.startsWith(raiz) || !fs.existsSync(ruta)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "Content-Type": tipos[path.extname(ruta)] || "application/octet-stream" }); fs.createReadStream(ruta).pipe(res);
+  }).listen(0);
+  const puerto = srv.address().port;
+  const ctxW = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const pw = await ctxW.newPage();
+  const errW = []; pw.on("pageerror", e => errW.push(e.message));
+  await pw.goto(`http://localhost:${puerto}/`);
+  const listo = await pw.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 8000))]));
+  check(listo, "aplicación: el service worker no se registró");
+  await pw.waitForTimeout(800);
+  await ctxW.setOffline(true);
+  await pw.reload();
+  check(await pw.isVisible("#bNueva"), "aplicación: sin conexión no abre la portada");
+  await pw.click("#bNueva");
+  check(await pw.isVisible("#bEmpezar"), "aplicación: sin conexión no carga el juego");
+  check(!errW.length, `aplicación: errores sin conexión: ${errW.slice(0, 3).join(" | ")}`);
+  await ctxW.close(); srv.close();
+  console.log("aplicación instalable: listo");
+
   await b.close();
   if (fallas.length) { console.error("FALLAS:\n- " + fallas.join("\n- ")); process.exit(1); }
   console.log("OK: interfaz del celular en los cuatro cargos.");

@@ -77,11 +77,29 @@ código ajeno: sólo los dos manejadores de deslizadores en `renderCrear` (`js/u
   instala Chromium y ejecuta `npm run movil` después de `npm test`; si falla,
   no se publica.
 
+## Cuarta tanda (aplicada)
+
+- **Valdora instalable.** `manifest.webmanifest`, íconos en `icons/` (el escudo
+  del juego, también en versión adaptable para Android) y `sw.js`. En Android o
+  Chrome aparece "Instalar Valdora en este dispositivo" en la portada; en el
+  iPhone, la pista para agregarlo desde Compartir. Instalado se abre a pantalla
+  completa y **funciona sin conexión**.
+- **Sin conexión, pero siempre al día.** El service worker pide primero a la red
+  y sólo usa la copia guardada si no hay conexión, así cada publicación llega
+  enseguida. La lista de archivos que guarda la lee del propio `index.html`:
+  cuando otro departamento agrega un script, no hay que tocar nada.
+- **Gestos en el mapa grande.** Pellizcar acerca (hasta 5×) manteniendo fijo el
+  punto entre los dedos, arrastrar con un dedo mueve el mapa y el doble toque
+  vuelve al tamaño normal. Un toque corto sigue eligiendo la zona; después de
+  arrastrar no se elige ninguna sin querer.
+- **Deslizar la ficha de zona hacia abajo la cierra.**
+- **`npm run movil` prueba todo esto**: el pellizco, que arrastrar no elija
+  zona, que deslizar cierre la ficha, el manifiesto con sus íconos y que el
+  juego abra y arranque una partida sin conexión.
+
 ## Próximas propuestas
 
-1. **Gestos**: deslizar la ficha de zona hacia abajo para cerrarla y pellizcar
-   para hacer zoom en el mapa de barrios.
-2. **Modo un pulgar** en el despacho: las opciones de cada expediente como
+1. **Modo un pulgar** en el despacho: las opciones de cada expediente como
    tarjetas grandes que se eligen deslizando.
-3. **Instalable**: manifiesto y ícono para agregar Valdora a la pantalla de
-   inicio del celular y jugar a pantalla completa.
+2. **Avisos del mes en el celular instalado**: una notificación opcional cuando
+   hay expedientes urgentes sin resolver al volver al juego.
