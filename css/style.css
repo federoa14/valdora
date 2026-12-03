@@ -515,3 +515,15 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
   .tabs.portal-nav { flex-wrap: wrap !important; overflow: visible !important; }
 }
 @media (prefers-reduced-motion: reduce) { #fichaZona { animation: none; } }
+
+/* barra superior plegable y lectores de pantalla */
+.solo-lector { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.est-mas { display: none; }
+@media (max-width: 760px) {
+  #estado.est-plegado, #estado.est-abierto { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  #estado.est-plegado { flex-wrap: nowrap; }
+  #estado.est-abierto { flex-wrap: wrap; }
+  #estado .pill.est-oculta { display: none; }
+  #estado.est-plegado .pill { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .est-mas { display: inline-flex; align-items: center; cursor: pointer; color: var(--ink); background: var(--chip); font: inherit; font-weight: 700; flex: 0 0 auto; min-height: 30px; }
+}

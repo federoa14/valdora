@@ -174,6 +174,8 @@ const ENCUENTROS = {
   gobernadorPide: { sallago: [2, -2, 1] },
   paritariaDocente: { balbuena: [2, -2, -1] },
   concejalCambia: { pacheco: [2, -2, 0] },
+  paroPeseAumento: { balbuena: [-1, 3, -4] },   // sostener, conceder el 40%, retirar (expedientes de Economía)
+  retrocesoSalarial: { balbuena: [-3, 2, -3] },
 };
 
 function programarSecuela(id, en) {

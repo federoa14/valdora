@@ -128,6 +128,15 @@ function htmlEconomia() {
       ${kpi("PBI", "US$ " + n0(pbiUSD()) + " mil M", `${fmt(I.crecimiento)}% anual`)}
       ${kpi("Resultado primario", (prim > 0 ? "−" : "+") + fmt(Math.abs(prim)) + "% PBI", `Financiero: ${I.deficit > 0 ? "déficit " : "superávit "}${fmt(Math.abs(I.deficit))}%`, prim > 0 ? "up-bad" : "up-good")}
     </div>
+    ${typeof hacienda === "function" ? (() => { const H = hacienda(), G = S.gremios, dt = deficitTendencia();
+      const delta = (g, i, sal) => { const v = deficitTendencia(g, i, sal) - dt; return `<span class="small muted">${v > 0 ? "+" : "−"}${fmt(Math.abs(v), 2)} pp</span>`; };
+      const salD = n => (NIVEL_SALARIO[n].deficit - NIVEL_SALARIO[H.salarios].deficit);
+      return bloque("Hacienda: tablero rápido", `<p class="small">Si no cambiás nada, el déficit tiende a <b class="${dt > 3 ? "up-bad" : dt < 0 ? "up-good" : ""}">${dt > 0 ? "" : "superávit de "}${fmt(Math.abs(dt), 1)}% del PBI</b>. Al lado de cada botón, cuánto lo mueve.</p>
+        <div class="eco-grid">
+          <div class="campo"><label>Salarios públicos (docentes y estatales) <span class="muted small">vigente: ${NIVEL_SALARIO[H.salarios].t}</span></label><div class="row">${Object.entries(NIVEL_SALARIO).map(([k, n]) => `<button class="sec" data-salpub="${k}" ${k === H.salarios ? "disabled" : ""}>${n.t.split(" (")[0]} ${k === H.salarios ? "" : delta(0, 0, salD(k))}</button>`).join("")}</div><p class="small muted">Palabra del gobierno con los gremios: ${Math.round(G.palabra)}/100.${G.retrocesoMes != null && mesesDesde(G.retrocesoMes) <= 6 ? " Retrocediste un aumento hace poco: los gremios desconfían." : G.aumentoMes != null && mesesDesde(G.aumentoMes) <= 4 ? " El aumento reciente calma a la mayoría de los gremios." : ""} Retroceder un aumento ya dado tiene consecuencias.</p></div>
+          <div class="campo"><label>Impuestos <span class="muted small">presión ${S.impuestos > 0 ? "+" : ""}${S.impuestos}%</span></label><div class="row"><button class="sec" data-impmov="-4">Bajar ${delta(0, -4, 0)}</button><button class="sec" data-impmov="4">Subir ${delta(0, 4, 0)}</button></div><p class="small muted">Subir enfría la economía; bajar la reactiva. Un impuesto puntual nuevo va por ley.</p></div>
+          <div class="campo"><label>Gasto de todas las áreas</label><div class="row"><button class="sec" data-gasmov="-5">Recortar 5% ${delta(-5, 0, 0)}</button><button class="sec" data-gasmov="5">Ampliar 5% ${delta(5, 0, 0)}</button></div><p class="small muted">Para mover un área sola, usá Presupuesto.</p></div>
+        </div>`); })() : ""}
     ${bloque("Banco Central", `
       <div class="eco-grid">
         <div class="campo"><label>Tasa de política monetaria</label><div class="row"><select id="ecoTasaModo">${opt("auto", "Automática (inflación + 4)", E.auto ? "auto" : "manual")}${opt("manual", "Manual", E.auto ? "auto" : "manual")}</select><input id="ecoTasa" type="number" min="0" step="5" value="${Math.round(E.tasa)}" style="width:90px"><button class="sec" id="ecoTasaOk">Fijar</button></div><p class="small muted">Tasa real alta: frena la inflación y el dólar, enfría la economía y encarece las letras. Tasa real negativa: todos se pasan al dólar.</p></div>
@@ -217,6 +226,9 @@ function bindGestion(rerender) {
   const rg = $("#ecoReg"); if (rg) rg.onchange = () => { $("#ecoRegDesc").textContent = REGIMENES[rg.value].desc; };
   const ro = $("#ecoRegOk"); if (ro) ro.onclick = () => resGestion("Régimen cambiario", cambiarRegimen($("#ecoReg").value), rerender);
   const co = $("#ecoCrawlOk"); if (co) co.onclick = () => { eco().crawl = R.clamp(+$("#ecoCrawl").value, 0, 30); eco().crawlAuto = false; rerender(); };
+  q("[data-salpub]", b => b.onclick = () => resGestion("Salarios públicos", fijarSalariosPublicos(b.dataset.salpub), rerender));
+  q("[data-impmov]", b => b.onclick = () => resGestion("Impuestos", moverImpuestos(+b.dataset.impmov), rerender));
+  q("[data-gasmov]", b => b.onclick = () => resGestion("Gasto público", moverGasto(+b.dataset.gasmov), rerender));
   const ein = $("#ecoIntervenir"); if (ein) ein.onclick = () => resGestion("Estadísticas", intervenirEstadisticas(), rerender);
   const eno = $("#ecoNormalizar"); if (eno) eno.onclick = () => resGestion("Estadísticas", normalizarEstadisticas(), rerender);
   q("[data-deval]", b => b.onclick = () => resGestion("Devaluación", devaluar(+b.dataset.deval), rerender));

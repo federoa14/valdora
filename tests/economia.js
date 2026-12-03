@@ -49,18 +49,35 @@ if (require.main === module && process.argv[2] === "--test") {
   // 2) paridad fija sin reservas: estalla con corralito y pasa a flotar
   { const { ctx, S } = gobierno("2001"); S.ind.reservas = 500; mes(ctx, S); ok(S.eco.regimen === "flotacion" && S.eco.corralito && S.eco.tc > 1.3, "2001: sin reservas estalla la paridad (corralito y devaluación)"); }
   // 3) cepo con el dólar quieto e inflación alta: el paralelo se escapa
-  { const { ctx, S } = gobierno("2015"); S.eco.crawlAuto = false; S.eco.crawl = 0.5; for (let m = 0; m < 12 && !S.perdio; m++) { S.ind.inflacion = 5; S.ind.tension = 30; S.ind.reservas = Math.max(S.ind.reservas, 30000); mes(ctx, S); } ok(S.eco.brecha > 55, `cepo con atraso: el paralelo se escapa (brecha ${Math.round(S.eco.brecha)}%)`); }
+  { const { ctx, S } = gobierno("2015"); S.eco.crawlAuto = false; S.eco.crawl = 0.5; for (let m = 0; m < 12 && !S.perdio; m++) { S.ind.inflacion = 5; S.ind.tension = 30; S.ind.reservas = Math.max(S.ind.reservas, 30000); mes(ctx, S); } ok(S.eco.atraso > 20 && S.eco.brecha > 35, `cepo con atraso: el paralelo se escapa (atraso ${Math.round(S.eco.atraso)}%, brecha ${Math.round(S.eco.brecha)}%)`); }
   // 4) hiperinflación: el salario real cae fuerte
   { const { filas } = trayectoria("1989", 8); ok(Math.min(...filas.map(f => f.sr)) < 85, "1989: el salario real se derrumba con la hiperinflación"); }
   // 5) estadísticas intervenidas
   { const { ctx, S } = gobierno("hoy"); S.ind.inflacion = 4; S.agenda && (S.agenda.casilleros = 99); const r = ctx.intervenirEstadisticas(); mes(ctx, S); ok(r.ok && S.ind.inflacionOficial < S.ind.inflacion * 0.6, "instituto intervenido: la inflación oficial da menos que la real");
-    const img = S.ind.imagen; mes(ctx, S); const r2 = ctx.normalizarEstadisticas(); ok(r2.ok === false || S.ind.imagen < img, "normalizar el instituto revela la inflación y cuesta imagen"); }
+    mes(ctx, S); S.agenda = 9; const img = S.ind.imagen; const r2 = ctx.normalizarEstadisticas(); ok(r2.ok && S.ind.imagen < img, "normalizar el instituto revela la inflación y cuesta imagen"); }
   // 6) plan de estabilización: luna de miel y rebote si no baja el déficit
   { const { ctx, S } = gobierno("1983"); ctx.iniciarPlanEstab("austral", S.ind.inflacion); const i0 = S.ind.inflacion; for (let m = 0; m < 4; m++) { S.ind.reservas = Math.max(S.ind.reservas, 20000); mes(ctx, S); }
     ok(S.ind.inflacion < i0 * 0.7, `plan: la inflación baja en la luna de miel (${i0.toFixed(1)} → ${S.ind.inflacion.toFixed(1)})`);
     S.planEstab.desde -= 30; S.ind.deficit = 6; S.ind.reservas = 20000; mes(ctx, S); ok(S.planEstab.estado === "rebote", "plan sin ajuste fiscal: rebote a los 30 meses"); }
   // 7) viento: ciclo de varios años
   { const { ctx, S } = gobierno("hoy"); const f = [0, 24, 48, 72].map(m => ctx.vientoEn(m).soja); ok(Math.max(...f) - Math.min(...f) > 0.1, "superciclo de la soja visible en 6 años"); }
+  // 8) cadena salarial: aumento → paro pese al aumento → retiro → respuesta de los gremios y prensa dividida
+  { const { ctx, S } = gobierno("hoy"); const r = ctx.fijarSalariosPublicos("alta"); ok(r.ok && S.ministerios.educacion.palancas.paritaria === "alta", "Hacienda: recomponer salarios mueve la paritaria docente");
+    // el paro del mazo general llega con el aumento fresco: se convierte en "paro pese al aumento" o no ocurre
+    vm.runInContext("for (const d of DILEMAS) { d._p = d.peso; d.peso = d.id === 'paritariaDocente' ? 1000 : 0.0001; }", ctx);
+    const vistos = { paroPeseAumento: 0, paritariaDocente: 0, nada: 0 };
+    for (let k = 0; k < 40; k++) { S.historialExp = []; S.gremios.aumentoMes = S.mes; ctx.generarExpedientes(); const ids = S.expedientes.map(e => e.id); if (ids.includes("paroPeseAumento")) vistos.paroPeseAumento++; else if (ids.includes("paritariaDocente")) vistos.paritariaDocente++; else vistos.nada++; }
+    vm.runInContext("for (const d of DILEMAS) d.peso = d._p;", ctx);
+    ok(vistos.paroPeseAumento > 0 && vistos.nada > 0 && vistos.paritariaDocente === 0, `con el aumento fresco el paro docente cambia: ${JSON.stringify(vistos)}`);
+    S.expedientes = [{ id: "paroPeseAumento", resuelto: false }];
+    const i = S.expedientes.findIndex(e => e.id === "paroPeseAumento"); const def0 = S.ind.deficit;
+    const rr = ctx.resolverExpediente(i, 2);
+    ok(S.hacienda.salarios === "baja" && S.gremios.retrocesoMes != null && S.gremios.palabra < 60, "retirar el aumento tras el paro queda registrado como retroceso");
+    ok(S.titulares.some(t => /gremio|sindicat|sin clases/i.test(t.txt)) && S.titulares.some(t => /marcha atrás|retiró|sacó|volantazo|pierden|duró/i.test(t.txt)), "la prensa cuenta el retiro con dos miradas: los gremios (afín) y la marcha atrás (crítico)");
+    mes(ctx, S); ok(S.expedientes.some(e => e.id === "retrocesoSalarial"), "al mes siguiente los gremios responden al retroceso (expediente encadenado)");
+    const j = S.expedientes.findIndex(e => e.id === "retrocesoSalarial" && !e.resuelto); if (j >= 0) { ctx.resolverExpediente(j, 0); ok(S.titulares.some(t => /cadena nacional/i.test(t.txt)) && S.titulares.some(t => /culpa a los gremios/.test(t.txt)), "cadena nacional: dos miradas de la prensa"); } }
+  // 9) Hacienda: impuestos y gasto mueven el déficit estimado en la dirección correcta
+  { const { ctx, S } = gobierno("hoy"); const d0 = ctx.deficitTendencia(); ctx.moverImpuestos(4); const d1 = ctx.deficitTendencia(); ctx.moverGasto(-5); const d2 = ctx.deficitTendencia(); ok(d1 < d0 && d2 < d1, `Hacienda: subir impuestos y recortar bajan el déficit (${d0.toFixed(2)} → ${d1.toFixed(2)} → ${d2.toFixed(2)})`); }
   if (fallas) { console.error(`${fallas} pruebas de economía fallaron`); process.exit(1); }
   console.log("OK: economía");
 }

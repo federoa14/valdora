@@ -35,13 +35,13 @@ const OBJETIVOS_JG = [
   { id: "inflacion", nombre: "bajar la inflación", re: /inflaci|precio|carestia|carestía|changuito|góndola|gondola/i, consulta: ["Economía", "Producción"],
     propuestas: [
       { t: "Acuerdo de precios con supermercados", d: "Canasta congelada por 90 días. Alivio inmediato, después rebota.", op: { ind: { inflacion: -0.8, imagen: 2 }, act: { industria: -4 }, dif: [{ en: 1, texto: "Termina el acuerdo de precios: los productos se remarcan de golpe.", ind: { inflacion: 0.6 } }] } },
-      { t: "Ajuste del gasto y tasa más alta", d: "Menos emisión y tasa positiva. Baja la inflación de verdad, pero enfría la economía.", op: { ind: { inflacion: -1.2, deficit: -0.4, crecimiento: -0.4, desempleo: 0.3 }, act: { mercados: 8, fmi: 6, cgt: -6 } } },
-      { t: "Bajar impuestos a los alimentos", d: "Sacar el IVA de la canasta básica: los precios bajan, la caja sufre.", op: { ind: { inflacion: -0.5, deficit: 0.3, pobreza: -0.4 }, grp: { informales: 0.1, jubilados: 0.1 } } },
+      { t: "Ajuste del gasto y tasa más alta", d: "Menos emisión y tasa positiva. Baja la inflación de verdad, pero enfría la economía.", op: { ind: { inflacion: -1.2, crecimiento: -0.4, desempleo: 0.3 }, act: { mercados: 8, fmi: 6, cgt: -6 } }, fn: ["moverGasto", -3], ver: { deficit: -1 } },
+      { t: "Bajar impuestos a los alimentos", d: "Sacar el IVA de la canasta básica: los precios bajan, la caja sufre.", op: { ind: { inflacion: -0.5, pobreza: -0.4 }, grp: { informales: 0.1, jubilados: 0.1 } }, fn: ["moverImpuestos", -2], ver: { deficit: 1 } },
     ] },
   { id: "empleo", nombre: "crear empleo", re: /empleo|desemple|trabajo|puestos|changa|laboral/i, consulta: ["Trabajo", "Producción", "Economía"],
     propuestas: [
       { t: "Obra pública en las provincias", d: "Rutas, viviendas y cloacas. Mucha mano de obra, mucho gasto.", op: { ind: { desempleo: -0.6, crecimiento: 0.3, deficit: 0.4 }, gob: 6, act: { cgt: 4 } } },
-      { t: "Rebaja de cargas para nuevos contratos", d: "Las pymes que contraten no pagan contribuciones por dos años.", op: { ind: { desempleo: -0.4, deficit: 0.15 }, act: { industria: 6 }, grp: { jovenes: 0.08 } } },
+      { t: "Rebaja de cargas para nuevos contratos", d: "Las pymes que contraten no pagan contribuciones por dos años.", op: { ind: { desempleo: -0.4 }, act: { industria: 6 }, grp: { jovenes: 0.08 } }, fn: ["moverImpuestos", -1], ver: { deficit: 1 } },
       { t: "Reforma laboral", d: "Contratos más flexibles e indemnizaciones con fondo de cese. Las empresas contratan más; la CGT para.", op: { ind: { desempleo: -0.5, tension: 4 }, act: { cgt: -20, industria: 10, mercados: 6 }, grp: { trabajadores: -0.15, empresarios: 0.15 } } },
     ] },
   { id: "pobreza", nombre: "bajar la pobreza", re: /pobre|hambre|comedor|indigen|plan social|asistencia|alimentar/i, consulta: ["Desarrollo Social", "Economía"],
@@ -54,7 +54,7 @@ const OBJETIVOS_JG = [
     propuestas: [
       { t: "Recorte de gastos de la política", d: "Menos cargos, autos oficiales y viajes. Simbólico: ahorra poco y suma imagen.", op: { ind: { deficit: -0.1, imagen: 2 }, grp: { media: 0.1 } } },
       { t: "Bajar subsidios a la energía", d: "Las tarifas suben, el Tesoro ahorra mucho.", op: { ind: { deficit: -0.6, inflacion: 0.6, imagen: -3, tension: 3 }, act: { fmi: 8, mercados: 5 }, grp: { media: -0.15 } } },
-      { t: "Congelar obra pública y vacantes del Estado", d: "Ahorro fuerte; los gobernadores y los estatales se enojan.", op: { ind: { deficit: -0.5, crecimiento: -0.2, desempleo: 0.2 }, gob: -8, grp: { estatales: -0.2 } } },
+      { t: "Congelar obra pública y vacantes del Estado", d: "Ahorro fuerte; los gobernadores y los estatales se enojan.", op: { ind: { crecimiento: -0.2, desempleo: 0.2 }, gob: -8, grp: { estatales: -0.2 } }, fn: ["moverGasto", -5], ver: { deficit: -1 } },
     ] },
   { id: "reservas", nombre: "juntar reservas", re: /reserva|d[oó]lar|divisa|banco central|cambi/i, consulta: ["Economía", "Cancillería"],
     propuestas: [
@@ -70,7 +70,7 @@ const OBJETIVOS_JG = [
     ] },
   { id: "educacion", nombre: "mejorar la educación", re: /educaci|escuela|docente|maestr|universid|alumno/i, consulta: ["Educación"],
     propuestas: [
-      { t: "Paritaria docente nacional", d: "Aumento a los docentes con fondos nacionales. Las clases empiezan.", op: { ind: { deficit: 0.2, tension: -2 }, grp: { estatales: 0.12, media: 0.05 } } },
+      { t: "Paritaria docente nacional", d: "Aumento a los docentes con fondos nacionales. Las clases empiezan.", op: { ind: { tension: -2 }, grp: { estatales: 0.12, media: 0.05 } }, fn: ["fijarSalariosPublicos", "alta"], ver: { deficit: 1 } },
       { t: "Plan de alfabetización", d: "Que todos los chicos lean a los 8 años. Resultados a largo plazo.", op: { ind: { deficit: 0.05 }, dif: [{ en: 3, texto: "Las primeras evaluaciones del plan de alfabetización salen bien: la prensa lo destaca.", ind: { imagen: 2 } }] } },
       { t: "Más fondos a las universidades", d: "La comunidad universitaria lo celebra.", op: { ind: { deficit: 0.1, imagen: 1 }, grp: { jovenes: 0.15, media: 0.05 } } },
     ] },
@@ -112,7 +112,7 @@ function ordenJefatura(texto) {
   // un jefe de gabinete capaz trae tres opciones; uno flojo, dos
   const comp = jg ? jg.comp : 6;
   const cuantas = comp >= 5 ? 3 : 2;
-  const props = obj.propuestas.slice(0, cuantas).map((p, i) => ({ i, t: p.t, d: p.d, op: p.op }));
+  const props = obj.propuestas.slice(0, cuantas).map((p, i) => ({ i, t: p.t, d: p.d, op: p.op, fn: p.fn || null, ver: p.ver || null }));
   S.ordenJG = { texto: t, objetivo: obj.id, nombre: obj.nombre, jg: jg ? jg.nombre : "Tu jefe de gabinete", consultados, propuestas: props, mes: S.mes, ejecutada: null };
   log(`Le ordenaste a la Jefatura de Gabinete: «${t}». Consultó a ${consultados.map(c => c.nombre).join(", ")} y trae ${props.length} propuestas para ${obj.nombre}.`, "info");
   return { ok: true, orden: S.ordenJG };
@@ -129,6 +129,10 @@ function ejecutarPropuestaJG(i) {
     const op = JSON.parse(JSON.stringify(p.op));
     if (op.ind) for (const k in op.ind) { const malo = ["inflacion", "desempleo", "pobreza", "deficit", "deuda", "inseguridad", "tension"].includes(k); const bueno = malo ? op.ind[k] < 0 : op.ind[k] > 0; if (bueno) op.ind[k] *= f; }
     const r = aplicarOpcion(op, { titulo: O.nombre });
+    // palancas de Hacienda del Departamento de Economía (impuestos, gasto, salarios): cambian la tendencia del déficit
+    let extra = "";
+    if (p.fn && typeof globalThis[p.fn[0]] === "function") { const rf = globalThis[p.fn[0]](p.fn[1]); if (rf && rf.msg) extra = rf.msg; }
+    if (extra) r.msg = `${r.msg || ""} ${extra}`.trim();
     O.ejecutada = i;
     if (typeof publicarBoletin === "function") publicarBoletin("resolucion", p.t, p.d, { organismo: "Jefatura de Gabinete de Ministros" });
     const msg = `Se pone en marcha: ${p.t}. ${r.msg || ""}`.trim();
