@@ -48,7 +48,7 @@ const PARTIDOS = {
          fuerza: { conurbano: 0, norte: 0.1, patagonia: 0, capital: 0.15, agro: 0.1, cuyo: 0.2 },
          interna: "dedo", lider: "El Profesor Gaspar Vilches", candidato: "Tomás Iriarte",
          desc: "Partido nuevo antisistema, liberal en economía, fuerte en redes." },
-  FT:  { id: "FT", nombre: "Frente de Trabajadores", corto: "FT", color: "#8b1a1a", ideo: 10,
+  FT:  { id: "FT", nombre: "Frente de Trabajadores", corto: "FT", color: "#f07c24", ideo: 10,
          fuerza: { conurbano: 0.05, norte: 0.1, patagonia: 0.1, capital: 0.05, agro: -0.2, cuyo: 0 },
          interna: "PASO", lider: "Mesa de dirección", candidato: "Elena Quiroga",
          desc: "Izquierda trotskista con piso fijo y movilización callejera." },

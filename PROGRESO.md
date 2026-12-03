@@ -107,7 +107,13 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/ui_vivo.js`: resumen del mes al terminar cada turno (qué cambió y lo que pasó), deltas ▲▼ y destello en la barra superior, modales con tono (buenas y malas noticias, escándalo, crisis) e ícono, números flotantes sobre el mapa tras cada acción de campaña
 - [x] Barras que crecen, modales con fundido, foco visible, barra superior en una sola fila en el celular; todo respeta "reducir movimiento"
 
-## Etapa 15: v0.16 — Ciclo político y realismo argentino
+## Etapa 15: v0.16 — Que se entienda (paquete B de Referentes y Diseño)
+- [x] `js/ui_entender.js`: glosario contextual (29 términos: D'Hondt, PASO, dictamen, ATN, insistencia, DNU…) que se explica al pasar el mouse, tocar o llegar con el teclado, y glosario completo en el Menú
+- [x] Tutorial de la primera campaña en 7 pasos, se puede saltar y reabrir desde el Menú
+- [x] Menú con tamaño de letra (A−/A+), alto contraste y opción de apagar las explicaciones; se guardan en el navegador
+- [x] Frente de Trabajadores pasa a naranja para no confundirse con la Unión Republicana
+
+## Etapa 16: v0.17 — Ciclo político y realismo argentino
 - [x] Estudio del juego contra la política argentina 1983-hoy (informe aparte con brechas e ideas priorizadas)
 - [x] `js/ciclo.js`: etapas del mandato (luna de miel, año electoral, pato rengo, reelección o delfín) que mueven el apoyo en el Congreso (modelo simple y motor legislativo) y la velocidad de las causas judiciales
 - [x] Calendario social: diciembres calientes (aguinaldo, salario real, pobreza), verano tranquilo, marzo de paritarias y clases; acuartelamiento policial con saqueos en diciembre
