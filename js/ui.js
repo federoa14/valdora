@@ -167,8 +167,10 @@ function renderCrear() {
       </div>
     </div>`;
   $("#iNombre").oninput = e => c.nombre = e.target.value;
-  $("#iIdeo").oninput = e => { c.ideo = +e.target.value; renderCrear(); };
-  document.querySelectorAll("[data-attr]").forEach(el => el.oninput = e => { c[el.dataset.attr] = +e.target.value; renderCrear(); });
+  // mientras se arrastra sólo se actualiza el número; al soltar se redibuja (redibujar en medio del arrastre lo corta en el celular)
+  $("#iIdeo").oninput = e => { c.ideo = +e.target.value; const l = e.target.previousElementSibling; if (l) l.textContent = l.textContent.replace(/\(\d+\)/, `(${c.ideo})`); };
+  $("#iIdeo").onchange = () => renderCrear();
+  document.querySelectorAll("[data-attr]").forEach(el => { el.oninput = e => { c[el.dataset.attr] = +e.target.value; const v = el.nextElementSibling; if (v) v.textContent = c[el.dataset.attr]; }; el.onchange = () => renderCrear(); });
   document.querySelectorAll("[data-era]").forEach(el => el.onclick = () => { c.era = el.dataset.era; renderCrear(); });
   document.querySelectorAll("[data-obj]").forEach(el => el.onclick = () => { c.objetivo = el.dataset.obj; renderCrear(); });
   if (c.objetivo === "gobernador" || c.objetivo === "intendente") bindSelectorTerritorio(c, renderCrear);

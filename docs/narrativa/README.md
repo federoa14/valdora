@@ -28,6 +28,35 @@ expediente tenga tres opciones, claves, actores, grupos y efectos que existan,
 que no haya ids repetidos, que cada decisión publique su titular y que el
 diario salga una vez por mes sin `undefined` ni `NaN`.
 
+## La prensa tiene memoria (etapa 2)
+
+Pedido de Federico: que cada decisión tenga consecuencias y que los medios las
+cuenten. `js/prensa.js` registra lo que hace el gobierno y reacciona:
+
+- **El caso docente.** Si diste la recomposición salarial y al mes llega el
+  paro, la prensa lo cuenta ("los gremios redoblan la apuesta"). Si después
+  retirás el aumento (bajando la paritaria o con "ofrecer 20% y descontar los
+  días"), sale con dos miradas: el medio afín dice que los gremios tiraron la
+  cuerda y se quedaron sin nada; el crítico habla de marcha atrás. Los gremios
+  se enojan y quedan encadenados un paro por tiempo indeterminado y, un
+  trimestre después, o se desgasta (los padres culpan a los gremios) o se
+  endurece (marcha federal educativa).
+- **Volantazos**: volver a la opción anterior de una política en pocos meses.
+- **Programas** que se lanzan y se dan de baja enseguida, o recortes de
+  programas históricos.
+- **Medidas** que se derogan a los pocos meses.
+- **Presupuesto**: partidas que suben y después bajan, o recortes fuertes.
+- **Factores de poder**: cuando la CGT para, el campo hace lockout o los
+  mercados corren, un medio culpa al actor y el otro al gobierno.
+- **Gobernador**: dar el aumento a los estatales y después ofrecer la mitad.
+
+Cómo se elige quién cuenta qué: el medio de línea editorial más cercana a tu
+ideología es el afín y el más lejano es el crítico. Cada uno mueve un poco a
+los grupos que lo leen (su alcance), y una buena relación con la prensa
+inclina la balanza. Nadie tiene la verdad: la sociedad escucha a los dos.
+
+Test: `tests/prensa.js`.
+
 ## Cómo sumar un expediente
 
 Agregalo a la lista del cargo en `NARRATIVA` (`js/narrativa.js`) con el mismo

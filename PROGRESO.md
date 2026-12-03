@@ -129,6 +129,10 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Entrega anticipada (1.6): al borde del estallido y sin legitimidad, elegir entre resistir, adelantar las elecciones (salida ordenada) o renunciar
 - [x] Pruebas automáticas de cada mecánica
 
+## Etapa 18: v0.19 — Órdenes al Jefe de Gabinete y áreas de control (pedido de Federico)
+- [x] `js/jefatura.js` y `js/ui_jefatura.js`: en la pestaña Jefatura de Gabinete el presidente escribe una orden con sus palabras; el Jefe de Gabinete la interpreta (13 objetivos: pesca ilegal y mar, multas y evasión, inseguridad, contrabando, inflación, empleo, pobreza, déficit, reservas, salud, educación, calle, imagen), consulta a los ministros del área por su nombre y vuelve con 2 o 3 propuestas (3 si es capaz) con la pista de impacto; ejecutar una ocupa 1 casillero y su capacidad escala los beneficios
+- [x] Expedientes de control: pesca ilegal en la milla 201, multas a grandes evasores y contrabando (presidente); pesca ilegal en el río y multas en las rutas (gobernador); fotomultas y bromatología (intendente)
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
 

@@ -271,7 +271,7 @@ button.chico { padding: 3px 8px; font-size: .78rem; margin: 2px 0; }
 [data-gest] span { display: block; margin-top: 3px; }
 
 /* ---------- Noche electoral ---------- */
-.noche { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,14,.9); backdrop-filter: blur(3px); overflow: auto; padding: 16px; }
+.noche { position: fixed; inset: 0; z-index: 85; background: rgba(2,6,14,.9); backdrop-filter: blur(3px); overflow: auto; padding: 16px; }
 .noche-caja { max-width: 1100px; margin: 0 auto; background: linear-gradient(180deg, #0c1a30, var(--bg2)); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
 .noche-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .noche-tit { font-family: var(--serif); font-size: 1.25rem; }
@@ -437,3 +437,54 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
 
 @media (max-width: 760px) { .termo-tubo { width: 48px; } }
 @media (prefers-reduced-motion: reduce) { .termo-estallido { animation: none; } .termo-nivel { transition: none; } }
+
+/* ---------- Órdenes al Jefe de Gabinete ---------- */
+.jg-orden { margin-bottom: 14px; border-color: rgba(201,165,76,.45); }
+.jg-form { gap: 8px; flex-wrap: nowrap; }
+.jg-form input { flex: 1 1 auto; min-width: 0; }
+.chip-ej { font-size: .78rem; padding: 4px 10px; border-radius: 999px; }
+.jg-respuesta { margin-top: 12px; }
+@media (max-width: 560px) { .jg-form { flex-wrap: wrap; } .jg-form button { width: 100%; } }
+/* ---------- Interfaz y móvil ---------- */
+/* foco visible también en tarjetas de opción hechas con div y en el mapa */
+.opcion[role=button]:focus-visible, .mapa .prov:focus-visible { outline: 3px solid var(--sel); outline-offset: 2px; }
+.mapa .prov:focus-visible { stroke: var(--sel); stroke-width: 2.5; outline: none; }
+
+/* pantallas táctiles: blancos de al menos 44px, sin zoom al escribir en iOS */
+@media (pointer: coarse) {
+  button, select, .opcion, .tabs button { min-height: 44px; }
+  input[type=text], input:not([type]), select, textarea { font-size: 16px; }
+  input[type=range] { height: 32px; }
+  input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; }
+  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; }
+}
+
+@media (max-width: 760px) {
+  /* tarjetas de opción a una columna: los estilos en línea fijan dos */
+  .crear .opciones { grid-template-columns: 1fr !important; }
+  /* en el modal, el botón para seguir queda siempre a la vista aunque haya tablas largas */
+  .modal-caja > .row:last-child { position: sticky; bottom: -20px; margin: 10px -20px -20px; padding: 10px 20px 14px; background: var(--panel); border-top: 1px solid var(--line); }
+  #modal { align-items: flex-end; padding: 8px; }
+  .modal-caja { max-height: 92vh; border-radius: 14px 14px 10px 10px; }
+  .modal-caja .opciones { grid-template-columns: 1fr !important; }
+}
+
+/* barra inferior del celular */
+#barraMovil { display: none; }
+@media (max-width: 760px) {
+  body.con-barra-movil { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  body.con-barra-movil #barraMovil { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(8,18,34,.97); border-top: 1px solid var(--gold); padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 24px rgba(0,0,0,.45); }
+  body.modal-abierto #barraMovil { display: none; }
+  .bm-zona { font-size: .78rem; color: var(--muted); padding: 0 4px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm-zona b { color: var(--ink); }
+  .bm-zona.bm-pulso b { animation: destelloBueno .8s ease-out 1; }
+  .bm-fila { display: flex; gap: 6px; align-items: stretch; }
+  .bm-salto { flex: 1 1 0; min-width: 0; padding: 6px 2px; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 44px; }
+  .bm-fin { flex: 0 0 auto; font-weight: 700; padding: 4px 12px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+  .bm-fin small { font-weight: 400; opacity: .85; font-size: .7rem; }
+  .bm-fin.bm-confirmar { background: var(--warn); color: #1a1406; }
+  /* el tutorial y los globos no quedan tapados por la barra */
+  body.con-barra-movil .tuto-globo { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  body.con-barra-movil .pie { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .bm-zona.bm-pulso b { animation: none; } }
