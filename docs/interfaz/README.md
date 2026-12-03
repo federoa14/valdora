@@ -97,6 +97,26 @@ código ajeno: sólo los dos manejadores de deslizadores en `renderCrear` (`js/u
   zona, que deslizar cierre la ficha, el manifiesto con sus íconos y que el
   juego abra y arranque una partida sin conexión.
 
+## Pantallas de economía (en curso con Economía)
+
+Federico pidió más decisiones económicas. Economía arma la lógica y el HTML; acá
+va que se lean y se usen bien en el celular y en la computadora:
+
+- **Deslizadores de presupuesto e impuestos** (`.slider-row` y `.eco-control`):
+  el valor cambia mientras arrastrás, hay botones − y + para mover la partida de
+  a un paso con el dedo, la partida que se aparta de lo heredado se marca en
+  dorado y el lector de pantalla dice el nombre y el valor.
+- **Tablas anchas** (ejecución presupuestaria, `.eco-tabla`): se deslizan de
+  costado dentro de su caja, con sombra que avisa que hay más, en vez de
+  romper la página.
+- **Tarjetas de empresas e inversiones** (`.eco-tarjeta`, dentro de
+  `.eco-tarjetas` o `.eco-grid`): una por fila en el celular.
+- **Barra superior plegada**: si los indicadores no entran enteros, se esconde el
+  de menor prioridad en vez de cortarlos con "…".
+- **La prueba `npm run movil`** recorre todas las pestañas de los cuatro cargos
+  (también las que se agreguen) y falla si alguna se sale del ancho del
+  celular; además prueba que el botón + cambie la partida.
+
 ## Próximas propuestas
 
 1. **Modo un pulgar** en el despacho: las opciones de cada expediente como

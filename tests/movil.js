@@ -129,6 +129,25 @@ async function sinDesborde(p, donde) {
     for (let i = 0; i < 6; i++) { const ok = await p.$("#modal:not(.oculto) button"); if (!ok) break; await ok.click(); await p.waitForTimeout(60); }
     await sinDesborde(p, `${C.obj} gobierno`);
     check(await p.isVisible("#barraMovil .bm-fin"), `${C.obj} gobierno: falta la barra inferior`);
+    // todas las pestañas (incluidas las nuevas de Economía) entran en el ancho del celular
+    for (const id of await p.$$eval(".tabs.portal-nav button, .tabs button[data-legtab]", bs => bs.map(x => x.dataset.tab || x.dataset.ltab || x.dataset.legtab))) {
+      await p.evaluate(id => { const x = document.querySelector(`[data-tab="${id}"], [data-ltab="${id}"], [data-legtab="${id}"]`); x && x.click(); }, id);
+      await p.waitForTimeout(60);
+      await sinDesborde(p, `${C.obj} pestaña ${id}`);
+    }
+    // presupuesto: el botón + sube la partida y el valor se ve al instante
+    const presu = await p.$('[data-tab="presupuesto"], [data-ltab="presupuesto"]');
+    if (presu) {
+      await presu.evaluate(x => x.click()); await p.waitForTimeout(100);
+      const fila = await p.$(".slider-row .ctl-paso:last-child");
+      check(!!fila, `${C.obj} presupuesto: faltan los botones − y +`);
+      if (fila) {
+        const antes = await p.evaluate(() => JSON.stringify([S.presupuesto, S.presLocal]));
+        await fila.click(); await p.waitForTimeout(150);
+        check(await p.evaluate(() => JSON.stringify([S.presupuesto, S.presLocal])) !== antes, `${C.obj} presupuesto: el botón + no cambia la partida`);
+      }
+      await sinDesborde(p, `${C.obj} presupuesto`);
+    }
     if (C.pestanas) {
       check(await p.isVisible(".grupos-nav"), `${C.obj} gobierno: faltan los grupos de pestañas`);
       const visibles = await p.$$eval(".tabs.portal-nav button", bs => bs.filter(b => b.offsetParent).length);
