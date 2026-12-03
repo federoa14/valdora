@@ -40,12 +40,27 @@ Diagnóstico hecho con `node tests/economia.js <era> 48`, que juega 4 años de g
 
 ## Pruebas
 
-`npm test` corre ahora también `tests/economia.js --test`: reservas y pobreza razonables en "hoy", estallido de la paridad sin reservas, brecha que se escapa con atraso, salario real en la hiperinflación, instituto intervenido, luna de miel y rebote del plan, y superciclo.
+`npm test` corre ahora también `tests/economia.js --test`: tablero de Hacienda, cadena salarial completa, reservas y pobreza razonables en "hoy", estallido de la paridad sin reservas, brecha que se escapa con atraso, salario real en la hiperinflación, instituto intervenido, luna de miel y rebote del plan, y superciclo.
+
+## Etapa 2: Hacienda simple y consecuencias encadenadas (pedido de Federico)
+
+**Tablero de Hacienda** (arriba de todo en Economía, `js/consecuencias.js`): tres controles con el efecto en el déficit al lado de cada botón y el déficit hacia el que tiende la economía si no se toca nada.
+- Salarios públicos: congelar, acompañar la inflación o recomponer. Mueve juntos la paritaria docente, la pauta salarial y el costo de los estatales.
+- Impuestos: subir o bajar 4 puntos de presión (≈ 0,9 puntos del PBI).
+- Gasto: recorte o ampliación pareja del 5% en todas las áreas.
+
+**Cadena salarial** (cada decisión deja memoria en los gremios, con su "palabra del gobierno" de 0 a 100):
+1. Recomponer salarios calma a la mayoría: durante 4 meses el paro docente es mucho menos probable.
+2. Si igual llega el paro, ahora es **"Paro docente pese al aumento"**: sostener lo dado, conceder el 40% (sienta precedente y otros gremios piden más) o **retirar la recomposición** ("con paro no hay aumento").
+3. Retirar un aumento dado en los últimos 6 meses es un **retroceso**: la palabra cae 25 puntos, la CGT se enoja y al mes siguiente llega **"Los gremios responden al retroceso"**: cadena nacional para explicar que el paro anuló la recomposición (la prensa afín lo cuenta como "los gremios hicieron retroceder el aumento" y la opositora como "el gobierno culpa a los gremios"), mesa con aumento escalonado, o descontar los días de paro.
+4. Con la palabra baja, los paros docentes son más probables durante el resto del mandato.
+
+Cada paso publica titulares de medios distintos según su afinidad (Narrativa puede sumar más voces con los campos `tit`/`med` y `tit2`/`med2`).
 
 ## Próximas propuestas
 
-1. Consecuencias encadenadas de las medidas salariales y fiscales (pedido de Federico: aumento docente → paro → reclamo → qué pasa si se retrocede).
-2. Panel simple de "Hacienda": subir o bajar salarios públicos, impuestos y gasto con un vistazo del déficit resultante.
-3. Corrida post-PASO y dólar "blue" en las encuestas de la campaña.
+1. Extender la cadena a la CGT (pauta general), jubilados y fuerzas de seguridad.
+2. El jefe de Gabinete como ventanilla: darle una orden ("bajá el déficit un punto") y que vuelva con 2 o 3 propuestas armadas con los ministros.
+3. Corrida post-PASO y dólar paralelo en las encuestas de la campaña.
 
 Fuentes de calibración: cotizaciones y riesgo país del 2 de diciembre de 2026 (canal26.com, totalnewsagency.com); intervención del INDEC 2007-2015 (chequeado.com); estudios de traslado a precios y salario real en Argentina (repositorio UCA, UCEMA).
