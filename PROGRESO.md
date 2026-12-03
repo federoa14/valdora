@@ -142,6 +142,7 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 ## Etapa 20: v0.21 — Ministerios actuales (pedido de Federico, con Economía)
 - [x] `js/ministerios_hoy.js`: nuevos Ministerio de Justicia (sistema acusatorio, cárceles, acceso a la justicia, antilavado; designación de jueces) y de Desregulación y Transformación del Estado (normas obsoletas, cierre de organismos, trámites digitales, compras abiertas; ritmo de la reforma), con nombres por época (Capital Humano y Seguridad Nacional en "hoy"; Modernización en 2015; Función Pública antes)
 - [x] Las decisiones de los ministerios suman señales al rumbo del gobierno (`registrarRumbo` de Economía); las partidas guardadas suman los ministerios nuevos solas
+- [x] `js/ui_empresas_tab.js`: pestaña propia "Empresas e inversiones" con el medidor del rumbo (dirección y congruencia) y vista previa del impacto (déficit, reservas, crecimiento, empleo) antes de confirmar cada acción sobre una empresa o cada inversión, sobre el motor de `js/empresas.js`
 
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
