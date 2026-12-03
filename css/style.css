@@ -392,3 +392,38 @@ body.alto-contraste .card, body.alto-contraste .opcion, body.alto-contraste .pil
 body.alto-contraste .mapa .prov { stroke-width: 1.1; }
 
 @media (prefers-reduced-motion: reduce) { .glos-pop, .tuto-globo { animation: none; } }
+
+/* ---------- Que tenga alma ---------- */
+.retrato { flex: 0 0 auto; border-radius: 50%; vertical-align: middle; }
+.barra .con-retrato { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.barra .con-retrato > span { min-width: 0; }
+
+/* expedientes en formato carta */
+.expediente.carta { position: relative; border-radius: 14px; padding: 14px 16px; background: linear-gradient(180deg, #13284a, var(--panel)); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.carta-quien { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.carta-quien b { font-size: .92rem; }
+.carta-cita { font-family: var(--serif); font-size: 1.02rem; border-left: 3px solid var(--gold); padding-left: 10px; color: var(--ink); }
+.chips-imp { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.chip-imp { font-size: .7rem; font-weight: 600; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip-imp.bueno { color: #6fe0a6; border-color: rgba(63,191,127,.45); }
+.chip-imp.malo { color: #ff9a8e; border-color: rgba(239,100,87,.45); }
+.chip-imp.diferido { color: var(--warn); border-color: rgba(227,166,59,.45); }
+
+/* termómetro de tensión social */
+.pill.termo { display: inline-flex; align-items: center; gap: 6px; }
+.termo-tubo { position: relative; display: inline-block; width: 70px; height: 8px; border-radius: 6px; background: var(--chip); overflow: hidden; }
+.termo-nivel { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: linear-gradient(90deg, #3fbf7f, #e3a63b 55%, #ef6457 85%, #ff2d2d); background-size: 70px 100%; transition: width .5s ease; }
+.termo-tubo i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(5,12,23,.7); }
+.termo-calma b { color: var(--good); } .termo-malestar b { color: #c7d36a; } .termo-protestas b { color: var(--warn); }
+.termo-crisis b, .termo-estallido b { color: var(--bad); }
+.termo-estallido { animation: latido 1.2s ease-in-out infinite; border-color: var(--bad); }
+@keyframes latido { 50% { box-shadow: 0 0 0 3px rgba(239,100,87,.35); } }
+body.tension-alta #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.25), inset 0 0 120px rgba(239,100,87,.12); border-radius: 6px; }
+body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), inset 0 0 160px rgba(239,100,87,.22); }
+
+/* el Operador */
+.operador { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(201,165,76,.08); border: 1px solid rgba(201,165,76,.35); }
+.operador span { font-family: var(--serif); font-style: italic; }
+
+@media (max-width: 760px) { .termo-tubo { width: 48px; } }
+@media (prefers-reduced-motion: reduce) { .termo-estallido { animation: none; } .termo-nivel { transition: none; } }
