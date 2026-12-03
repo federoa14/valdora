@@ -90,5 +90,13 @@ for (let i = 0; i < 6; i++) {
   c.resolverExpediente(0, 0); const n = S.titulares.length; c.resolverExpediente(0, 1);
   if (S.titulares.length !== n) mal("un expediente resuelto dos veces publicó dos titulares");
 }
+// geopolítica con países reales: los textos narrativos no usan los nombres ficticios viejos
+{
+  const viejos = /Federación del Norte|República Popular del Este|Unión Continental|Brasilia del Sur|Río Bravo do Sur|Fondo Monetario Mundial/;
+  for (const f of ["narrativa.js", "personajes.js", "diario.js", "prensa.js", "dilemas.js"]) {
+    const t = fs.readFileSync(path.join(J, f), "utf8"), m = t.match(viejos);
+    if (m) mal(`${f}: usa el país ficticio "${m[0]}"`);
+  }
+}
 if (errores.length) { console.error(errores.slice(0, 30).join("\n")); console.error(`FALLA: ${errores.length} problemas en el contenido narrativo.`); process.exit(1); }
 console.log(`OK narrativa: ${ctx.N.presidente.length + ctx.N.gobernador.length + ctx.N.intendente.length + ctx.N.legislador.length} expedientes nuevos, ${titulares} titulares y ${diarios} diarios verificados.`);
