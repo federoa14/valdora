@@ -64,7 +64,8 @@ function retiroAumentoDocente(como) {
   if (typeof moverActor === "function") moverActor("cgt", -12);
   aplicarEfectos({ tension: 3, legitimidad: -1 }, { estatales: -0.3 });
   anotarHecho({ tipo: "retiro", clave: "docentes", como });
-  diferir(1, "Los gremios docentes, a los que les retiraste la recomposición, lanzan un paro por tiempo indeterminado. La pelea por quién tiene la culpa sigue en los medios.", { tension: 3, imagen: -1 }, { cgt: -5 }, "Marcha atrás con los docentes");
+  // si existe el expediente de Economía "retrocesoSalarial", el paro llega como expediente y no como aviso
+  if (!(typeof DILEMAS !== "undefined" && DILEMAS.some(d => d.id === "retrocesoSalarial"))) diferir(1, "Los gremios docentes, a los que les retiraste la recomposición, lanzan un paro por tiempo indeterminado. La pelea por quién tiene la culpa sigue en los medios.", { tension: 3, imagen: -1 }, { cgt: -5 }, "Marcha atrás con los docentes");
   if (R.rand() < 0.5) diferir(2, "El paro docente se desgasta: la adhesión cae al 30% y los padres apuntan contra los gremios.", { tension: -3, imagen: 2 }, null, "Marcha atrás con los docentes");
   else diferir(2, "El paro docente se endurece: marcha federal educativa con apoyo de padres y estudiantes.", { tension: 3, imagen: -3 }, null, "Marcha atrás con los docentes");
   return dosMiradas(
