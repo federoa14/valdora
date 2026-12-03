@@ -186,8 +186,8 @@ const EVENTOS_GOB = [
     texto: "La CGT para el país contra el plan económico.", ef: { crecimiento: -0.2, imagen: -2, tension: 3 } },
   { id: "sequia", titulo: "Sequía histórica en la llanura", peso: 1.5,
     texto: "La cosecha cae un 30%. Menos dólares y menos recaudación.", ef: { reservas: -3000, crecimiento: -1, deficit: 0.3 } },
-  { id: "tasas", titulo: "La Federación del Norte sube sus tasas", peso: 1.5,
-    texto: "Los capitales vuelven al Norte. Sube el riesgo país.", ef: { reservas: -2000, inflacion: 0.5 } },
+  { id: "tasas", titulo: "La Reserva Federal de Estados Unidos sube las tasas", peso: 1.5,
+    texto: "Los capitales vuelven a Wall Street. Sube el riesgo país.", ef: { reservas: -2000, inflacion: 0.5 } },
   { id: "soja", titulo: "La soja vuela en Chicago", peso: 1.2,
     texto: "Los precios internacionales disparan las exportaciones.", ef: { reservas: 3500, crecimiento: 0.6, deficit: -0.2 } },
   { id: "causa", titulo: "Un juez federal abre una causa por sobreprecios", cond: s => s.riesgo > 20, peso: 3,
@@ -196,7 +196,7 @@ const EVENTOS_GOB = [
     texto: "Miles de vecinos golpean cacerolas en las esquinas.", ef: { imagen: -3, tension: 4 } },
   { id: "saqueos", titulo: "Saqueos en el conurbano", cond: s => s.ind.tension > 72, peso: 4,
     texto: "Supermercados saqueados en el conurbano bonaerense. El gobierno debe responder.", ef: { tension: 6, imagen: -5, legitimidad: -4 }, decision: "saqueos" },
-  { id: "inversion", titulo: "La República Popular del Este ofrece inversiones", peso: 1,
+  { id: "inversion", titulo: "China ofrece inversiones", peso: 1,
     texto: "Ofrece financiar represas a cambio de una base de observación espacial.", decision: "este" },
   { id: "campoPara", titulo: "Paro y cortes del campo", cond: s => s.medidasActivas.includes("retMoviles"), peso: 5,
     texto: "Tractorazo y cortes de ruta. El conflicto escala como en 2008.", ef: { crecimiento: -0.4, tension: 5, imagen: -4 } },
@@ -221,8 +221,8 @@ const LEYES_OPOSICION = [
 ];
 
 const POTENCIAS = [
-  { id: "norte", nombre: "Federación del Norte" },
-  { id: "este",  nombre: "República Popular del Este" },
-  { id: "ucon",  nombre: "Unión Continental" },
-  { id: "brasil",nombre: "Brasilia del Sur" },
+  { id: "norte", nombre: "Estados Unidos" },
+  { id: "este",  nombre: "China" },
+  { id: "ucon",  nombre: "Unión Europea" },
+  { id: "brasil",nombre: "Brasil" },
 ];

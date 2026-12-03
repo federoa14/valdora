@@ -517,9 +517,9 @@ function renderGobierno() {
       </table>`;
   } else if (UI.tabGob === "cancilleria") {
     const acc = [
-      ["brasil", "Cumbre con Brasilia del Sur", "Renovar el acuerdo automotriz del Mercado Común del Sur."],
-      ["alinearNorte", "Alinearse con la Federación del Norte", "Inversiones y apoyo en el Fondo."],
-      ["alinearEste", "Swap con la República Popular del Este", "Reservas frescas, recelo del Norte."],
+      ["brasil", "Cumbre con Brasil", "Renovar el acuerdo automotriz del Mercosur."],
+      ["alinearNorte", "Alinearse con Estados Unidos", "Inversiones y apoyo en el Fondo."],
+      ["alinearEste", "Swap con China", "Reservas frescas, recelo de Washington."],
       ["aviones", "Comprar aviones de combate", "1.500 millones de reservas."],
       ["islas", "Reclamo por las islas en la Asamblea General", "Soberanía y unidad nacional."],
     ];

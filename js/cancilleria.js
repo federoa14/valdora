@@ -1,31 +1,43 @@
 // =============================================================
 //  VALDORA - Cancillería: visitas, acuerdos que aprueba el
 //  Congreso, acuerdos reservados con uno o más países (que se
-//  pueden filtrar) y la Organización de Naciones Federadas (ONF).
+//  pueden filtrar) y la Organización de las Naciones Unidas (ONU).
 // =============================================================
 
 const ACUERDOS = [
-  { id: "tlcUnion", pais: "union", nombre: "Tratado de libre comercio con la Unión Continental", min: 20, congreso: true, ideo: 65,
-    ef: { crecimiento: 0.5, reservas: 800 }, grp: { campo: 0.3, trabajadores: -0.15 }, act: { campo: 8, industria: -8 }, otros: { este: -5 }, desc: "Baja aranceles agrícolas e industriales. El campo gana; parte de la industria pierde." },
-  { id: "inversionEste", pais: "este", nombre: "Acuerdo de inversiones en infraestructura con el Este", min: 10, congreso: false,
-    ef: { reservas: 1500, crecimiento: 0.3, desempleo: -0.2 }, otros: { norte: -10 }, desc: "Represas, trenes de carga y puertos financiados por bancos del Este." },
-  { id: "energiaGolfo", pais: "golfo", nombre: "Fondo soberano del Golfo para Vaca Muerta y el GNL", min: 10, congreso: false,
+  { id: "tlcUnion", pais: "union", eras: ["hoy", "2015", "2001"], nombre: "Acuerdo Mercosur–Unión Europea", min: 20, congreso: true, ideo: 65,
+    ef: { crecimiento: 0.5, reservas: 800 }, grp: { campo: 0.3, trabajadores: -0.15 }, act: { campo: 8, industria: -8 }, otros: { este: -5 }, desc: "Baja aranceles agrícolas e industriales entre los dos bloques. El campo gana; parte de la industria pierde y los agricultores franceses protestan." },
+  { id: "inversionEste", pais: "este", eras: ["hoy", "2015", "2001"], nombre: "Acuerdo de inversiones en infraestructura con China", min: 10, congreso: false,
+    ef: { reservas: 1500, crecimiento: 0.3, desempleo: -0.2 }, otros: { norte: -10 }, desc: "Represas en Santa Cruz, el Belgrano Cargas y puertos financiados por bancos chinos." },
+  { id: "energiaGolfo", pais: "golfo", nombre: "Fondos soberanos del Golfo para Vaca Muerta y el GNL", min: 10, congreso: false,
     ef: { reservas: 2000, crecimiento: 0.4 }, desc: "Inversión en oleoductos y una planta de gas licuado en la costa atlántica." },
-  { id: "litioAndes", pais: "andes", nombre: "Acuerdo del triángulo del litio con el Pacto Andino", min: 15, congreso: true, ideo: 45,
-    ef: { crecimiento: 0.3, reservas: 600 }, desc: "Coordinación de políticas del litio y corredor bioceánico al Pacífico." },
-  { id: "automotriz", pais: "brasilia", nombre: "Nuevo acuerdo automotriz con Brasilia del Sur", min: 10, congreso: false,
+  { id: "litioAndes", pais: "andes", eras: ["hoy", "2015"], nombre: "Acuerdo del triángulo del litio con Chile y Bolivia", min: 15, congreso: true, ideo: 45,
+    ef: { crecimiento: 0.3, reservas: 600 }, otros: { bolivia: 8 }, desc: "Coordinación de políticas del litio y corredor bioceánico al Pacífico." },
+  { id: "automotriz", pais: "brasilia", nombre: "Nuevo acuerdo automotriz con Brasil", min: 10, congreso: false,
     ef: { crecimiento: 0.25, desempleo: -0.15 }, grp: { trabajadores: 0.1 }, act: { industria: 6 }, desc: "Cupos y piezas nacionales para las terminales de Córdoba y el conurbano." },
-  { id: "defensaNorte", pais: "norte", nombre: "Acuerdo de cooperación en defensa con la Federación del Norte", min: 25, congreso: true, ideo: 70,
+  { id: "defensaNorte", pais: "norte", nombre: "Acuerdo de cooperación en defensa con Estados Unidos", min: 25, congreso: true, ideo: 70,
     ef: { inseguridad: -2, reservas: 500 }, act: { fuerzas: 8 }, otros: { este: -15, eurasia: -10 }, desc: "Equipamiento, entrenamiento y ejercicios conjuntos en el Atlántico Sur." },
-  { id: "nuclearEste", pais: "este", nombre: "Central nuclear con tecnología del Este", min: 20, congreso: true, ideo: 40,
-    ef: { crecimiento: 0.3, reservas: 1000, deuda: 1.5 }, otros: { norte: -15 }, desc: "Una cuarta central nuclear financiada por el Este. El Norte lo considera una línea roja." },
-  { id: "carneEste", pais: "este", nombre: "Protocolo sanitario para exportar carne y granos al Este", min: 0, congreso: false,
+  { id: "nuclearEste", pais: "este", eras: ["hoy", "2015"], nombre: "Atucha III con tecnología china", min: 20, congreso: true, ideo: 40,
+    ef: { crecimiento: 0.3, reservas: 1000, deuda: 1.5 }, otros: { norte: -15 }, desc: "Una cuarta central nuclear con reactor Hualong, financiada por China. Washington lo considera una línea roja." },
+  { id: "carneEste", pais: "este", nombre: "Protocolo sanitario para exportar carne y granos a China", min: 0, congreso: false,
     ef: { reservas: 700 }, act: { campo: 6 }, desc: "Abre mercados para carne, cebada y harina de soja." },
+  { id: "atlanticoSur", pais: "reinoUnido", nombre: "Entendimiento con el Reino Unido sobre vuelos, pesca e hidrocarburos en el Atlántico Sur", min: -20, congreso: false,
+    ef: { reservas: 300, crecimiento: 0.1 }, otros: { union: 4, norte: 4 }, escMalvinas: true, desc: "Vuelos a las islas, cooperación pesquera y fin de los obstáculos a la exploración, bajo el \"paraguas\" de soberanía. La oposición lo llama entrega." },
+  { id: "yacyreta", pais: "paraguay", nombre: "Acuerdo con Paraguay por la deuda y la tarifa de Yacyretá", min: 10, congreso: true, ideo: 50,
+    ef: { deficit: -0.1, crecimiento: 0.1 }, desc: "Revisión del Anexo C del tratado: tarifa de la energía, deuda de la entidad binacional y una nueva central en el brazo Aña Cuá." },
+  { id: "rioUruguay", pais: "uruguay", nombre: "Acuerdo con Uruguay por el dragado del Río de la Plata y el control ambiental del río Uruguay", min: 10, congreso: false,
+    ef: { crecimiento: 0.1 }, act: { campo: 2 }, desc: "Monitoreo conjunto de las pasteras y dragado coordinado de los canales de acceso a los puertos." },
+  { id: "litioIndia", pais: "india", eras: ["hoy", "2015"], nombre: "Acuerdo con la India por litio y aceite de soja", min: 5, congreso: false,
+    ef: { reservas: 500, crecimiento: 0.15 }, act: { campo: 3 }, desc: "Una empresa estatal india explora litio en Catamarca y la India baja aranceles al aceite de soja." },
+  { id: "creditoJapon", pais: "japon", nombre: "Crédito de la agencia de cooperación de Japón para trenes y agua", min: 10, congreso: true, ideo: 55,
+    ef: { reservas: 800, crecimiento: 0.2, deuda: 0.5 }, desc: "Préstamo a 40 años y tasa baja para el soterramiento del Sarmiento y plantas potabilizadoras." },
+  { id: "trigoUcrania", pais: "europaEste", eras: ["hoy"], nombre: "Acuerdo con Polonia y Ucrania por maquinaria agrícola y reconstrucción", min: 5, congreso: false,
+    ef: { reservas: 300, crecimiento: 0.1 }, act: { industria: 3 }, otros: { eurasia: -6 }, desc: "Maquinaria agrícola argentina para Ucrania y Polonia, financiada por fondos europeos de reconstrucción." },
 ];
 const SECRETOS = [
-  { id: "baseEspacial", nombre: "Estación de monitoreo espacial en la Patagonia", socios: ["este"], multi: false, fuga: 0.035,
+  { id: "baseEspacial", nombre: "Estación de espacio lejano en Neuquén", socios: ["este"], multi: false, fuga: 0.035,
     beneficio: { reservas: 1200 }, rivales: { norte: -30 }, escandalo: { imagen: -6, legitimidad: -8 },
-    desc: "Una estación de seguimiento de satélites operada por el Este, con un anexo reservado sobre el control de la información." },
+    desc: "Una estación de seguimiento de satélites operada por una agencia china, con un anexo reservado sobre el control de la información." },
   { id: "inteligencia", nombre: "Intercambio de inteligencia y vigilancia de comunicaciones", socios: ["norte"], multi: false, fuga: 0.03,
     beneficio: { inseguridad: -5 }, rivales: { este: -15, eurasia: -10 }, escandalo: { imagen: -5, legitimidad: -10 },
     desc: "Acceso a interceptaciones a cambio de compartir datos de tus propias telecomunicaciones." },
@@ -35,21 +47,21 @@ const SECRETOS = [
   { id: "litioReservado", nombre: "Pacto reservado del litio", socios: ["este", "andes", "brasilia"], multi: true, fuga: 0.025,
     beneficio: { reservas: 900, crecimiento: 0.15 }, rivales: { norte: -12, union: -8 }, escandalo: { imagen: -4, legitimidad: -6 },
     desc: "Coordinar precios y cupos de litio y venderle con preferencia a los socios. Cuantos más socios, más beneficio y más riesgo de filtración." },
-  { id: "bloqueONF", nombre: "Bloque de voto coordinado en la ONF", socios: ["brasilia", "andes", "golfo", "este", "union"], multi: true, fuga: 0.02,
+  { id: "bloqueONF", nombre: "Bloque de voto coordinado en la ONU", socios: ["brasilia", "andes", "uruguay", "golfo", "este", "union"], multi: true, fuga: 0.02,
     beneficio: {}, onf: 8, rivales: { norte: -6 }, escandalo: { imagen: -2, legitimidad: -3 },
-    desc: "Votar en bloque las resoluciones de la ONF a cambio de apoyos para un asiento en el Consejo de Paz y para el reclamo por Malvinas." },
+    desc: "Votar en bloque las resoluciones de la ONU a cambio de apoyos para un asiento en el Consejo de Seguridad y para el reclamo por Malvinas." },
   { id: "prestamoPuente", nombre: "Préstamo puente reservado con garantía en recursos", socios: ["golfo", "este"], multi: false, fuga: 0.05,
     beneficio: { reservas: 3000 }, rivales: {}, escandalo: { imagen: -8, legitimidad: -12 }, causa: true, deuda: 1,
     desc: "Dólares rápidos sin pasar por el Congreso, garantizados con regalías de petróleo y litio. Viola la ley de administración financiera." },
 ];
 const RESOLUCIONES_ONF = [
-  { id: "condenaEurasia", texto: "Resolución que condena la invasión de la Confederación Euroasiática y exige el retiro de tropas.", si: { norte: 8, union: 8, eurasia: -15 }, no: { eurasia: 10, norte: -12, union: -10 }, abst: { norte: -4 } },
-  { id: "bloqueoIsla", texto: "Resolución que pide levantar el bloqueo económico a una isla del Caribe.", si: { este: 4, norte: -6, brasilia: 3 }, no: { norte: 6, este: -4 }, abst: {} },
-  { id: "altoFuegoGolfo", texto: "Resolución por un alto el fuego inmediato y la entrada de ayuda humanitaria en el Golfo de Arén.", si: { golfo: 6, union: 4, norte: -6 }, no: { norte: 6, golfo: -10 }, abst: {} },
-  { id: "malvinas", texto: "Resolución del Comité de Descolonización que insta a reanudar las negociaciones de soberanía por Malvinas.", si: { brasilia: 2, andes: 2 }, no: {}, abst: {}, malvinas: true },
+  { id: "condenaEurasia", eras: ["hoy"], texto: "Resolución que condena la invasión rusa de Ucrania y exige el retiro de tropas.", si: { norte: 8, union: 8, europaEste: 8, eurasia: -15 }, no: { eurasia: 10, norte: -12, union: -10, europaEste: -10 }, abst: { norte: -4 } },
+  { id: "bloqueoIsla", texto: "Resolución que pide levantar el bloqueo económico de Estados Unidos a Cuba.", si: { este: 4, norte: -6, brasilia: 3, venezuela: 3 }, no: { norte: 6, este: -4 }, abst: {} },
+  { id: "altoFuegoGolfo", eras: ["hoy"], texto: "Resolución por un alto el fuego inmediato y la entrada de ayuda humanitaria en Gaza.", si: { golfo: 6, union: 4, norte: -6, israel: -10 }, no: { norte: 6, israel: 10, golfo: -10 }, abst: {} },
+  { id: "malvinas", texto: "Resolución del Comité de Descolonización que insta a la Argentina y al Reino Unido a reanudar las negociaciones de soberanía por Malvinas.", si: { brasilia: 2, andes: 2, reinoUnido: -6 }, no: {}, abst: {}, malvinas: true },
   { id: "clima", texto: "Resolución que crea un fondo climático financiado por los grandes emisores y castiga la deforestación.", si: { union: 6, este: -3 }, no: { union: -6, norte: 2 }, abst: {} },
-  { id: "ia", texto: "Resolución sobre límites al uso militar de la inteligencia artificial.", si: { union: 4, este: -2, norte: -2 }, no: { norte: 3, este: 2 }, abst: {} },
-  { id: "sancionEste", texto: "Proyecto en el Consejo de Paz para sancionar a la República Popular del Este por su presión sobre una isla vecina.", si: { norte: 10, este: -20 }, no: { este: 12, norte: -12 }, abst: { norte: -3, este: -3 }, consejo: true },
+  { id: "ia", eras: ["hoy"], texto: "Resolución sobre límites al uso militar de la inteligencia artificial.", si: { union: 4, japon: 2, este: -2, norte: -2 }, no: { norte: 3, este: 2 }, abst: {} },
+  { id: "sancionEste", eras: ["hoy", "2015"], texto: "Proyecto en el Consejo de Seguridad para sancionar a China por sus maniobras militares alrededor de Taiwán.", si: { norte: 10, este: -20 }, no: { este: 12, norte: -12 }, abst: { norte: -3, este: -3 }, consejo: true },
 ];
 
 function visitaOficial(pais) {
@@ -64,7 +76,7 @@ function visitaOficial(pais) {
 }
 function firmarAcuerdo(id) {
   return conCasillero(1, () => {
-    const M = mundo(), A = ACUERDOS.find(a => a.id === id); if (!A) return { ok: false, msg: "Acuerdo desconocido." };
+    const M = mundo(), A = ACUERDOS.find(a => a.id === id && (!a.eras || a.eras.includes(eraMundo()))); if (!A) return { ok: false, msg: "Acuerdo desconocido." };
     if (M.acuerdos.some(x => x.id === id)) return { ok: false, msg: "Ese acuerdo ya está vigente." };
     if (relPais(A.pais) < A.min) return { ok: false, msg: `La relación con ${nombrePais(A.pais)} todavía no alcanza (necesitás ${A.min}, tenés ${Math.round(relPais(A.pais))}). Probá con una visita oficial.` };
     const pasos = [];
@@ -76,6 +88,7 @@ function firmarAcuerdo(id) {
     aplicarEfectos(A.ef, A.grp);
     if (A.act) for (const k in A.act) moverActor(k, A.act[k]);
     if (A.otros) for (const k in A.otros) moverPais(k, A.otros[k]);
+    if (A.escMalvinas) { aplicarEfectos({ imagen: -3 }); if (typeof titular === "function") titular("Página Sur", "Malvinas: la oposición denuncia una entrega de soberanía"); }
     moverPais(A.pais, 8);
     M.acuerdos.push({ id, mes: S.mes || 1 });
     if (typeof publicarBoletin === "function") publicarBoletin(A.congreso ? "ley" : "decreto", `Apruébase el ${A.nombre.charAt(0).toLowerCase() + A.nombre.slice(1)}`, A.desc, { organismo: A.congreso ? "Congreso de la Nación" : "Poder Ejecutivo" });
@@ -116,16 +129,16 @@ function votarONF(voto) {
   const txtVoto = { si: "a favor", no: "en contra", abst: "abstención" }[voto];
   M.onf.votos.unshift({ mes: S.mes || 1, id: R0.id, voto, texto: R0.texto, aprobada: R.rand() < (R0.consejo ? 0.45 : 0.7) });
   M.onf.pendiente = null;
-  const msg = `La Argentina votó ${txtVoto} en la ${R0.consejo ? ONF.consejo : "Asamblea General"} de la ONF. ${M.onf.votos[0].aprobada ? "La resolución fue aprobada." : "La resolución no alcanzó los votos."}${bloque ? " Votaste en línea con tu bloque reservado." : ""}`;
+  const msg = `La Argentina votó ${txtVoto} en la ${R0.consejo ? ONF.consejo : "Asamblea General"} de la ONU. ${M.onf.votos[0].aprobada ? "La resolución fue aprobada." : "La resolución no alcanzó los votos."}${bloque ? " Votaste en línea con tu bloque reservado." : ""}`;
   log(msg, "info"); return { ok: true, msg };
 }
 function candidaturaConsejo() {
   return conCasillero(1, () => {
     const M = mundo();
-    if (M.onf.consejo) return { ok: false, msg: "Ya tenés un asiento en el Consejo de Paz y Seguridad." };
+    if (M.onf.consejo) return { ok: false, msg: "Ya tenés un asiento en el Consejo de Seguridad." };
     if (M.onf.candidatura) return { ok: false, msg: "La campaña ya está en marcha." };
     M.onf.candidatura = { votacion: (S.mes || 1) + 3 };
-    const msg = "Lanzás la candidatura argentina a un asiento no permanente en el Consejo de Paz y Seguridad. La Asamblea vota en tres meses: suman la relación con cada bloque y el prestigio en la ONF.";
+    const msg = "Lanzás la candidatura argentina a un asiento no permanente en el Consejo de Seguridad. La Asamblea vota en tres meses: suman la relación con cada bloque y el prestigio en la ONU.";
     log(msg, "info"); return { ok: true, msg };
   });
 }
@@ -153,18 +166,18 @@ function pasoCancilleria(eventos) {
   // préstamo puente: hay que devolverlo
   const pp = M.secretos.find(s => s.id === "prestamoPuente" && mes - s.mes === 12);
   if (pp) { S.ind.reservas -= 3300 * (S.escalaRes || 1); eventos.push({ titulo: "Vence el préstamo puente", texto: "Se devuelve el préstamo reservado con intereses: salen 3.300 millones de las reservas.", tipo: "aviso" }); }
-  // votaciones en la ONF
+  // votaciones en la ONU
   if (!M.onf.pendiente && R.rand() < (M.onf.consejo ? 0.35 : 0.2)) {
-    const pos = RESOLUCIONES_ONF.filter(r => (!r.consejo || M.onf.consejo) && !M.onf.votos.slice(0, 3).some(v => v.id === r.id));
-    if (pos.length) { M.onf.pendiente = R.pick(pos).id; eventos.push({ titulo: "Votación en la ONF", texto: RESOLUCIONES_ONF.find(r => r.id === M.onf.pendiente).texto + " La Cancillería espera tu instrucción de voto.", tipo: "info" }); }
+    const pos = RESOLUCIONES_ONF.filter(r => (!r.eras || r.eras.includes(eraMundo())) && (!r.consejo || M.onf.consejo) && !M.onf.votos.slice(0, 3).some(v => v.id === r.id));
+    if (pos.length) { M.onf.pendiente = R.pick(pos).id; eventos.push({ titulo: "Votación en la ONU", texto: RESOLUCIONES_ONF.find(r => r.id === M.onf.pendiente).texto + " La Cancillería espera tu instrucción de voto.", tipo: "info" }); }
   }
   // candidatura al Consejo
   if (M.onf.candidatura && mes >= M.onf.candidatura.votacion) {
     const relProm = Object.keys(M.rel).reduce((a, k) => a + relPais(k), 0) / Object.keys(M.rel).length;
     const p = R.clamp(0.3 + M.onf.prestigio / 200 + relProm / 300, 0.05, 0.9);
     M.onf.candidatura = null;
-    if (R.rand() < p) { M.onf.consejo = { hasta: mes + 24 }; aplicarEfectos({ legitimidad: 3, imagen: 2 }); eventos.push({ titulo: "La Argentina, al Consejo de Paz y Seguridad", texto: "La Asamblea General de la ONF eligió a la Argentina para un asiento no permanente por dos años. Más voz internacional y más presión de las potencias.", tipo: "bueno" }); }
-    else { aplicarEfectos({ imagen: -1 }); eventos.push({ titulo: "Derrota en la ONF", texto: "La candidatura al Consejo de Paz y Seguridad no consiguió los dos tercios.", tipo: "malo" }); }
+    if (R.rand() < p) { M.onf.consejo = { hasta: mes + 24 }; aplicarEfectos({ legitimidad: 3, imagen: 2 }); eventos.push({ titulo: "La Argentina, al Consejo de Seguridad", texto: "La Asamblea General de la ONU eligió a la Argentina para un asiento no permanente por dos años. Más voz internacional y más presión de las potencias.", tipo: "bueno" }); }
+    else { aplicarEfectos({ imagen: -1 }); eventos.push({ titulo: "Derrota en la ONU", texto: "La candidatura al Consejo de Seguridad no consiguió los dos tercios.", tipo: "malo" }); }
   }
   if (M.onf.consejo && mes > M.onf.consejo.hasta) M.onf.consejo = false;
   if (M.onf.cascos > 0) aplicarEfectos({ legitimidad: 0.1 });

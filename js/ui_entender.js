@@ -29,7 +29,7 @@ const GLOSARIO = {
   "ordenanza": "Norma que dicta el Concejo Deliberante de un municipio.",
   "cepo": "Restricción para comprar dólares. Frena la salida de reservas pero abre una brecha con el dólar paralelo.",
   "reservas": "Dólares y oro del Banco Central. Sostienen el tipo de cambio y pagan deuda; cuando se acaban, llega la corrida.",
-  "riesgo país": "Sobretasa que pagan los bonos del país sobre los del Norte. Mide cuánto desconfían los mercados.",
+  "riesgo país": "Sobretasa que pagan los bonos del país sobre los del Tesoro de Estados Unidos. Mide cuánto desconfían los mercados.",
   "rollover": "Porcentaje de la deuda que vence y se renueva con deuda nueva. Si es bajo, hay que pagar con reservas o emitir.",
   "tensión social": "Medidor del malestar en la calle (0 a 100). Por encima de 85 durante dos trimestres, el gobierno cae.",
   "legitimidad": "Cuánto aceptan tu autoridad las instituciones y la sociedad. Si se derrumba, llegan los pedidos de juicio político.",

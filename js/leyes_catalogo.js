@@ -139,11 +139,11 @@ const LEYES_CATALOGO = [
   L("ambiente", "litio", "Litio como recurso estratégico", 30, 3, { crecimiento: -0.05 }, { trabajadores: 0.05 }, "Una empresa estatal participa en toda explotación de litio.", { gob: -8, judicial: 0.2 }),
   L("ambiente", "renovables", "Energías renovables", 45, 4, { crecimiento: 0.1, deficit: 0.05 }, { jovenes: 0.1 }, "El 20% de la electricidad debe venir de fuentes renovables en 2030."),
   // ---------- Tratados internacionales ----------
-  L("exterior", "tratadoUCon", "Tratado de libre comercio con la Unión Continental", 66, 1, { crecimiento: 0.4 }, { campo: 0.2, trabajadores: -0.1 }, "Baja de aranceles en diez años con el bloque europeo.", { materia: "integracion", act: { campo: 10, industria: -10 } }),
+  L("exterior", "tratadoUCon", "Acuerdo Mercosur–Unión Europea", 66, 1, { crecimiento: 0.4 }, { campo: 0.2, trabajadores: -0.1 }, "Baja de aranceles en diez años con el bloque europeo.", { materia: "integracion", act: { campo: 10, industria: -10 } }),
   L("exterior", "pactoDDHH", "Convención sobre derechos de las personas mayores", 40, 3, {}, { jubilados: 0.1 }, "Da jerarquía constitucional a un tratado de derechos humanos.", { materia: "tratadoDDHH" }),
-  L("exterior", "bilateralNorte", "Acuerdo de cooperación militar con la Federación del Norte", 72, -1, {}, {}, "Ejercicios conjuntos y venta de equipamiento.", { materia: "tratado", act: { norte: 12, fuerzas: 6 } }),
-  L("exterior", "bilateralEste", "Acuerdo de inversiones con la República Popular del Este", 35, 0, { reservas: 2000 }, {}, "Represas, trenes y una estación espacial a cambio de financiamiento.", { materia: "tratado", act: { norte: -12 } }),
-  L("exterior", "mercosurSur", "Arancel externo común con Brasilia del Sur", 45, 1, { crecimiento: 0.1 }, { trabajadores: 0.05 }, "Profundiza la unión aduanera regional.", { materia: "integracion", act: { industria: 4 } }),
+  L("exterior", "bilateralNorte", "Acuerdo de cooperación militar con Estados Unidos", 72, -1, {}, {}, "Ejercicios conjuntos y venta de equipamiento.", { materia: "tratado", act: { norte: 12, fuerzas: 6 } }),
+  L("exterior", "bilateralEste", "Acuerdo de inversiones con China", 35, 0, { reservas: 2000 }, {}, "Represas, trenes y una estación espacial a cambio de financiamiento.", { materia: "tratado", act: { norte: -12 } }),
+  L("exterior", "mercosurSur", "Arancel externo común del Mercosur con Brasil", 45, 1, { crecimiento: 0.1 }, { trabajadores: 0.05 }, "Profundiza la unión aduanera regional.", { materia: "integracion", act: { industria: 4 } }),
   // ---------- Federalismo y provincias ----------
   L("federal", "coparticipacion", "Nueva ley de coparticipación federal", 45, 1, { deficit: 0.1 }, {}, "Redistribuye los impuestos entre Nación y provincias con criterios objetivos.", { materia: "coparticipacion", gob: 15 }),
   L("federal", "pactoFiscal", "Pacto fiscal con las provincias", 60, 0, { deficit: -0.1 }, {}, "Las provincias bajan ingresos brutos a cambio de compensaciones.", { gob: 6, provincial: true }),

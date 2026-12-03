@@ -18,7 +18,7 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 ## Etapa 3: v0.2 — Gobierno profundo (prioridad de Federico: decisiones realistas en el cargo)
 - [x] Despacho presidencial: expedientes por trimestre con dilemas de 3 opciones (costos, beneficios, actores)
 - [x] Consecuencias diferidas (efectos que llegan 1 a 4 trimestres después)
-- [x] Factores de poder con relación propia que reaccionan: CGT, campo, industria, mercados, movimientos sociales, Iglesia, fuerzas de seguridad, prensa, Corte, Fondo, Federación del Norte
+- [x] Factores de poder con relación propia que reaccionan: CGT, campo, industria, mercados, movimientos sociales, Iglesia, fuerzas de seguridad, prensa, Corte, FMI, Estados Unidos
 - [x] Gabinete: elegir ministro de Economía (ortodoxo, heterodoxo, político), desgaste, renuncias, vicepresidente con agenda propia
 - [x] Congreso: comisiones y dictamen (proyectos cajoneados), sesión especial con dos tercios, ley de Presupuesto anual y prórroga
 - [x] Corte: vacantes y pliegos con acuerdo de dos tercios del Senado
@@ -59,7 +59,8 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Jefatura de Gabinete y cinco ministerios con programas, palancas y ministros reemplazables
 - [x] Economía: Banco Central ficticio, regímenes cambiarios, letras, licitaciones y rollover, bonos, default y reestructuración, impuestos por decreto y por ley, salarios y canasta
 - [x] Organismos internacionales de crédito con metas y revisiones
-- [x] Cancillería: países ficticios, tratados, acuerdos reservados, ONF y Consejo de Paz y Seguridad
+- [x] Cancillería: países, tratados, acuerdos reservados, ONU y Consejo de Seguridad
+- [x] Geopolítica real: países, bloques y organismos con sus verdaderos nombres (Estados Unidos, China, Unión Europea, Brasil, Rusia, Reino Unido, Mercosur, ONU, FMI, Reserva Federal), miembros de cada bloque, nombres y relaciones por época, crisis y acuerdos que solo aparecen cuando corresponde
 - [x] Petróleo, oro, soja y tasas que fluctúan; 14 crisis internacionales y nacionales
 - [x] Incertidumbre (encuestas con error, datos preliminares, percepción de actores, rumores) y conflictos sociales que escalan
 - Nota de balance: 1989 y 2001 quedaron más difíciles (el bot prudente termina el mandato en ~15-20% de las partidas)

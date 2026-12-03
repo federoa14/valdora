@@ -143,7 +143,7 @@ function firmarImpuestos(cambios) {
 
 // ---------- Préstamos de organismos internacionales ----------
 const ORGANISMOS = [
-  { id: "fondo", nombre: "Fondo Monetario Mundial", corto: "el Fondo", monto: 15000, tramos: 8, tasa: 6.5, congreso: true,
+  { id: "fondo", nombre: "Fondo Monetario Internacional (FMI)", corto: "el Fondo", monto: 15000, tramos: 8, tasa: 6.5, congreso: true,
     desc: "Préstamo grande con revisiones cada tres meses: meta de déficit, acumulación de reservas y, después del primer año, salir del cepo. Si no cumplís, frena los desembolsos." },
   { id: "bmd", nombre: "Banco Mundial de Desarrollo", corto: "el BMD", monto: 2000, tramos: 4, tasa: 4.5, area: "social",
     desc: "Financia programas sociales y de infraestructura. Exige no recortar la partida que financia." },
@@ -151,8 +151,8 @@ const ORGANISMOS = [
     desc: "Crédito para obras. Exige ejecutar la obra: la partida de infraestructura no puede bajar." },
   { id: "fomento", nombre: "Corporación de Fomento del Sur", corto: "la CFS", monto: 1000, tramos: 2, tasa: 6, area: null,
     desc: "Banco de los países de la región: poco dinero, pocas condiciones." },
-  { id: "swap", nombre: "Swap con la República Popular del Este", corto: "el swap", monto: 5000, tramos: 1, tasa: 7, pais: "este",
-    desc: "Intercambio de monedas: engrosa las reservas al instante. Si la relación con el Este se rompe, pueden no renovarlo." },
+  { id: "swap", nombre: "Swap con el Banco Popular de China", corto: "el swap", monto: 5000, tramos: 1, tasa: 7, pais: "este",
+    desc: "Intercambio de monedas: engrosa las reservas al instante. Si la relación con China se rompe, pueden no renovarlo." },
 ];
 function prestamoActivo(id) { return eco().prestamos.find(p => p.id === id && p.estado !== "cancelado"); }
 function pedirPrestamo(id) {
@@ -184,7 +184,7 @@ function revisarPrestamos(eventos) {
     if (P.estado === "cancelado" || P.estado === "pagado") continue;
     const O = ORGANISMOS.find(o => o.id === P.id);
     S.ind.reservas -= O.monto * (O.tasa / 100) / 12 * (P.desembolsado / O.monto) * K; // intereses y sobrecargos
-    if (P.id === "swap") { if (relPais("este") < -30 && P.estado === "vigente") { P.estado = "cancelado"; S.ind.reservas -= P.desembolsado * K * 0.6; eventos.push({ titulo: "El Este no renueva el swap", texto: "Tras el deterioro de la relación, la República Popular del Este activa la cláusula de cancelación: hay que devolver buena parte del swap.", tipo: "malo" }); } continue; }
+    if (P.id === "swap") { if (relPais("este") < -30 && P.estado === "vigente") { P.estado = "cancelado"; S.ind.reservas -= P.desembolsado * K * 0.6; eventos.push({ titulo: "China no renueva el swap", texto: "Tras el deterioro de la relación, China activa la cláusula de cancelación: hay que devolver buena parte del swap.", tipo: "malo" }); } continue; }
     if ((mes - P.desde) % 3 !== 0 || mes === P.desde) continue;
     P.revisiones++;
     let fallas = [];
@@ -215,10 +215,10 @@ function revisarPrestamos(eventos) {
   if (S.fmi && S.fmi.v2) { const f = prestamoActivo("fondo"); S.fmi.activo = !!(f && f.estado === "vigente"); if (f) S.fmi.metaDeficit = f.metaDeficit; }
 }
 if (typeof DILEMAS !== "undefined" && !DILEMAS.find(d => d.id === "fondoExige")) DILEMAS.push({ id: "fondoExige", titulo: "El Fondo exige un ajuste para retomar el programa", peso: 0, cond: () => false,
-  texto: "La misión técnica del Fondo Monetario Mundial llega a Buenos Aires con una lista: bajar subsidios a la energía, reformar el régimen previsional y unificar el tipo de cambio. Sin eso, no hay más desembolsos.",
+  texto: "La misión técnica del Fondo Monetario Internacional llega a Buenos Aires con una lista: bajar subsidios a la energía, reformar el régimen previsional y unificar el tipo de cambio. Sin eso, no hay más desembolsos.",
   opciones: [
     { t: "Aceptar el paquete completo", pista: "Vuelven los desembolsos; protestas y caída de imagen", ind: { deficit: -1, tension: 6, imagen: -4 }, act: { fmi: 20, mercados: 10, cgt: -15 } },
-    { t: "Negociar un programa más gradual", pista: "Depende del ministro y de la Federación del Norte", ind: { deficit: -0.4, tension: 2 }, act: { fmi: 6 } },
+    { t: "Negociar un programa más gradual", pista: "Depende del ministro y de Estados Unidos", ind: { deficit: -0.4, tension: 2 }, act: { fmi: 6 } },
     { t: "Romper con el Fondo", pista: "Épica soberana; sin crédito y con el riesgo país por las nubes", ind: { imagen: 4, reservas: -1500 }, act: { fmi: -30, mercados: -20 } },
   ] });
 // la revisión vieja del Fondo queda reemplazada por la de este módulo
@@ -305,7 +305,7 @@ function pasoEconomia(eventos) {
     const q = E.reestructura.quita, p = R.clamp(0.95 - q / 85 + (fondoOk ? 0.15 : 0) + (typeof relPais === "function" ? relPais("norte") / 400 : 0), 0.1, 0.95);
     if (R.rand() < p) {
       I.deuda *= 1 - (q / 100) * deudaPctUSD() * 0.8; E.default = false; E.riesgo = Math.max(700, E.riesgo * (0.55 - q / 400));
-      eventos.push({ titulo: "Acuerdo con los acreedores", texto: `El ${Math.round(70 + R.rand() * 25)}% de los bonistas acepta la quita del ${q}%. Baja la deuda y vuelve, de a poco, el crédito. Algunos fondos litigan en tribunales del Norte.`, tipo: "bueno" });
+      eventos.push({ titulo: "Acuerdo con los acreedores", texto: `El ${Math.round(70 + R.rand() * 25)}% de los bonistas acepta la quita del ${q}%. Baja la deuda y vuelve, de a poco, el crédito. Algunos fondos litigan en tribunales de Nueva York.`, tipo: "bueno" });
       if (typeof moverActor === "function") moverActor("mercados", 15);
     } else {
       E.riesgo += 300;
