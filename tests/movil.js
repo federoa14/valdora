@@ -41,6 +41,7 @@ async function sinDesborde(p, donde) {
     await p.waitForTimeout(150);
 
     // campaña
+    check(await p.evaluate(() => scrollY) < 50, `${C.obj} campaña: arranca a mitad de página`);
     await sinDesborde(p, `${C.obj} campaña`);
     check(await p.isVisible("#barraMovil .bm-fin"), `${C.obj} campaña: falta la barra inferior`);
     const zona = await p.$("svg.mapa [data-prov]:not(.sel)");
@@ -62,6 +63,22 @@ async function sinDesborde(p, donde) {
     await p.click(".bm-agrandar");
     check(await p.evaluate(() => getComputedStyle(document.querySelector(".card.mapa-completo")).position === "fixed"), `${C.obj} campaña: el mapa grande no ocupa la pantalla`);
     await p.click(".bm-agrandar");
+    // barra superior plegada: pocos indicadores a la vista y el resto al tocar "+N"
+    if (await p.$("#estado .est-mas")) {
+      const vis = () => p.$$eval("#estado .pill", ps => ps.filter(x => x.offsetParent && !x.classList.contains("est-mas")).length);
+      const plegada = await vis();
+      check(plegada <= 3, `${C.obj} campaña: la barra superior muestra ${plegada} indicadores plegada`);
+      await p.click("#estado .est-mas");
+      check(await vis() > plegada, `${C.obj} campaña: "+N" no despliega la barra superior`);
+      await p.click("#estado .est-mas");
+    } else fallas.push(`${C.obj} campaña: la barra superior no se pliega`);
+    await sinDesborde(p, `${C.obj} barra superior`);
+    // lector de pantalla: elegir otra zona se anuncia
+    await (await p.$("svg.mapa [data-prov]:not(.sel)")).dispatchEvent("click");
+    await p.waitForTimeout(250);
+    check(/Zona elegida/.test(await p.textContent("#avisoSR")), `${C.obj} campaña: el lector de pantalla no anuncia la zona`);
+    check(await p.$$eval(".barra .track", ts => ts.every(t => t.getAttribute("aria-hidden") === "true")), `${C.obj} campaña: las barras de color no están ocultas al lector`);
+    if (await p.isVisible("#fichaZona")) await p.click("#fichaZona .fz-cerrar");
     // Escape cierra el menú y devuelve el foco
     await p.click("#btnMenu"); await p.keyboard.press("Escape");
     check(await p.evaluate(() => document.getElementById("modal").classList.contains("oculto")), `${C.obj}: Escape no cierra el menú`);

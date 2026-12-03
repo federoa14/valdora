@@ -10,7 +10,7 @@ function htmlOrdenJG() {
     cuerpo = `<div class="jg-respuesta">
       <div class="carta-quien">${typeof retratoSVG === "function" ? retratoSVG(O.jg, 44) : ""}<div><div class="small muted">Jefatura de Gabinete</div><b>${esc(O.jg)}</b></div></div>
       <p class="carta-cita">«Presidente: sobre su pedido de ${esc(O.nombre)}, hablé con ${esc(O.consultados.map(c => `${c.nombre} (${c.cargo})`).join(", "))}. Le traigo ${O.propuestas.length} alternativas.»</p>
-      <div class="opciones">${O.propuestas.map(p => `<button class="opcion ${O.ejecutada === p.i ? "sel" : ""}" data-jgprop="${p.i}" ${O.ejecutada != null ? "disabled" : ""}><b>${esc(p.t)}</b><span class="small muted">${esc(p.d)}</span>${typeof chipsImpacto === "function" ? chipsImpacto(p.op) : ""}</button>`).join("")}</div>
+      <div class="opciones">${O.propuestas.map(p => `<button class="opcion ${O.ejecutada === p.i ? "sel" : ""}" data-jgprop="${p.i}" ${O.ejecutada != null ? "disabled" : ""}><b>${esc(p.t)}</b><span class="small muted">${esc(p.d)}</span>${typeof chipsImpacto === "function" ? chipsImpacto(p.ver ? { ...p.op, ind: { ...(p.op.ind || {}), ...p.ver } } : p.op) : ""}</button>`).join("")}</div>
       ${O.ejecutada != null ? `<p class="small muted">Elegiste: <b>${esc(O.propuestas[O.ejecutada].t)}</b>. Podés dar otra orden.</p>` : `<p class="small muted">Poner en marcha una propuesta ocupa 1 casillero de agenda.</p>`}
     </div>`;
   }

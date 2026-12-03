@@ -285,3 +285,122 @@ trasRender = function () {
 };
 if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", () => { renderMapaMovil(); agruparPestanas(); });
 trasRender();
+
+// ---------- Barra superior plegable (celular) ----------
+// Muestra la fecha y los dos indicadores que más se movieron en el último mes;
+// el resto aparece al tocar "+N".
+const PILLS_VISIBLES = 3;
+function plegarEstado() {
+  const est = $("#estado");
+  if (!est) return;
+  est.setAttribute("role", "group");
+  est.setAttribute("aria-label", "Indicadores");
+  const pills = [...est.querySelectorAll(":scope > .pill:not(.est-mas)")];
+  est.querySelectorAll(":scope > .est-mas").forEach(b => b.remove());
+  pills.forEach(p => p.classList.remove("est-oculta"));
+  est.classList.remove("est-plegado", "est-abierto");
+  if (!MOVIL_MQ.matches || pills.length <= PILLS_VISIBLES + 1) return;
+  const mag = p => { const d = p.querySelector(".delta"); return d ? Math.abs(parseFloat((d.getAttribute("aria-label") || "").replace(/[^\d,.-]/g, "").replace(".", "").replace(",", ".")) || 1) + (d.classList.contains("malo") ? 1000 : 100) : 0; };
+  const resto = pills.slice(1).map((p, i) => ({ p, i, m: mag(p) })).sort((a, b) => b.m - a.m || a.i - b.i);
+  const mostrar = new Set([pills[0], ...resto.slice(0, PILLS_VISIBLES - 1).map(x => x.p)]);
+  const ocultas = pills.filter(p => !mostrar.has(p));
+  const abierto = !!UI.estadoAbierto;
+  if (!abierto) ocultas.forEach(p => p.classList.add("est-oculta"));
+  est.classList.add(abierto ? "est-abierto" : "est-plegado");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pill est-mas";
+  b.setAttribute("aria-expanded", abierto ? "true" : "false");
+  b.setAttribute("aria-label", abierto ? "Mostrar menos indicadores" : `Mostrar ${ocultas.length} indicadores más`);
+  b.textContent = abierto ? "Menos ▴" : `+${ocultas.length} ▾`;
+  b.onclick = () => { UI.estadoAbierto = !UI.estadoAbierto; plegarEstado(); est.querySelector(".est-mas").focus(); };
+  est.appendChild(b);
+}
+let rafEstado = 0;
+new MutationObserver(muts => {
+  // sólo reaccionar cuando la barra se redibuja, no cuando agregamos el botón
+  if (muts.every(m => [...m.addedNodes, ...m.removedNodes].every(n => n.classList && n.classList.contains("est-mas")))) return;
+  cancelAnimationFrame(rafEstado); rafEstado = requestAnimationFrame(plegarEstado);
+}).observe($("#estado"), { childList: true });
+if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", plegarEstado);
+plegarEstado();
+
+// ---------- Lectores de pantalla ----------
+// Una región en vivo (invisible) anuncia lo que cambia sin mover el foco:
+// la zona elegida, las acciones que quedan y la sección abierta.
+const avisoSR = document.createElement("div");
+avisoSR.id = "avisoSR";
+avisoSR.className = "solo-lector";
+avisoSR.setAttribute("aria-live", "polite");
+avisoSR.setAttribute("role", "status");
+document.body.appendChild(avisoSR);
+function anunciar(txt) {
+  if (!txt) return;
+  avisoSR.textContent = "";
+  setTimeout(() => { avisoSR.textContent = txt; }, 60);
+}
+UI.srPrev = {};
+function anunciosTrasRender() {
+  if (typeof S === "undefined" || !S) { UI.srPrev = {}; return; }
+  const prev = UI.srPrev, now = { fase: S.fase, ap: S.ap, zona: UI.provSel, tab: UI.tabGob + "|" + UI.tabLoc + "|" + UI.tabLeg };
+  const partes = [];
+  if (prev.fase && prev.fase !== now.fase) partes.push(`Nueva etapa: ${S.fase === "campana" ? "campaña" : "gestión"}.`);
+  if (S.fase === "campana") {
+    if (prev.zona !== now.zona && typeof PROVINCIAS !== "undefined") {
+      const p = PROVINCIAS.find(x => x.id === now.zona);
+      if (p && prev.zona) {
+        let lid = "";
+        try { const pct = resultadosNacionales().porProv[p.id]; const g = Object.entries(pct).sort((a, b) => b[1] - a[1])[0]; const c = S.candidatos.find(x => x.id === g[0]); lid = ` Lidera ${c.esJugador ? "tu candidatura" : c.nombre} con ${fmt(g[1])}%.`; } catch (e) { /* sin datos */ }
+        partes.push(`Zona elegida: ${p.nombre}.${lid}`);
+      }
+    }
+    if (prev.ap != null && prev.ap !== now.ap && prev.fase === now.fase) partes.push(`Te quedan ${now.ap} acciones este mes.`);
+  } else if (prev.tab && prev.tab !== now.tab) {
+    const on = app.querySelector(".tabs button.on");
+    if (on) partes.push(`Sección: ${on.textContent.replace(/\s+/g, " ").trim()}.`);
+  }
+  UI.srPrev = now;
+  anunciar(partes.join(" "));
+}
+function describirGraficos(raiz) {
+  // las barras ya tienen el nombre y el porcentaje en texto: la pista de color sobra
+  raiz.querySelectorAll(".barra .track").forEach(t => t.setAttribute("aria-hidden", "true"));
+  raiz.querySelectorAll(".barra").forEach(b => b.setAttribute("role", "listitem"));
+  raiz.querySelectorAll(":not(.barra) + .barra, .barra:first-child").forEach(b => { if (b.parentElement && !b.parentElement.getAttribute("role")) b.parentElement.setAttribute("role", "list"); });
+  // gráficos SVG sin descripción: se nombran por el título de su tarjeta o sección
+  raiz.querySelectorAll("svg:not(.mapa):not([aria-label]):not([aria-hidden])").forEach(svg => {
+    if (svg.closest("button")) { svg.setAttribute("aria-hidden", "true"); return; }
+    const card = svg.closest(".card, section, div");
+    const h = card && card.querySelector("h2, h3, h4");
+    const txt = [...svg.querySelectorAll("title, text")].map(t => t.textContent.trim()).filter(Boolean).slice(0, 12).join(", ");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", (h ? "Gráfico: " + h.textContent.trim() : "Gráfico") + (txt ? ". " + txt : ""));
+  });
+}
+const _trasRenderSR = trasRender;
+trasRender = function () {
+  _trasRenderSR();
+  describirGraficos(document.body);
+  anunciosTrasRender();
+};
+// el texto del modal se lee junto con el título
+const _prepararModalBase = prepararModal;
+prepararModal = function () {
+  _prepararModalBase();
+  const caja = $("#modalCaja");
+  if ($("#modal").classList.contains("oculto")) return;
+  const p = caja.querySelector(":scope > p, :scope > div > p");
+  if (p) { p.id = p.id || "modalTexto"; caja.setAttribute("aria-describedby", p.id); } else caja.removeAttribute("aria-describedby");
+  describirGraficos(caja);
+};
+trasRender();
+
+// ---------- Al cambiar de etapa, arrancar arriba ----------
+// Antes, al tocar "Empezar" al pie de la creación, la campaña se abría a mitad de página.
+const _trasRenderEtapa = trasRender;
+trasRender = function () {
+  const clave = typeof S !== "undefined" && S ? S.fase + (S.perdio || S.terminoMandato ? ":fin" : "") : "sin-partida";
+  if (UI.etapaPrev !== undefined && UI.etapaPrev !== clave && !document.getElementById("tuto")) window.scrollTo(0, 0);
+  UI.etapaPrev = clave;
+  _trasRenderEtapa();
+};
