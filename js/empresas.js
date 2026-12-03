@@ -117,10 +117,10 @@ function pasoEmpresas() {
 
 // ---------- Inversiones ----------
 const PLANTILLAS_INV = [
-  { sector: "Petróleo y gas", nombre: "Desarrollo de la cuenca no convencional", origen: "una petrolera de la Federación del Norte", monto: [3000, 9000], meses: [24, 42], empleo: 6, expo: 0.35, prov: "neuquen" },
+  { sector: "Petróleo y gas", nombre: "Desarrollo de la cuenca no convencional", origen: "una petrolera estadounidense", monto: [3000, 9000], meses: [24, 42], empleo: 6, expo: 0.35, prov: "neuquen" },
   { sector: "Gas licuado", nombre: "Planta de gas natural licuado en la costa atlántica", origen: "un consorcio europeo", monto: [6000, 15000], meses: [36, 54], empleo: 8, expo: 0.3, prov: "rionegro" },
-  { sector: "Minería", nombre: "Mina de litio en la Puna", origen: "una minera de la República Popular del Este", monto: [1000, 3500], meses: [24, 36], empleo: 3, expo: 0.4, prov: "catamarca" },
-  { sector: "Minería", nombre: "Proyecto de cobre en la cordillera", origen: "una minera de la Federación del Norte", monto: [2500, 7000], meses: [36, 48], empleo: 5, expo: 0.35, prov: "sanjuan" },
+  { sector: "Minería", nombre: "Mina de litio en la Puna", origen: "una minera china", monto: [1000, 3500], meses: [24, 36], empleo: 3, expo: 0.4, prov: "catamarca" },
+  { sector: "Minería", nombre: "Proyecto de cobre en la cordillera", origen: "una minera canadiense", monto: [2500, 7000], meses: [36, 48], empleo: 5, expo: 0.35, prov: "sanjuan" },
   { sector: "Energía", nombre: "Parque eólico en la Patagonia", origen: "una eléctrica europea", monto: [400, 1200], meses: [14, 24], empleo: 1, expo: 0.05, prov: "chubut" },
   { sector: "Infraestructura", nombre: "Oleoducto y puerto de exportación", origen: "un consorcio de petroleras", monto: [2000, 4500], meses: [24, 36], empleo: 4, expo: 0.2, prov: "rionegro" },
   { sector: "Tecnología", nombre: "Centro de datos para inteligencia artificial", origen: "una tecnológica del Norte", monto: [800, 2500], meses: [12, 24], empleo: 1.5, expo: 0.1, prov: "buenosaires" },
