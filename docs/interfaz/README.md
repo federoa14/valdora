@@ -41,15 +41,31 @@ acá va el modo celular y la accesibilidad (`js/ui_movil.js` y el bloque
 Todo se engancha a la interfaz existente sin tocar reglas del juego. Cambio en
 código ajeno: sólo los dos manejadores de deslizadores en `renderCrear` (`js/ui.js`).
 
+## Segunda tanda (aplicada)
+
+- **Mapa grande y ficha de zona.** En campaña, "Mapa grande" pone el mapa a
+  pantalla completa. Al tocar una zona se abre una ficha abajo con los
+  resultados de esa zona, cuánto te conocen y sus acciones territoriales
+  (recorrida, acto…), que se pueden hacer sin salir del mapa. "Todas las
+  acciones" lleva a la lista completa.
+- **Pestañas de gobierno agrupadas.** En el celular, las 14 pestañas del
+  presidente (9 en provincia y municipio) quedan en 4 grupos: Despacho,
+  Economía, Política y Estado (Despacho, Caja, Política y Territorio en lo
+  local). Un punto avisa qué grupo tiene novedades. Una pestaña nueva que no
+  esté en ningún grupo cae en el último, así nunca desaparece.
+- **La barra inferior también aparece** como gobernador, intendente y legislador.
+- **Prueba automática `npm run movil`** (`tests/movil.js`, Playwright a 390 px):
+  en los cuatro cargos revisa que no haya desborde horizontal ni errores, que
+  estén la barra, la ficha de zona (y que su acción gaste acciones), el mapa
+  grande, Escape en el menú y que todas las pestañas sean alcanzables desde
+  algún grupo. Si no hay Playwright, se saltea sin fallar.
+
 ## Próximas propuestas
 
-1. **Mapa a pantalla completa con ficha deslizable** al tocar una zona (resultados
-   y acciones de esa zona sin salir del mapa).
-2. **Pestañas de gobierno agrupadas** en el celular: hoy son 14 en una fila con
-   desplazamiento; agruparlas en 4 (Despacho, Economía, Política, Estado).
-3. **Barra superior plegable**: en el celular los indicadores se desplazan de
+1. **Barra superior plegable**: en el celular los indicadores se desplazan de
    costado; mostrar los tres que más cambiaron y el resto al tocar.
-4. **Lectores de pantalla**: anunciar el resumen del mes y los resultados con
+2. **Lectores de pantalla**: anunciar el resumen del mes y los resultados con
    `aria-live`, y dar texto alternativo a los gráficos de barras.
-5. **Prueba automática de interfaz** con Playwright a 390 px: sin desborde
-   horizontal, sin errores de consola y la barra presente en los cuatro cargos.
+3. **Gestos**: deslizar la ficha de zona hacia abajo para cerrarla y pellizcar
+   para hacer zoom en el mapa de barrios.
+4. **Correr `npm run movil` en GitHub Actions** antes de publicar en Pages.
