@@ -7,7 +7,7 @@ renderEstado = function () {
   if (!S || S.fase !== "legislador") return _renderEstadoLeg();
   const L = S.leg2, etM = etiquetaMes(S.mes || 1);
   $("#estado").innerHTML = `
-    <span class="pill">${etM} de 48</span>
+    <span class="pill">${conFecha(`${etM} de 48`, fechaMandato(S.mes || 1))}</span>
     <span class="pill" title="Peso político dentro del Congreso">Peso <b>${S.pl ? Math.round(S.pl.peso) : "-"}</b></span>
     <span class="pill">Influencia <b>${Math.round(L.influencia)}</b></span>
     <span class="pill">Disciplina <b>${Math.round(L.disciplina)}</b></span>

@@ -26,7 +26,7 @@ renderEstado = function () {
   if (!S || S.fase !== "gobiernoLocal") return _renderEstadoEsc();
   const etM = etiquetaMes(S.mes || 1);
   $("#estado").innerHTML = `
-    <span class="pill">${etM} de 48</span>
+    <span class="pill">${conFecha(`${etM} de 48`, fechaMandato(S.mes || 1))}</span>
     <span class="pill">Caja <b>${Math.round(S.ind.caja)}</b></span>
     <span class="pill">Imagen <b>≈${Math.round(imagenPublicada())}%</b></span>
     <span class="pill">Tensión <b>${Math.round(S.ind.tension)}</b></span>
