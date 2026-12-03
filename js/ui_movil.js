@@ -95,6 +95,7 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- Barra inferior del celular ----------
+const FASES_JUEGO = ["campana", "gobierno", "gobiernoLocal", "legislador"];
 const BOTONES_FIN = ["#bSemana", "#bTrim", "#lFin", "#legFin"];
 const CORTOS = { Mapa: "Mapa", Acciones: "Acciones", Encuesta: "Encuesta", Diario: "Diario", Conocimiento: "-" };
 function seccionesDePantalla() {
@@ -112,7 +113,7 @@ function seccionesDePantalla() {
 }
 function renderBarraMovil() {
   let barra = document.getElementById("barraMovil");
-  const enPartida = typeof S !== "undefined" && S && (S.fase === "campana" || S.fase === "gobierno") && !S.perdio && !S.terminoMandato;
+  const enPartida = typeof S !== "undefined" && S && FASES_JUEGO.includes(S.fase) && !S.perdio && !S.terminoMandato;
   const fin = BOTONES_FIN.map(s => app.querySelector(s)).find(Boolean);
   if (!MOVIL_MQ.matches || !enPartida || !fin) {
     if (barra) barra.remove();
@@ -130,7 +131,7 @@ function renderBarraMovil() {
   const nav = app.querySelector(".tabs.portal-nav, .tabs");
   let saltos = seccionesDePantalla();
   // en el portal de gobierno las pestañas ya ordenan todo: alcanza con volver a ellas
-  if (nav && S.fase === "gobierno") saltos = [{ el: nav, n: "Secciones" }];
+  if (nav && S.fase !== "campana") saltos = [{ el: nav, n: "Secciones" }];
   const zona = S.fase === "campana" && typeof PROVINCIAS !== "undefined" ? (PROVINCIAS.find(p => p.id === UI.provSel) || {}).nombre : "";
   const ap = S.fase === "campana" ? S.ap : null;
   barra.innerHTML = `
@@ -179,4 +180,108 @@ function trasRender() {
 let rafMovil = 0;
 new MutationObserver(() => { cancelAnimationFrame(rafMovil); rafMovil = requestAnimationFrame(trasRender); }).observe(app, { childList: true });
 if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", renderBarraMovil);
+trasRender();
+
+// ---------- Mapa a pantalla completa y ficha de zona (celular, campaña) ----------
+// Al tocar una zona en el celular se abre una ficha abajo con los resultados de esa
+// zona y sus acciones territoriales, sin tener que bajar hasta "Acciones del mes".
+document.addEventListener("click", e => {
+  const z = e.target.closest && e.target.closest("#app svg.mapa [data-prov]");
+  if (z && MOVIL_MQ.matches && S && S.fase === "campana") UI.fichaZona = true;
+}, true);
+
+function tarjetaMapa() { const svg = app.querySelector("#mapa svg.mapa"); return svg ? svg.closest(".card") : null; }
+
+function renderMapaMovil() {
+  const card = tarjetaMapa();
+  const enCampana = MOVIL_MQ.matches && typeof S !== "undefined" && S && S.fase === "campana" && card;
+  let ficha = document.getElementById("fichaZona");
+  if (!enCampana) { if (ficha) ficha.remove(); document.body.classList.remove("mapa-completo"); UI.mapaCompleto = false; UI.fichaZona = false; return; }
+  // botón para agrandar el mapa
+  if (!card.querySelector(".bm-agrandar")) {
+    const h = card.querySelector(":scope > h2");
+    const b = document.createElement("button");
+    b.className = "sec bm-agrandar";
+    b.type = "button";
+    b.setAttribute("aria-pressed", UI.mapaCompleto ? "true" : "false");
+    b.textContent = UI.mapaCompleto ? "Cerrar mapa" : "Mapa grande";
+    b.onclick = () => { UI.mapaCompleto = !UI.mapaCompleto; renderMapaMovil(); if (!UI.mapaCompleto) card.scrollIntoView({ block: "start" }); };
+    h.insertAdjacentElement("afterend", b);
+  }
+  card.classList.toggle("mapa-completo", !!UI.mapaCompleto);
+  document.body.classList.toggle("mapa-completo", !!UI.mapaCompleto);
+  const ag = card.querySelector(".bm-agrandar");
+  ag.textContent = UI.mapaCompleto ? "Cerrar mapa" : "Mapa grande";
+  ag.setAttribute("aria-pressed", UI.mapaCompleto ? "true" : "false");
+
+  if (!UI.fichaZona) { if (ficha) ficha.remove(); return; }
+  const prov = PROVINCIAS.find(p => p.id === UI.provSel);
+  if (!prov) return;
+  const det = card.querySelector(":scope > .stack");
+  const terr = Object.entries(ACCIONES).filter(([id, a]) => a.necesitaProv && app.querySelector(`[data-acc="${id}"]`));
+  if (!ficha) {
+    ficha = document.createElement("section");
+    ficha.id = "fichaZona";
+    ficha.setAttribute("role", "region");
+    document.body.appendChild(ficha);
+  }
+  ficha.setAttribute("aria-label", "Ficha de " + prov.nombre);
+  ficha.innerHTML = `
+    <div class="fz-cab"><span class="fz-asa" aria-hidden="true"></span>
+      <button class="sec fz-cerrar" type="button" aria-label="Cerrar la ficha">✕</button></div>
+    <div class="fz-cuerpo">${det ? det.innerHTML : `<h3>${esc(prov.nombre)}</h3>`}</div>
+    <div class="fz-acciones">
+      ${terr.map(([id]) => { const o = app.querySelector(`[data-acc="${id}"]`); return `<button class="accion" data-fz="${id}" ${o.disabled ? "disabled" : ""}>${o.innerHTML}</button>`; }).join("")}
+      <button class="sec" type="button" data-fz-todas>Todas las acciones</button>
+    </div>`;
+  ficha.querySelector(".fz-cerrar").onclick = () => { UI.fichaZona = false; ficha.remove(); };
+  ficha.querySelectorAll("[data-fz]").forEach(b => b.onclick = () => { const o = app.querySelector(`[data-acc="${b.dataset.fz}"]`); if (o && !o.disabled) o.click(); });
+  ficha.querySelector("[data-fz-todas]").onclick = () => {
+    UI.fichaZona = false; UI.mapaCompleto = false; ficha.remove(); renderMapaMovil();
+    const acc = app.querySelector("[data-acc]"); if (acc) acc.closest(".card").scrollIntoView({ block: "start" });
+  };
+}
+
+// ---------- Pestañas de gobierno agrupadas (celular) ----------
+// 14 pestañas en una fila con desplazamiento lateral son difíciles de encontrar:
+// en el celular se muestran 4 grupos y, debajo, sólo las pestañas del grupo activo.
+const GRUPOS_PESTANAS = {
+  tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
+  ltab: [["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["presupuesto", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
+};
+function agruparPestanas() {
+  app.querySelectorAll(".grupos-nav").forEach(g => g.remove());
+  const nav = app.querySelector(".tabs.portal-nav");
+  if (!nav) return;
+  const btns = [...nav.querySelectorAll("button")];
+  btns.forEach(b => b.classList.remove("bm-oculta"));
+  if (!MOVIL_MQ.matches) return;
+  const clave = btns[0] && (btns[0].dataset.tab != null ? "tab" : btns[0].dataset.ltab != null ? "ltab" : null);
+  if (!clave) return;
+  const grupos = GRUPOS_PESTANAS[clave].map(([n, ids]) => [n, ids.slice()]);
+  // pestañas nuevas que no estén en ningún grupo van al último, para que nunca desaparezcan
+  btns.forEach(b => { const id = b.dataset[clave]; if (!grupos.some(g => g[1].includes(id))) grupos[grupos.length - 1][1].push(id); });
+  const activa = (btns.find(b => b.classList.contains("on")) || btns[0]).dataset[clave];
+  const gAct = grupos.find(g => g[1].includes(activa)) || grupos[0];
+  btns.forEach(b => b.classList.toggle("bm-oculta", !gAct[1].includes(b.dataset[clave])));
+  const avisos = ids => btns.filter(b => ids.includes(b.dataset[clave]) && /\(/.test(b.textContent)).length;
+  const gn = document.createElement("div");
+  gn.className = "tabs grupos-nav";
+  gn.setAttribute("role", "tablist");
+  gn.innerHTML = grupos.map(([n, ids], i) => `<button type="button" role="tab" aria-selected="${gAct[0] === n}" class="${gAct[0] === n ? "on" : ""}" data-grupo="${i}">${esc(n)}${avisos(ids) ? ' <i class="gn-punto" aria-label="con novedades">●</i>' : ""}</button>`).join("");
+  nav.insertAdjacentElement("beforebegin", gn);
+  gn.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => {
+    const ids = grupos[+b.dataset.grupo][1];
+    const dest = btns.find(x => ids.includes(x.dataset[clave]));
+    if (dest) dest.click();
+  });
+}
+
+const _trasRenderBase = trasRender;
+trasRender = function () {
+  _trasRenderBase();
+  renderMapaMovil();
+  agruparPestanas();
+};
+if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", () => { renderMapaMovil(); agruparPestanas(); });
 trasRender();
