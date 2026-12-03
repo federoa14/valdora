@@ -18,6 +18,7 @@ function realesUsados() {
   const u = new Set();
   for (const c of (S.candidatos || [])) if (c.realId) u.add(c.realId);
   for (const m of (S.gabinete || [])) if (m.realId) u.add(m.realId);
+  if (typeof PERFILES_ECONOMIA !== "undefined") for (const p of PERFILES_ECONOMIA) if (p.realId) u.add(p.realId);
   return u;
 }
 function elegirReal(lista, ideoRef, usados) {

@@ -139,6 +139,10 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/ui_reales.js`: cada real muestra su trayectoria (cargo, virtudes y contras documentadas, fuentes) en los candidatos a ministro, los ministros y la elección del ministro de Economía
 - [x] Cuidado: ningún escándalo u operación al azar lleva el nombre de una persona real (se reemplaza por su cargo); prueba en `tests/reales.js`
 
+## Etapa 20: v0.21 — Ministerios actuales (pedido de Federico, con Economía)
+- [x] `js/ministerios_hoy.js`: nuevos Ministerio de Justicia (sistema acusatorio, cárceles, acceso a la justicia, antilavado; designación de jueces) y de Desregulación y Transformación del Estado (normas obsoletas, cierre de organismos, trámites digitales, compras abiertas; ritmo de la reforma), con nombres por época (Capital Humano y Seguridad Nacional en "hoy"; Modernización en 2015; Función Pública antes)
+- [x] Las decisiones de los ministerios suman señales al rumbo del gobierno (`registrarRumbo` de Economía); las partidas guardadas suman los ministerios nuevos solas
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
 
