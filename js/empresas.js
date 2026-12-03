@@ -328,7 +328,7 @@ EXTRA_ECO.push(() => {
   // Pesa más cuanto peor arrancó el país (1983, 2001): estabilizar es la salida de la crisis.
   const R0 = rumbo(), Iind = S.ind;
   if (R0.tension0 == null) R0.tension0 = Iind.tension;
-  R0.mesesOrden = Iind.deficit < 1 && R0.congruencia >= 50 ? (R0.mesesOrden || 0) + 1 : Math.max(0, (R0.mesesOrden || 0) - 2);
+  R0.mesesOrden = Iind.deficit < 1 && R0.congruencia >= 60 && (R0.peso || 0) >= 2 ? (R0.mesesOrden || 0) + 1 : Math.max(0, (R0.mesesOrden || 0) - 2);
   if (R0.mesesOrden >= 3) {
     const crisis = R.clamp((R0.tension0 - 35) / 35, 0.25, 1), f = Math.min(1, (R0.mesesOrden - 2) / 8);
     out.tension = (out.tension || 0) - 18 * crisis * f; out.imagen = (out.imagen || 0) + 4 * crisis * f; out.crecimiento = (out.crecimiento || 0) + 1.5 * crisis * f;
