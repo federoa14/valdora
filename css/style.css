@@ -392,3 +392,14 @@ body.alto-contraste .card, body.alto-contraste .opcion, body.alto-contraste .pil
 body.alto-contraste .mapa .prov { stroke-width: 1.1; }
 
 @media (prefers-reduced-motion: reduce) { .glos-pop, .tuto-globo { animation: none; } }
+
+/* El diario del mes (Narrativa) */
+.diario { font-family: var(--serif); background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.diario-cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double var(--gold); padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .08em; }
+.diario-cab small { color: var(--muted); font-family: system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
+.diario-tapa { font-size: 1.35rem; line-height: 1.2; margin: 4px 0 6px; }
+.diario-bajada { color: var(--muted); margin: 0 0 8px; font-style: italic; }
+.diario-sec { margin: 0 0 8px; padding-left: 18px; }
+.diario-sec li { margin: 3px 0; }
+.diario-sec small { color: var(--muted); font-family: system-ui, sans-serif; }
+.diario-color { border-top: 1px solid var(--line); padding-top: 6px; margin: 0; font-size: .92rem; }
