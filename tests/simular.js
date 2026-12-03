@@ -8,7 +8,7 @@ const motor = [...html.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m 
 function nuevo() {
   const ctx = { console, Math, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} } };
   vm.createContext(ctx);
-  vm.runInContext(motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;this.PROV=PROVINCIAS;this.CIUDADES_AR=CIUDADES_AR;this.vm_semanas=()=>SEMANAS_CAMPANA;this.vm_interna=()=>SEMANA_INTERNA;this.TEMAS=()=>TEMAS_PROPIOS;", ctx);
+  vm.runInContext(motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;this.PROV=PROVINCIAS;this.CIUDADES_AR=CIUDADES_AR;this.vm_semanas=()=>SEMANAS_CAMPANA;this.vm_interna=()=>SEMANA_INTERNA;this.TEMAS=()=>TEMAS_PROPIOS;this.DISCURSOS=DISCURSOS;", ctx);
   return ctx;
 }
 function campana(ctx) {
@@ -170,6 +170,33 @@ for (let i = 0; i < 12; i++) {
   campana(ctx);
   if (!S.debate && !S.perdio) throw new Error("la campaña presidencial terminó sin debate");
   anotar("campaña presidencial " + (S.fase === "gobierno" ? "ganada" : "perdida"));
+}
+
+// ---------- Noche electoral: el escrutinio provisorio termina en el resultado oficial ----------
+for (const obj of ["presidente", "gobernador", "intendente", "legislador"]) for (let i = 0; i < 6; i++) {
+  const ctx = nuevo();
+  ctx.iniciarPartida({ nombre: "N", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: obj, camaraLeg: "dip", camino: "sumarse", partido: "UR", tipoInterna: null, era: "hoy" });
+  const S = ctx.get();
+  const res = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo));
+  const E = ctx.armarEscrutinio(res, ctx.PROV);
+  let prev = -1;
+  for (const p of E.pasos) {
+    if (!(p.avance >= prev - 1e-9)) throw new Error(`Noche (${obj}): el escrutinio retrocede ${prev} → ${p.avance}`);
+    prev = p.avance;
+    for (const id in p.nac) if (!isFinite(p.nac[id])) throw new Error(`Noche (${obj}): parcial inválido`);
+  }
+  const fin = E.pasos[E.pasos.length - 1];
+  if (fin.avance !== 100) throw new Error(`Noche (${obj}): el escrutinio termina en ${fin.avance}%`);
+  for (const id in res.nac) if (Math.abs(fin.nac[id] - res.nac[id]) > 1e-9) throw new Error(`Noche (${obj}): el final no coincide con el resultado oficial`);
+  if (E.pasos[0].avance !== 0) throw new Error(`Noche (${obj}): arranca con mesas contadas antes de las 21`);
+  const suma = Object.values(E.boca).reduce((a, v) => a + v, 0);
+  if (Math.abs(suma - 100) > 1e-6) throw new Error(`Noche (${obj}): la boca de urna suma ${suma}`);
+  for (const [des, lista] of Object.entries(ctx.DISCURSOS)) {
+    const d = lista[i % lista.length];
+    if (!ctx.aplicarDiscurso(des, d.id)) throw new Error(`Noche: discurso ${des}/${d.id} no se aplicó`);
+    if (!isFinite(S.jugador.imagen)) throw new Error("Noche: imagen inválida tras el discurso");
+  }
+  anotar("noche electoral " + obj);
 }
 
 // ---------- Trayectoria: una carrera de dos partidas con el mismo personaje ----------

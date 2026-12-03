@@ -27,6 +27,8 @@ Juego web por turnos, en español, sobre el mapa real de la República Argentina
 
 17. **Trayectoria y carrera (v0.11)**: todo queda en el legajo de tu personaje: internas ganadas y perdidas, la precampaña, debates, elecciones ganadas y perdidas (con el porcentaje), cargos con mandato completo y su calificación, mandatos interrumpidos, leyes y ordenanzas propias, planes de obras, escándalos, causas y condenas, legislativas de medio término y cambios de partido. Al terminar una partida, **Seguir la carrera** te deja presentarte a otro cargo con el mismo personaje. La trayectoria da *reconocimiento* (te conocen más donde gobernaste o hiciste campaña: lo bueno y lo malo te hacen conocido), *prestigio* (logros menos escándalos y fracasos) y un efecto distinto en cada grupo social: los jubilados y los empresarios premian la experiencia de gestión, los informales y los trabajadores las obras, la clase media castiga fuerte los escándalos y los cambios de partido, y los jóvenes prefieren caras nuevas. Cada mandato completo da un punto de atributo extra. Los rivales de la IA también tienen currículum (cargos, derrotas, causas) que pesa en los votos, y en la campaña hay una encuesta de conocimiento e imagen (positiva, regular y negativa) de cada candidato. Las carreras quedan en el navegador; las partidas guardadas viejas se cargan sin trayectoria y empiezan una.
 
+18. **Noche electoral en vivo (v0.14)**: al votar, el escrutinio provisorio avanza mesa por mesa desde las 21. El mapa se pinta zona por zona con el color de quien gana, los resultados parciales cambian (las primeras actas llegan de los distritos chicos y no son representativas), y van saliendo titulares: boca de urna, "se da vuelta", tendencia y balotaje. Al final elegís el tono del discurso en el búnker, que tiene efecto en tu imagen. Se puede pausar, acelerar o saltar al resultado.
+
 ## Guardar la partida
 
 El juego se guarda solo al terminar cada mes (autoguardado). Desde el botón **Partidas** podés guardar en 3 ranuras, cargar, y **exportar la partida a un archivo `.json`** para llevarla a otra computadora o al celular e importarla allá. Todo queda en el navegador (localStorage): no hay cuentas ni servidor. Sincronizar en la nube exigiría cuentas de usuario y un servidor, que este proyecto estático no tiene.
@@ -103,6 +105,8 @@ El repositorio ya trae el flujo `.github/workflows/pages.yml`: cada vez que se s
 | `js/ui_local.js` | Interfaz del gobierno provincial y municipal |
 | `js/ui_territorios.js` | Selector de provincia o municipio con mapa de dificultad, ficha del territorio y votaciones bicamerales provinciales |
 | `js/ui_legislador.js` | Interfaz del diputado y jefe de bloque |
+| `js/noche.js` | Escrutinio provisorio por etapas, boca de urna y discursos de la noche electoral |
+| `js/ui_noche.js` | Pantalla de la noche electoral en vivo |
 | `js/ui_relaciones.js` | Pestañas de gestiones ante el superior y de peso y negociación en el Congreso |
 | `js/ui_leyes.js` | Pestaña Leyes: redactor, pronóstico de votación y seguimiento del trámite |
 | `tests/simular.js` | Prueba automática (`npm test`) |
