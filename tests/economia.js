@@ -78,6 +78,18 @@ if (require.main === module && process.argv[2] === "--test") {
     const j = S.expedientes.findIndex(e => e.id === "retrocesoSalarial" && !e.resuelto); if (j >= 0) { ctx.resolverExpediente(j, 0); ok(S.titulares.some(t => /cadena nacional/i.test(t.txt)) && S.titulares.some(t => /culpa a los gremios/.test(t.txt)), "cadena nacional: dos miradas de la prensa"); } }
   // 9) Hacienda: impuestos y gasto mueven el déficit estimado en la dirección correcta
   { const { ctx, S } = gobierno("hoy"); const d0 = ctx.deficitTendencia(); ctx.moverImpuestos(4); const d1 = ctx.deficitTendencia(); ctx.moverGasto(-5); const d2 = ctx.deficitTendencia(); ok(d1 < d0 && d2 < d1, `Hacienda: subir impuestos y recortar bajan el déficit (${d0.toFixed(2)} → ${d1.toFixed(2)} → ${d2.toFixed(2)})`); }
+  // 10) empresas del Estado: sanear achica la pérdida
+  { const { ctx, S } = gobierno("hoy"); S.agenda = 9; const r0 = S.empresas ? S.empresas.trenes.resultado : -0.22; const r = ctx.accionEmpresa("trenes", "sanear"); for (let m = 0; m < 7; m++) mes(ctx, S);
+    ok(r.ok && S.empresas.trenes.resultado > r0 * 0.6 && ctx.deficitHaciendaExtra() < -0.1, `empresas: el saneamiento de los trenes baja la pérdida (${r0} → ${S.empresas.trenes.resultado.toFixed(3)})`); }
+  // 11) inversiones: una obra aprobada trae dólares y crecimiento
+  { const { ctx, S } = gobierno("hoy"); const o = ctx.nuevaOferta(ctx.PLANTILLAS_INV ? ctx.PLANTILLAS_INV[0] : vm.runInContext("PLANTILLAS_INV[0]", ctx)); ctx.aceptarInversion(o.id); mes(ctx, S);
+    ok(S.inversiones.proyectos[0].desembolsado > 0 && S.inversiones.efMes.reservas > 0 && S.inversiones.efMes.crecimiento > 0, "inversiones: la obra aprobada desembolsa dólares y suma crecimiento"); }
+  // 12) subsidios: eliminarlos ahorra 0,8 pp y sube las tarifas
+  { const { ctx, S } = gobierno("hoy"); const pt = S.eco.ptPendiente; ctx.fijarSubsidios("eliminar"); ok(Math.abs(ctx.deficitHaciendaExtra() + 0.8) < 0.01 && S.eco.ptPendiente > pt, "subsidios: eliminarlos ahorra 0,8 pp y el tarifazo pasa a precios"); }
+  // 13) rumbo: decisiones en la misma dirección dan congruencia; los volantazos la bajan
+  { const { ctx, S } = gobierno("hoy"); for (let m = 0; m < 6; m++) { ctx.registrarRumbo(1, 1, "a"); mes(ctx, S); } const alta = ctx.rumbo().congruencia;
+    for (let m = 0; m < 6; m++) { ctx.registrarRumbo(m % 2 ? 1 : -1, 1, "b"); mes(ctx, S); } const baja = ctx.rumbo().congruencia;
+    ok(alta >= 65 && baja < alta - 15, `rumbo: congruencia ${alta} con rumbo firme y ${baja} con volantazos`); }
   if (fallas) { console.error(`${fallas} pruebas de economía fallaron`); process.exit(1); }
   console.log("OK: economía");
 }
