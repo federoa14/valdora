@@ -230,3 +230,41 @@ resolverExpLocal = (orig => function (idx, op) {
   trasDecidir(d, op);
   return r;
 })(resolverExpLocal);
+
+// =============================================================
+//  Políticos reales (fichas de Historia en js/personajes_reales.js)
+//  Criterio acordado: los nombres reales salen en designaciones y
+//  en titulares sobre decisiones del jugador, citando solo virtudes,
+//  contras, hechos y frases documentadas de la ficha. Los escándalos
+//  inventados del juego siempre usan personajes ficticios.
+// =============================================================
+function fichaReal(nombre) {
+  if (typeof PERSONAJES_REALES === "undefined" || !nombre) return null;
+  return PERSONAJES_REALES.find(p => p.nombre === nombre || p.id === nombre) || null;
+}
+// Cobertura de una designación: el medio afín cita una virtud documentada; el crítico, una contra.
+function coberturaDesignacion(nombre, cargo) {
+  const p = fichaReal(nombre);
+  if (!p || typeof dosMiradas !== "function") return "";
+  const v = p.virtudes && p.virtudes.length ? R.pick(p.virtudes) : null;
+  const c = p.contras && p.contras.length ? R.pick(p.contras) : null;
+  const f = p.frases && p.frases.length ? p.frases[0] : null;
+  const afin = f ? `"${f.texto}": ${p.nombre} asume en ${cargo}` : `${p.nombre} asume en ${cargo}${v ? `. A favor: ${v.charAt(0).toLowerCase() + v.slice(1)}` : ""}`;
+  const crit = `${p.nombre} llega a ${cargo}${c ? `. Le recuerdan: ${c.charAt(0).toLowerCase() + c.slice(1)}` : " entre dudas"}`;
+  return dosMiradas(afin, crit, 0.5);
+}
+if (typeof reemplazarMinistro === "function") reemplazarMinistro = (orig => function (cargo, idx) {
+  const r = orig(cargo, idx);
+  if (!r || !r.ok) return r;
+  const m = (S.gabinete || []).find(x => x.cargo === cargo);
+  const t = m ? coberturaDesignacion(m.nombre, cargo) : "";
+  if (t) r.msg = (r.msg + " " + t).trim();
+  return r;
+})(reemplazarMinistro);
+if (typeof elegirMinistroEco === "function") elegirMinistroEco = (orig => function (perfilId) {
+  const r = orig(perfilId);
+  const t = S.ministroEco ? coberturaDesignacion(S.ministroEco.nombre, "Economía") : "";
+  if (t && typeof log === "function") log(t, "info");
+  if (t && r && typeof r === "object") r.msg = ((r.msg || "") + " " + t).trim();
+  return r;
+})(elegirMinistroEco);

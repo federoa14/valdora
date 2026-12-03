@@ -80,5 +80,32 @@ for (const [orig, ops] of Object.entries(ctx().SIGUE)) {
   }
   if (!llego && !S.perdio) mal("el juicio político por el boliche no llegó");
 }
+// políticos reales: una designación sale con una virtud y una contra documentadas de la ficha
+{
+  const c = presidente(), S = c.get();
+  const ficha = vm.runInContext("personajeReal('bullrich')", c);
+  const cand = vm.runInContext("nuevoMinistro('Seguridad')", c); cand.nombre = ficha.nombre;
+  S.candidatosMin = { Seguridad: { mes: S.mes, lista: [cand, cand, cand] } };
+  S.agenda = 99;
+  const r = c.reemplazarMinistro("Seguridad", 0);
+  if (!r.ok) mal("no se pudo designar: " + r.msg);
+  const [afin, crit] = S.titulares;
+  if (!afin || !afin.txt.includes("Patricia Bullrich") || !crit.txt.includes("Patricia Bullrich")) mal("la designación de un político real no salió en la prensa");
+  else {
+    if (!(ficha.frases.some(f => afin.txt.includes(f.texto)) || ficha.virtudes.some(v => afin.txt.toLowerCase().includes(v.slice(1, 30).toLowerCase())))) mal("el medio afín no cita algo documentado: " + afin.txt);
+    if (!ficha.contras.some(x => crit.txt.toLowerCase().includes(x.slice(1, 30).toLowerCase()))) mal("el medio crítico no cita una contra documentada: " + crit.txt);
+  }
+  // un ministro ficticio no genera cobertura de ficha real
+  const n = S.titulares.length, c2 = vm.runInContext("nuevoMinistro('Salud')", c);
+  S.candidatosMin.Salud = { mes: S.mes, lista: [c2, c2, c2] }; c.reemplazarMinistro("Salud", 0);
+  if (S.titulares.length !== n) mal("un ministro ficticio generó titulares de ficha real");
+}
+// los escándalos inventados del juego no usan nombres reales
+{
+  const c = ctx();
+  const reales = vm.runInContext("PERSONAJES_REALES.map(p => p.nombre)", c);
+  const textos = JSON.stringify([vm.runInContext("NARRATIVA", c), vm.runInContext("SECUELAS", c), vm.runInContext("PERSONAJES", c), vm.runInContext("DIARIO_COLOR", c)]);
+  for (const n of reales) if (textos.includes(n)) mal("un expediente inventado usa un nombre real: " + n);
+}
 if (errores.length) { console.error(errores.join("\n")); console.error(`FALLA personajes: ${errores.length} problemas.`); process.exit(1); }
 console.log("OK personajes: segundas partes y memoria de personajes verificadas.");
