@@ -103,6 +103,10 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Discurso de la noche según el desenlace (ganar, ir al balotaje o perder) con efecto en imagen y legitimidad
 - [x] Funciona en los cuatro cargos y en el balotaje; prueba automática del escrutinio
 
+## Etapa 14: v0.15 — Que se sienta vivo (paquete A de Referentes y Diseño)
+- [x] `js/ui_vivo.js`: resumen del mes al terminar cada turno (qué cambió y lo que pasó), deltas ▲▼ y destello en la barra superior, modales con tono (buenas y malas noticias, escándalo, crisis) e ícono, números flotantes sobre el mapa tras cada acción de campaña
+- [x] Barras que crecen, modales con fundido, foco visible, barra superior en una sola fila en el celular; todo respeta "reducir movimiento"
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
 
