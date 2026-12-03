@@ -82,6 +82,7 @@ El repositorio ya trae el flujo `.github/workflows/pages.yml`: cada vez que se s
 | `js/dilemas.js` | Factores de poder, gabinete y los expedientes del despacho presidencial |
 | `js/gobierno2.js` | Gobierno profundo: reacciones de actores, consecuencias diferidas, comisiones, Presupuesto, Corte |
 | `js/v03.js` | Justicia (causas, jueces, Consejo de la Magistratura), prensa, proyectos de ley propios, derogaciones, adhesiones y eras históricas |
+| `js/hoy.js` | Era "Elecciones hoy": la campaña arranca en la fecha real del día, con la situación del país a diciembre de 2026, y los meses se muestran con su fecha |
 | `js/escalas.js` | Escalas gobernador e intendente: mapas locales, Legislatura o Concejo, coparticipación, relación con la Nación, dilemas locales |
 | `js/territorios.js` | Las 24 legislaturas provinciales y los 8 concejos (cámaras, bancas, renovación, premio de mayoría, composición), perfil fiscal y social de cada territorio y su dificultad |
 | `js/legislador.js` | Escala diputado y jefe de bloque: lista D'Hondt, votaciones en el recinto, disciplina, interna del bloque, proyectos propios, interpelación y juicio político |
