@@ -95,6 +95,7 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- Barra inferior del celular ----------
+const FASES_JUEGO = ["campana", "gobierno", "gobiernoLocal", "legislador"];
 const BOTONES_FIN = ["#bSemana", "#bTrim", "#lFin", "#legFin"];
 const CORTOS = { Mapa: "Mapa", Acciones: "Acciones", Encuesta: "Encuesta", Diario: "Diario", Conocimiento: "-" };
 function seccionesDePantalla() {
@@ -112,7 +113,7 @@ function seccionesDePantalla() {
 }
 function renderBarraMovil() {
   let barra = document.getElementById("barraMovil");
-  const enPartida = typeof S !== "undefined" && S && (S.fase === "campana" || S.fase === "gobierno") && !S.perdio && !S.terminoMandato;
+  const enPartida = typeof S !== "undefined" && S && FASES_JUEGO.includes(S.fase) && !S.perdio && !S.terminoMandato;
   const fin = BOTONES_FIN.map(s => app.querySelector(s)).find(Boolean);
   if (!MOVIL_MQ.matches || !enPartida || !fin) {
     if (barra) barra.remove();
@@ -130,7 +131,7 @@ function renderBarraMovil() {
   const nav = app.querySelector(".tabs.portal-nav, .tabs");
   let saltos = seccionesDePantalla();
   // en el portal de gobierno las pestañas ya ordenan todo: alcanza con volver a ellas
-  if (nav && S.fase === "gobierno") saltos = [{ el: nav, n: "Secciones" }];
+  if (nav && S.fase !== "campana") saltos = [{ el: nav, n: "Secciones" }];
   const zona = S.fase === "campana" && typeof PROVINCIAS !== "undefined" ? (PROVINCIAS.find(p => p.id === UI.provSel) || {}).nombre : "";
   const ap = S.fase === "campana" ? S.ap : null;
   barra.innerHTML = `
@@ -180,3 +181,348 @@ let rafMovil = 0;
 new MutationObserver(() => { cancelAnimationFrame(rafMovil); rafMovil = requestAnimationFrame(trasRender); }).observe(app, { childList: true });
 if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", renderBarraMovil);
 trasRender();
+
+// ---------- Mapa a pantalla completa y ficha de zona (celular, campaña) ----------
+// Al tocar una zona en el celular se abre una ficha abajo con los resultados de esa
+// zona y sus acciones territoriales, sin tener que bajar hasta "Acciones del mes".
+document.addEventListener("click", e => {
+  const z = e.target.closest && e.target.closest("#app svg.mapa [data-prov]");
+  if (z && MOVIL_MQ.matches && S && S.fase === "campana") UI.fichaZona = true;
+}, true);
+
+function tarjetaMapa() { const svg = app.querySelector("#mapa svg.mapa"); return svg ? svg.closest(".card") : null; }
+
+function renderMapaMovil() {
+  const card = tarjetaMapa();
+  const enCampana = MOVIL_MQ.matches && typeof S !== "undefined" && S && S.fase === "campana" && card;
+  let ficha = document.getElementById("fichaZona");
+  if (!enCampana) { if (ficha) ficha.remove(); document.body.classList.remove("mapa-completo"); UI.mapaCompleto = false; UI.fichaZona = false; return; }
+  // botón para agrandar el mapa
+  if (!card.querySelector(".bm-agrandar")) {
+    const h = card.querySelector(":scope > h2");
+    const b = document.createElement("button");
+    b.className = "sec bm-agrandar";
+    b.type = "button";
+    b.setAttribute("aria-pressed", UI.mapaCompleto ? "true" : "false");
+    b.textContent = UI.mapaCompleto ? "Cerrar mapa" : "Mapa grande";
+    b.onclick = () => { UI.mapaCompleto = !UI.mapaCompleto; renderMapaMovil(); if (!UI.mapaCompleto) card.scrollIntoView({ block: "start" }); };
+    h.insertAdjacentElement("afterend", b);
+  }
+  card.classList.toggle("mapa-completo", !!UI.mapaCompleto);
+  document.body.classList.toggle("mapa-completo", !!UI.mapaCompleto);
+  const ag = card.querySelector(".bm-agrandar");
+  ag.textContent = UI.mapaCompleto ? "Cerrar mapa" : "Mapa grande";
+  ag.setAttribute("aria-pressed", UI.mapaCompleto ? "true" : "false");
+
+  if (!UI.fichaZona) { if (ficha) ficha.remove(); return; }
+  const prov = PROVINCIAS.find(p => p.id === UI.provSel);
+  if (!prov) return;
+  const det = card.querySelector(":scope > .stack");
+  const terr = Object.entries(ACCIONES).filter(([id, a]) => a.necesitaProv && app.querySelector(`[data-acc="${id}"]`));
+  if (!ficha) {
+    ficha = document.createElement("section");
+    ficha.id = "fichaZona";
+    ficha.setAttribute("role", "region");
+    document.body.appendChild(ficha);
+  }
+  ficha.setAttribute("aria-label", "Ficha de " + prov.nombre);
+  ficha.innerHTML = `
+    <div class="fz-cab"><span class="fz-asa" aria-hidden="true"></span>
+      <button class="sec fz-cerrar" type="button" aria-label="Cerrar la ficha">✕</button></div>
+    <div class="fz-cuerpo">${det ? det.innerHTML : `<h3>${esc(prov.nombre)}</h3>`}</div>
+    <div class="fz-acciones">
+      ${terr.map(([id]) => { const o = app.querySelector(`[data-acc="${id}"]`); return `<button class="accion" data-fz="${id}" ${o.disabled ? "disabled" : ""}>${o.innerHTML}</button>`; }).join("")}
+      <button class="sec" type="button" data-fz-todas>Todas las acciones</button>
+    </div>`;
+  ficha.querySelector(".fz-cerrar").onclick = () => { UI.fichaZona = false; ficha.remove(); };
+  ficha.querySelectorAll("[data-fz]").forEach(b => b.onclick = () => { const o = app.querySelector(`[data-acc="${b.dataset.fz}"]`); if (o && !o.disabled) o.click(); });
+  ficha.querySelector("[data-fz-todas]").onclick = () => {
+    UI.fichaZona = false; UI.mapaCompleto = false; ficha.remove(); renderMapaMovil();
+    const acc = app.querySelector("[data-acc]"); if (acc) acc.closest(".card").scrollIntoView({ block: "start" });
+  };
+}
+
+// ---------- Pestañas de gobierno agrupadas (celular) ----------
+// 14 pestañas en una fila con desplazamiento lateral son difíciles de encontrar:
+// en el celular se muestran 4 grupos y, debajo, sólo las pestañas del grupo activo.
+const GRUPOS_PESTANAS = {
+  tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
+  ltab: [["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["presupuesto", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
+};
+function agruparPestanas() {
+  app.querySelectorAll(".grupos-nav").forEach(g => g.remove());
+  const nav = app.querySelector(".tabs.portal-nav");
+  if (!nav) return;
+  const btns = [...nav.querySelectorAll("button")];
+  btns.forEach(b => b.classList.remove("bm-oculta"));
+  if (!MOVIL_MQ.matches) return;
+  const clave = btns[0] && (btns[0].dataset.tab != null ? "tab" : btns[0].dataset.ltab != null ? "ltab" : null);
+  if (!clave) return;
+  const grupos = GRUPOS_PESTANAS[clave].map(([n, ids]) => [n, ids.slice()]);
+  // pestañas nuevas que no estén en ningún grupo van al último, para que nunca desaparezcan
+  btns.forEach(b => { const id = b.dataset[clave]; if (!grupos.some(g => g[1].includes(id))) grupos[grupos.length - 1][1].push(id); });
+  const activa = (btns.find(b => b.classList.contains("on")) || btns[0]).dataset[clave];
+  const gAct = grupos.find(g => g[1].includes(activa)) || grupos[0];
+  btns.forEach(b => b.classList.toggle("bm-oculta", !gAct[1].includes(b.dataset[clave])));
+  const avisos = ids => btns.filter(b => ids.includes(b.dataset[clave]) && /\(/.test(b.textContent)).length;
+  const gn = document.createElement("div");
+  gn.className = "tabs grupos-nav";
+  gn.setAttribute("role", "tablist");
+  gn.innerHTML = grupos.map(([n, ids], i) => `<button type="button" role="tab" aria-selected="${gAct[0] === n}" class="${gAct[0] === n ? "on" : ""}" data-grupo="${i}">${esc(n)}${avisos(ids) ? ' <i class="gn-punto" aria-label="con novedades">●</i>' : ""}</button>`).join("");
+  nav.insertAdjacentElement("beforebegin", gn);
+  gn.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => {
+    const ids = grupos[+b.dataset.grupo][1];
+    const dest = btns.find(x => ids.includes(x.dataset[clave]));
+    if (dest) dest.click();
+  });
+}
+
+const _trasRenderBase = trasRender;
+trasRender = function () {
+  _trasRenderBase();
+  renderMapaMovil();
+  agruparPestanas();
+};
+if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", () => { renderMapaMovil(); agruparPestanas(); });
+trasRender();
+
+// ---------- Barra superior plegable (celular) ----------
+// Muestra la fecha y los dos indicadores que más se movieron en el último mes;
+// el resto aparece al tocar "+N".
+const PILLS_VISIBLES = 3;
+function plegarEstado() {
+  const est = $("#estado");
+  if (!est) return;
+  est.setAttribute("role", "group");
+  est.setAttribute("aria-label", "Indicadores");
+  const pills = [...est.querySelectorAll(":scope > .pill:not(.est-mas)")];
+  est.querySelectorAll(":scope > .est-mas").forEach(b => b.remove());
+  pills.forEach(p => p.classList.remove("est-oculta"));
+  est.classList.remove("est-plegado", "est-abierto");
+  if (!MOVIL_MQ.matches || pills.length <= PILLS_VISIBLES + 1) return;
+  const mag = p => { const d = p.querySelector(".delta"); return d ? Math.abs(parseFloat((d.getAttribute("aria-label") || "").replace(/[^\d,.-]/g, "").replace(".", "").replace(",", ".")) || 1) + (d.classList.contains("malo") ? 1000 : 100) : 0; };
+  const resto = pills.slice(1).map((p, i) => ({ p, i, m: mag(p) })).sort((a, b) => b.m - a.m || a.i - b.i);
+  const mostrar = new Set([pills[0], ...resto.slice(0, PILLS_VISIBLES - 1).map(x => x.p)]);
+  const ocultas = pills.filter(p => !mostrar.has(p));
+  const abierto = !!UI.estadoAbierto;
+  if (!abierto) ocultas.forEach(p => p.classList.add("est-oculta"));
+  est.classList.add(abierto ? "est-abierto" : "est-plegado");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pill est-mas";
+  b.setAttribute("aria-expanded", abierto ? "true" : "false");
+  b.setAttribute("aria-label", abierto ? "Mostrar menos indicadores" : `Mostrar ${ocultas.length} indicadores más`);
+  b.textContent = abierto ? "Menos ▴" : `+${ocultas.length} ▾`;
+  b.onclick = () => { UI.estadoAbierto = !UI.estadoAbierto; plegarEstado(); est.querySelector(".est-mas").focus(); };
+  est.appendChild(b);
+}
+let rafEstado = 0;
+new MutationObserver(muts => {
+  // sólo reaccionar cuando la barra se redibuja, no cuando agregamos el botón
+  if (muts.every(m => [...m.addedNodes, ...m.removedNodes].every(n => n.classList && n.classList.contains("est-mas")))) return;
+  cancelAnimationFrame(rafEstado); rafEstado = requestAnimationFrame(plegarEstado);
+}).observe($("#estado"), { childList: true });
+if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", plegarEstado);
+plegarEstado();
+
+// ---------- Lectores de pantalla ----------
+// Una región en vivo (invisible) anuncia lo que cambia sin mover el foco:
+// la zona elegida, las acciones que quedan y la sección abierta.
+const avisoSR = document.createElement("div");
+avisoSR.id = "avisoSR";
+avisoSR.className = "solo-lector";
+avisoSR.setAttribute("aria-live", "polite");
+avisoSR.setAttribute("role", "status");
+document.body.appendChild(avisoSR);
+function anunciar(txt) {
+  if (!txt) return;
+  avisoSR.textContent = "";
+  setTimeout(() => { avisoSR.textContent = txt; }, 60);
+}
+UI.srPrev = {};
+function anunciosTrasRender() {
+  if (typeof S === "undefined" || !S) { UI.srPrev = {}; return; }
+  const prev = UI.srPrev, now = { fase: S.fase, ap: S.ap, zona: UI.provSel, tab: UI.tabGob + "|" + UI.tabLoc + "|" + UI.tabLeg };
+  const partes = [];
+  if (prev.fase && prev.fase !== now.fase) partes.push(`Nueva etapa: ${S.fase === "campana" ? "campaña" : "gestión"}.`);
+  if (S.fase === "campana") {
+    if (prev.zona !== now.zona && typeof PROVINCIAS !== "undefined") {
+      const p = PROVINCIAS.find(x => x.id === now.zona);
+      if (p && prev.zona) {
+        let lid = "";
+        try { const pct = resultadosNacionales().porProv[p.id]; const g = Object.entries(pct).sort((a, b) => b[1] - a[1])[0]; const c = S.candidatos.find(x => x.id === g[0]); lid = ` Lidera ${c.esJugador ? "tu candidatura" : c.nombre} con ${fmt(g[1])}%.`; } catch (e) { /* sin datos */ }
+        partes.push(`Zona elegida: ${p.nombre}.${lid}`);
+      }
+    }
+    if (prev.ap != null && prev.ap !== now.ap && prev.fase === now.fase) partes.push(`Te quedan ${now.ap} acciones este mes.`);
+  } else if (prev.tab && prev.tab !== now.tab) {
+    const on = app.querySelector(".tabs button.on");
+    if (on) partes.push(`Sección: ${on.textContent.replace(/\s+/g, " ").trim()}.`);
+  }
+  UI.srPrev = now;
+  anunciar(partes.join(" "));
+}
+function describirGraficos(raiz) {
+  // las barras ya tienen el nombre y el porcentaje en texto: la pista de color sobra
+  raiz.querySelectorAll(".barra .track").forEach(t => t.setAttribute("aria-hidden", "true"));
+  raiz.querySelectorAll(".barra").forEach(b => b.setAttribute("role", "listitem"));
+  raiz.querySelectorAll(":not(.barra) + .barra, .barra:first-child").forEach(b => { if (b.parentElement && !b.parentElement.getAttribute("role")) b.parentElement.setAttribute("role", "list"); });
+  // gráficos SVG sin descripción: se nombran por el título de su tarjeta o sección
+  raiz.querySelectorAll("svg:not(.mapa):not([aria-label]):not([aria-hidden])").forEach(svg => {
+    if (svg.closest("button")) { svg.setAttribute("aria-hidden", "true"); return; }
+    const card = svg.closest(".card, section, div");
+    const h = card && card.querySelector("h2, h3, h4");
+    const txt = [...svg.querySelectorAll("title, text")].map(t => t.textContent.trim()).filter(Boolean).slice(0, 12).join(", ");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", (h ? "Gráfico: " + h.textContent.trim() : "Gráfico") + (txt ? ". " + txt : ""));
+  });
+}
+const _trasRenderSR = trasRender;
+trasRender = function () {
+  _trasRenderSR();
+  describirGraficos(document.body);
+  anunciosTrasRender();
+};
+// el texto del modal se lee junto con el título
+const _prepararModalBase = prepararModal;
+prepararModal = function () {
+  _prepararModalBase();
+  const caja = $("#modalCaja");
+  if ($("#modal").classList.contains("oculto")) return;
+  const p = caja.querySelector(":scope > p, :scope > div > p");
+  if (p) { p.id = p.id || "modalTexto"; caja.setAttribute("aria-describedby", p.id); } else caja.removeAttribute("aria-describedby");
+  describirGraficos(caja);
+};
+trasRender();
+
+// ---------- Al cambiar de etapa, arrancar arriba ----------
+// Antes, al tocar "Empezar" al pie de la creación, la campaña se abría a mitad de página.
+const _trasRenderEtapa = trasRender;
+trasRender = function () {
+  const clave = typeof S !== "undefined" && S ? S.fase + (S.perdio || S.terminoMandato ? ":fin" : "") : "sin-partida";
+  if (UI.etapaPrev !== undefined && UI.etapaPrev !== clave && !document.getElementById("tuto")) window.scrollTo(0, 0);
+  UI.etapaPrev = clave;
+  _trasRenderEtapa();
+};
+
+// ---------- Instalar Valdora (aplicación web) ----------
+// Con el service worker el juego se puede instalar y abrir sin conexión.
+// En Android/Chrome aparece "Instalar Valdora" en la portada; en el iPhone,
+// una pista para agregarlo desde Compartir.
+let pedidoInstalar = null;
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { /* sin service worker: el juego anda igual */ }));
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; botonInstalar(); });
+window.addEventListener("appinstalled", () => { pedidoInstalar = null; botonInstalar(); });
+const esInstalada = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent);
+function botonInstalar() {
+  const port = app.querySelector(".portada");
+  const viejo = document.getElementById("instalarApp");
+  if (viejo) viejo.remove();
+  if (!port || esInstalada()) return;
+  if (pedidoInstalar) {
+    const b = document.createElement("button");
+    b.id = "instalarApp"; b.className = "sec"; b.type = "button";
+    b.textContent = "Instalar Valdora en este dispositivo";
+    b.onclick = async () => { const p = pedidoInstalar; pedidoInstalar = null; p.prompt(); try { await p.userChoice; } catch (e) { /* */ } botonInstalar(); };
+    port.appendChild(b);
+  } else if (esIOS()) {
+    const p = document.createElement("p");
+    p.id = "instalarApp"; p.className = "small muted instalar-ios";
+    p.innerHTML = "Para jugar a pantalla completa en el iPhone: tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.";
+    port.appendChild(p);
+  }
+}
+
+// ---------- Gestos ----------
+// Ficha de zona: deslizar hacia abajo para cerrarla.
+document.addEventListener("touchstart", e => {
+  const f = e.target.closest && e.target.closest("#fichaZona");
+  if (!f || e.touches.length !== 1 || f.scrollTop > 0) return;
+  UI.gestoFicha = { y0: e.touches[0].clientY, dy: 0 };
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const g = UI.gestoFicha, f = document.getElementById("fichaZona");
+  if (!g || !f) return;
+  g.dy = Math.max(0, e.touches[0].clientY - g.y0);
+  f.style.transition = "none";
+  f.style.transform = `translateY(${g.dy}px)`;
+}, { passive: true });
+document.addEventListener("touchend", () => {
+  const g = UI.gestoFicha, f = document.getElementById("fichaZona");
+  UI.gestoFicha = null;
+  if (!g || !f) return;
+  f.style.transition = "transform .18s ease-out";
+  if (g.dy > 80) { f.style.transform = "translateY(110%)"; UI.fichaZona = false; setTimeout(() => f.remove(), 180); }
+  else f.style.transform = "";
+});
+
+// Mapa grande: pellizcar para acercar, arrastrar con un dedo para moverse,
+// doble toque para volver al tamaño normal. Un toque corto sigue eligiendo la zona.
+UI.mapaZoom = UI.mapaZoom || { s: 1, x: 0, y: 0 };
+function aplicarZoomMapa() {
+  const svg = app.querySelector(".card.mapa-completo #mapa svg.mapa");
+  if (!svg) return;
+  const z = UI.mapaZoom;
+  svg.style.transformOrigin = "0 0";
+  svg.style.transform = z.s === 1 && !z.x && !z.y ? "" : `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
+}
+function limitarZoom(cont) {
+  const z = UI.mapaZoom, w = cont.clientWidth, h = cont.clientHeight;
+  z.s = Math.min(5, Math.max(1, z.s));
+  z.x = Math.min(0, Math.max(w - w * z.s, z.x));
+  z.y = Math.min(0, Math.max(h - h * z.s, z.y));
+  if (z.s === 1) { z.x = 0; z.y = 0; }
+}
+let gestoMapa = null, ultimoToqueMapa = 0;
+const distancia = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+document.addEventListener("touchstart", e => {
+  const cont = e.target.closest && e.target.closest(".card.mapa-completo #mapa");
+  if (!cont) return;
+  const r = cont.getBoundingClientRect(), z = UI.mapaZoom;
+  if (e.touches.length === 2) {
+    const [a, b] = e.touches;
+    gestoMapa = { tipo: "pellizco", d0: distancia(a, b), s0: z.s, x0: z.x, y0: z.y, cx: (a.clientX + b.clientX) / 2 - r.left, cy: (a.clientY + b.clientY) / 2 - r.top, movio: true };
+  } else if (e.touches.length === 1) {
+    const ahora = Date.now();
+    if (ahora - ultimoToqueMapa < 300 && z.s > 1) { UI.mapaZoom = { s: 1, x: 0, y: 0 }; aplicarZoomMapa(); UI.mapaSinClick = Date.now(); }
+    ultimoToqueMapa = ahora;
+    gestoMapa = { tipo: "arrastre", px: e.touches[0].clientX, py: e.touches[0].clientY, x0: z.x, y0: z.y, movio: false };
+  }
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const cont = app.querySelector(".card.mapa-completo #mapa");
+  if (!gestoMapa || !cont) return;
+  const z = UI.mapaZoom, g = gestoMapa;
+  if (g.tipo === "pellizco" && e.touches.length === 2) {
+    const [a, b] = e.touches;
+    const s = Math.min(5, Math.max(1, g.s0 * distancia(a, b) / g.d0));
+    // el punto entre los dedos queda fijo
+    z.x = g.cx - (g.cx - g.x0) * s / g.s0; z.y = g.cy - (g.cy - g.y0) * s / g.s0; z.s = s;
+  } else if (g.tipo === "arrastre" && e.touches.length === 1 && z.s > 1) {
+    const dx = e.touches[0].clientX - g.px, dy = e.touches[0].clientY - g.py;
+    if (Math.abs(dx) + Math.abs(dy) > 8) g.movio = true;
+    z.x = g.x0 + dx; z.y = g.y0 + dy;
+  } else return;
+  if (e.cancelable) e.preventDefault();
+  limitarZoom(cont);
+  aplicarZoomMapa();
+}, { passive: false });
+document.addEventListener("touchend", e => {
+  if (gestoMapa && gestoMapa.movio) UI.mapaSinClick = Date.now();
+  if (!e.touches.length) gestoMapa = null;
+});
+// después de mover o pellizcar, el toque no elige una zona
+document.addEventListener("click", e => {
+  if (UI.mapaSinClick && Date.now() - UI.mapaSinClick < 350 && e.target.closest && e.target.closest("#mapa")) { e.stopPropagation(); e.preventDefault(); UI.fichaZona = !!document.getElementById("fichaZona"); }
+}, true);
+
+const _trasRenderGestos = trasRender;
+trasRender = function () {
+  _trasRenderGestos();
+  if (!app.querySelector(".card.mapa-completo")) UI.mapaZoom = { s: 1, x: 0, y: 0 };
+  aplicarZoomMapa();
+  botonInstalar();
+};

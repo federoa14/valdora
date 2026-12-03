@@ -41,15 +41,65 @@ acá va el modo celular y la accesibilidad (`js/ui_movil.js` y el bloque
 Todo se engancha a la interfaz existente sin tocar reglas del juego. Cambio en
 código ajeno: sólo los dos manejadores de deslizadores en `renderCrear` (`js/ui.js`).
 
+## Segunda tanda (aplicada)
+
+- **Mapa grande y ficha de zona.** En campaña, "Mapa grande" pone el mapa a
+  pantalla completa. Al tocar una zona se abre una ficha abajo con los
+  resultados de esa zona, cuánto te conocen y sus acciones territoriales
+  (recorrida, acto…), que se pueden hacer sin salir del mapa. "Todas las
+  acciones" lleva a la lista completa.
+- **Pestañas de gobierno agrupadas.** En el celular, las 14 pestañas del
+  presidente (9 en provincia y municipio) quedan en 4 grupos: Despacho,
+  Economía, Política y Estado (Despacho, Caja, Política y Territorio en lo
+  local). Un punto avisa qué grupo tiene novedades. Una pestaña nueva que no
+  esté en ningún grupo cae en el último, así nunca desaparece.
+- **La barra inferior también aparece** como gobernador, intendente y legislador.
+- **Prueba automática `npm run movil`** (`tests/movil.js`, Playwright a 390 px):
+  en los cuatro cargos revisa que no haya desborde horizontal ni errores, que
+  estén la barra, la ficha de zona (y que su acción gaste acciones), el mapa
+  grande, Escape en el menú y que todas las pestañas sean alcanzables desde
+  algún grupo. Si no hay Playwright, se saltea sin fallar.
+
+## Tercera tanda (aplicada)
+
+- **Barra superior plegable** en el celular: se ven la fecha y los dos
+  indicadores que más se movieron el último mes (primero los que empeoraron);
+  el resto aparece al tocar "+N" y se vuelve a plegar con "Menos". Ya no se
+  desplaza de costado.
+- **Lectores de pantalla**: una región en vivo anuncia la zona elegida y quién
+  lidera ahí, las acciones que quedan y la sección abierta en el gobierno. Los
+  modales leen el texto además del título, las barras de color quedan ocultas
+  al lector (el nombre y el porcentaje ya están en texto) y los gráficos SVG
+  tienen descripción.
+- **Arranque arriba**: al pasar de la creación a la campaña (y al cambiar de
+  etapa) la pantalla vuelve al principio; antes se abría a mitad de página.
+- **La prueba del celular corre antes de publicar**: el flujo de GitHub Pages
+  instala Chromium y ejecuta `npm run movil` después de `npm test`; si falla,
+  no se publica.
+
+## Cuarta tanda (aplicada)
+
+- **Valdora instalable.** `manifest.webmanifest`, íconos en `icons/` (el escudo
+  del juego, también en versión adaptable para Android) y `sw.js`. En Android o
+  Chrome aparece "Instalar Valdora en este dispositivo" en la portada; en el
+  iPhone, la pista para agregarlo desde Compartir. Instalado se abre a pantalla
+  completa y **funciona sin conexión**.
+- **Sin conexión, pero siempre al día.** El service worker pide primero a la red
+  y sólo usa la copia guardada si no hay conexión, así cada publicación llega
+  enseguida. La lista de archivos que guarda la lee del propio `index.html`:
+  cuando otro departamento agrega un script, no hay que tocar nada.
+- **Gestos en el mapa grande.** Pellizcar acerca (hasta 5×) manteniendo fijo el
+  punto entre los dedos, arrastrar con un dedo mueve el mapa y el doble toque
+  vuelve al tamaño normal. Un toque corto sigue eligiendo la zona; después de
+  arrastrar no se elige ninguna sin querer.
+- **Deslizar la ficha de zona hacia abajo la cierra.**
+- **`npm run movil` prueba todo esto**: el pellizco, que arrastrar no elija
+  zona, que deslizar cierre la ficha, el manifiesto con sus íconos y que el
+  juego abra y arranque una partida sin conexión.
+
 ## Próximas propuestas
 
-1. **Mapa a pantalla completa con ficha deslizable** al tocar una zona (resultados
-   y acciones de esa zona sin salir del mapa).
-2. **Pestañas de gobierno agrupadas** en el celular: hoy son 14 en una fila con
-   desplazamiento; agruparlas en 4 (Despacho, Economía, Política, Estado).
-3. **Barra superior plegable**: en el celular los indicadores se desplazan de
-   costado; mostrar los tres que más cambiaron y el resto al tocar.
-4. **Lectores de pantalla**: anunciar el resumen del mes y los resultados con
-   `aria-live`, y dar texto alternativo a los gráficos de barras.
-5. **Prueba automática de interfaz** con Playwright a 390 px: sin desborde
-   horizontal, sin errores de consola y la barra presente en los cuatro cargos.
+1. **Modo un pulgar** en el despacho: las opciones de cada expediente como
+   tarjetas grandes que se eligen deslizando.
+2. **Avisos del mes en el celular instalado**: una notificación opcional cuando
+   hay expedientes urgentes sin resolver al volver al juego.

@@ -23,6 +23,10 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      # prueba de la interfaz en el celular (Chromium con Playwright)
+      - run: npm i --no-save --no-audit --no-fund playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run movil
 
   publicar:
     needs: pruebas
