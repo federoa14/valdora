@@ -57,6 +57,25 @@ inclina la balanza. Nadie tiene la verdad: la sociedad escucha a los dos.
 
 Test: `tests/prensa.js`.
 
+## Personajes que vuelven y segundas partes (etapa 3)
+
+`js/personajes.js`. **Personajes con memoria** (ficticios): Horacio Vidaurre
+(periodista de Página Sur), Chiche Balbuena (gremio docente), el Turco Sallago
+(gobernador de Sierras Centrales) y Walter Pacheco (concejal que cambia de
+bloque). Cada uno guarda cómo lo trataste y su expediente cambia de texto:
+Vidaurre vuelve con fotos si lo acusaste de operar; Balbuena dice "nos dieron
+un aumento y nos lo sacaron" si retiraste la recomposición; Sallago pide un
+aeropuerto si ya le diste la autopista.
+
+**Segundas partes**: algunas decisiones dejan programado otro expediente que
+llega meses después sí o sí: juicio por el tren, pedido de juicio político por
+la moneda digital, la factura del Norte por el swap, la telefónica privatizada
+que se cae, el fin del "cerquito", la CGT contra el ministro del shock, la
+resaca del plan platita, el juicio político por el boliche y la licitación del
+cuñado. Se configuran en `SIGUE`.
+
+Test: `tests/personajes.js`.
+
 ## Cómo sumar un expediente
 
 Agregalo a la lista del cargo en `NARRATIVA` (`js/narrativa.js`) con el mismo
