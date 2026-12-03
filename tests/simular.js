@@ -253,6 +253,28 @@ for (let i = 0; i < 8; i++) {
   anotar("historia electoral");
 }
 
+// ---------- Órdenes al Jefe de Gabinete ----------
+{
+  const ctx = nuevo();
+  ctx.iniciarPartida({ nombre: "J", ideo: 50, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, camino: "sumarse", partido: "UR", era: "hoy" });
+  const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobierno();
+  const ordenes = ["Quiero que se termine la pesca ilegal en el mar", "Cobrá las multas a los grandes evasores", "bajá la inflación", "necesito calmar la calle", "juntame reservas", "más plata para hospitales", "frenar el contrabando en la frontera", "crear empleo", "bajar la pobreza", "achicar el déficit", "mejorar las escuelas", "bajar el delito", "subir mi imagen"];
+  let n = 0;
+  for (const o of ordenes) {
+    S.ordenesMes = 0; S.agenda = 3;
+    const r = ctx.ordenJefatura(o);
+    if (!r.ok) throw new Error(`Jefatura: no entendió «${o}»: ${r.msg}`);
+    if (r.orden.propuestas.length < 2 || r.orden.propuestas.length > 3) throw new Error("Jefatura: cantidad de propuestas inválida");
+    const e = ctx.ejecutarPropuestaJG(n++ % r.orden.propuestas.length);
+    if (!e.ok) throw new Error("Jefatura: no se ejecutó la propuesta: " + e.msg);
+    for (const k in S.ind) if (!isFinite(S.ind[k])) throw new Error("Jefatura: indicador inválido " + k);
+  }
+  if (ctx.ordenJefatura("asdf qwerty").ok) throw new Error("Jefatura: entendió una orden sin sentido");
+  S.ordenesMes = 0; S.agenda = 0; ctx.ordenJefatura("pesca ilegal");
+  if (ctx.ejecutarPropuestaJG(0).ok) throw new Error("Jefatura: ejecutó sin agenda");
+  anotar("órdenes al jefe de gabinete");
+}
+
 // ---------- Trayectoria: una carrera de dos partidas con el mismo personaje ----------
 function assert(c, msg) { if (!c) throw new Error("Trayectoria: " + msg); }
 {

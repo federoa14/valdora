@@ -160,7 +160,7 @@ function tutorial(desde = 0) {
 const _renderCampanaEnt = renderCampana;
 renderCampana = function () {
   _renderCampanaEnt.apply(this, arguments);
-  if (!leerPrefs().tutorialVisto && !document.getElementById("tuto") && $("#modal").classList.contains("oculto")) setTimeout(() => { if (!leerPrefs().tutorialVisto && S && S.fase === "campana") tutorial(); }, 400);
+  if (!leerPrefs().tutorialVisto && !document.getElementById("tuto") && $("#modal").classList.contains("oculto")) setTimeout(() => { if (!leerPrefs().tutorialVisto && S && S.fase === "campana" && !document.getElementById("noche") && $("#modal").classList.contains("oculto")) tutorial(); }, 400);
 };
 
 // ---------- Menú: ayuda, glosario, tutorial y accesibilidad ----------
