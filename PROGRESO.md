@@ -119,13 +119,23 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Termómetro de tensión social en la barra (Calma, Malestar, Protestas, Crisis, Estallido) y borde rojizo cuando la calle se calienta
 - [x] La voz del Operador: un comentario con ironía rioplatense en cada resumen del mes, según cómo vas
 
-## Etapa 17: v0.18 — Ciclo político y realismo argentino
+## Etapa 17: v0.18 — Mecánicas electorales del Departamento de Historia
+- [x] `js/historia_elec.js` y `js/ui_historia.js`
+- [x] Voto bronca (1.3): confianza en los partidos según la época (2001 arranca en 25); debajo de 45 los partidos tradicionales pierden y lo nuevo o antisistema gana, sobre todo entre los jóvenes; los escándalos la bajan
+- [x] Pacto de balotaje (2.18): ofrecer ministerios, un programa común o nada al que salió tercero; el traspaso depende de la afinidad ideológica
+- [x] Bajarse del balotaje (2.17): si saliste primero y las encuestas te dan 15 puntos abajo
+- [x] Coalición con línea roja (1.4): el socio del pacto entra al gobierno con lealtad; cruzar su línea roja en un expediente la baja 25 y debajo de 20 rompe y se lleva su bloque
+- [x] PASO de medio término (1.10): perder por más de 10 puntos dispara una corrida; ganar trae alivio en los mercados
+- [x] Entrega anticipada (1.6): al borde del estallido y sin legitimidad, elegir entre resistir, adelantar las elecciones (salida ordenada) o renunciar
+- [x] Pruebas automáticas de cada mecánica
+
+## Etapa 18: v0.19 — Ciclo político y realismo argentino
 - [x] Estudio del juego contra la política argentina 1983-hoy (informe aparte con brechas e ideas priorizadas)
 - [x] `js/ciclo.js`: etapas del mandato (luna de miel, año electoral, pato rengo, reelección o delfín) que mueven el apoyo en el Congreso (modelo simple y motor legislativo) y la velocidad de las causas judiciales
 - [x] Calendario social: diciembres calientes (aguinaldo, salario real, pobreza), verano tranquilo, marzo de paritarias y clases; acuartelamiento policial con saqueos en diciembre
 - [x] Desempate del vicepresidente en el Senado (art. 57) en las dos máquinas de votación, con "voto no positivo" si está enfrentado
 - [x] Borocotazos y rupturas del bloque oficialista en Diputados (las bancas siempre suman 257)
-- [x] Nueve expedientes nuevos del presidente y uno del intendente; candidaturas testimoniales que suman en el medio término
+- [x] Seis expedientes nuevos del presidente (los que ya trajo Narrativa no se repiten); candidaturas testimoniales que suman en el medio término
 - [x] Pruebas automáticas: etapas, desempate, conservación de bancas, todas las opciones de los expedientes nuevos y partidas viejas sin el estado nuevo
 
 ## Próximas ideas

@@ -8,7 +8,7 @@ const motor = [...html.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m 
 function nuevo() {
   const ctx = { console, Math, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} } };
   vm.createContext(ctx);
-  vm.runInContext(motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;this.PROV=PROVINCIAS;this.CIUDADES_AR=CIUDADES_AR;this.vm_semanas=()=>SEMANAS_CAMPANA;this.vm_interna=()=>SEMANA_INTERNA;this.TEMAS=()=>TEMAS_PROPIOS;this.DISCURSOS=DISCURSOS;", ctx);
+  vm.runInContext(motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;this.PROV=PROVINCIAS;this.CIUDADES_AR=CIUDADES_AR;this.vm_semanas=()=>SEMANAS_CAMPANA;this.vm_interna=()=>SEMANA_INTERNA;this.TEMAS=()=>TEMAS_PROPIOS;this.DISCURSOS=DISCURSOS;this.DILEMAS_N=id=>DILEMAS.find(d=>d.id===id).opciones.length;", ctx);
   return ctx;
 }
 function campana(ctx) {
@@ -197,6 +197,60 @@ for (const obj of ["presidente", "gobernador", "intendente", "legislador"]) for 
     if (!isFinite(S.jugador.imagen)) throw new Error("Noche: imagen inválida tras el discurso");
   }
   anotar("noche electoral " + obj);
+}
+
+// ---------- Mecánicas electorales de Historia ----------
+for (let i = 0; i < 8; i++) {
+  const ctx = nuevo();
+  ctx.iniciarPartida({ nombre: "H", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, camino: "sumarse", partido: "UR", tipoInterna: null, era: ["2001", "hoy", "1983", "2015"][i % 4] });
+  const S = ctx.get();
+  if (S.confianza == null) throw new Error("Historia: falta la confianza en los partidos");
+  // voto bronca: con la confianza baja, los tradicionales pierden frente a lo antisistema
+  const cands = S.candidatos.filter(c => c.activo);
+  S.confianza = 90; const alto = ctx.resultadosNacionales(cands).nac;
+  S.confianza = 5; const bajo = ctx.resultadosNacionales(cands).nac;
+  const ly = cands.find(c => c.partido === "LY");
+  if (ly && !(bajo[ly.id] > alto[ly.id])) throw new Error("Historia: el voto bronca no hace crecer al antisistema");
+  S.confianza = ctx.confianzaBase();
+  // forzar un balotaje con el jugador adentro y pactar
+  S.internaResuelta = true; S.pasoHecha = true; S.semana = ctx.vm_semanas();
+  // el jugador queda segundo cerca del primero para forzar el balotaje
+  for (const p of ctx.PROV) S.jugador.know[p.id] = 0.9;
+  for (let t = 0; t < 12; t++) {
+    const n = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)).nac;
+    const ord = Object.entries(n).sort((a, b) => b[1] - a[1]);
+    const v1 = ord[0][1], v2 = ord[1][1], top2 = ord.slice(0, 2).map(x => x[0]);
+    if (top2.includes("yo") && v1 < 40) break;
+    S.jugador.imagen += top2.includes("yo") ? -3 : 3;
+  }
+  const ev = ctx.eleccionGeneral();
+  if (!S.balotaje) { S.perdio = false; S.balotaje = true; S.fase = "campana"; S.pactoBalotaje = { tercero: S.candidatos.find(c => !c.esJugador).id, nombre: "T", partido: "FC", pct: 15, hecho: false, primero: true, rival: S.candidatos.find(c => !c.esJugador).id }; }
+  if (S.balotaje && S.pactoBalotaje) {
+    const op = ["cargos", "programa", "nada", "bajarse"][i % 4];
+    const r = op === "bajarse" ? ctx.bajarseBalotaje() : ctx.pactarBalotaje(op);
+    if (!r || typeof r.msg !== "string") throw new Error("Historia: pacto sin mensaje");
+    anotar("balotaje " + (op === "bajarse" && r.ok ? "bajado" : op));
+  }
+  // gobierno con coalición: cruzar líneas rojas hasta que el socio rompa
+  S.perdio = false; S.fase = "campana";
+  {
+    S.coalicionPend = { partido: "FC", lider: "X", lealtad: 30, linea: "fondo", ministerios: true };
+    S.resultadoGeneral = S.resultadoGeneral || ctx.resultadosNacionales(S.candidatos.filter(c => c.activo));
+    ctx.iniciarGobierno();
+    if (!S.coalicion) throw new Error("Historia: no se armó la coalición");
+    for (let g = 0; !S.perdio && !S.terminoMandato && g < 48; g++) {
+      if (S.decisionInicial) ctx.elegirMinistroEco("ortodoxo");
+      (S.expedientes || []).forEach((e, j) => { if (!e.resuelto) ctx.resolverExpediente(j, Math.floor(Math.random() * 3) % ctx.DILEMAS_N(e.id)); });
+      if (g === 5) { S.ind.tension = 95; S.ind.legitimidad = 20; S.tensionAlta = 0; }
+      if (S.decisionPendiente) ctx.resolverDecision(S.decisionPendiente, S.decisionPendiente === "salida" ? ["resistir", "adelantar", "renunciar"][i % 3] : S.decisionPendiente === "saqueos" ? "asistencia" : "aceptar");
+      ctx.terminarTrimestre();
+      for (const k of ["imagen", "legitimidad", "reservas", "inflacion"]) if (!isFinite(S.ind[k])) throw new Error("Historia: indicador inválido " + k);
+    }
+    if (S.salidaOfrecida) anotar("salida anticipada ofrecida");
+    if (S.pasoMedio) anotar("PASO de medio término");
+    if (S.coalicion && S.coalicion.rota) anotar("coalición rota");
+  }
+  anotar("historia electoral");
 }
 
 // ---------- Trayectoria: una carrera de dos partidas con el mismo personaje ----------
@@ -430,13 +484,6 @@ function presidenteListo(era) {
     ctx.terminarTrimestre();
   }
   anotar("ciclo: expedientes nuevos");
-  for (let op = 0; op < 3; op++) {
-    const ctx = localListo("intendente", "parana"), S = ctx.get();
-    S.expedientesLocal = [{ id: "boliche", resuelto: false }];
-    ctx.resolverExpLocal(0, op);
-    for (const k in S.ind) assertC(Number.isFinite(S.ind[k]), "indicador local inválido tras el boliche: " + k);
-  }
-  anotar("ciclo: expediente local");
 }
 console.log(res);
 console.log("OK: sin errores en", Object.values(res).reduce((a, v) => a + v, 0), "partidas.");

@@ -66,7 +66,7 @@ tomarMedida = function (id, inst, extra) {
     r.msg += " Rige la convertibilidad: la inflación se desploma, pero ya no podés emitir ni devaluar. Si las reservas se agotan, el sistema estalla.";
   }
   if (r.ok && r.aprobada && m && m.especial === "austral") {
-    S.diferidos.push({ t: S.trimestre + 4, cond: "deficit", texto: "El plan de estabilización se agota: sin bajar el déficit, la inflación vuelve.", ind: { inflacion: 6, imagen: -5 }, origen: m.nombre });
+    if (typeof iniciarPlanEstab !== "function") S.diferidos.push({ t: S.trimestre + 4, cond: "deficit", texto: "El plan de estabilización se agota: sin bajar el déficit, la inflación vuelve.", ind: { inflacion: 6, imagen: -5 }, origen: m.nombre });
     if (S.ancla) S.ancla.inflacion = Math.max(2, S.ancla.inflacion * 0.5);
   }
   return r;
@@ -350,7 +350,9 @@ terminarTrimestre = function () {
     S.ind.inflacion = Math.min(S.ind.inflacion, 0.6);
     S.ind.reservas -= (Math.max(0, S.ind.deficit - 1) * 900 + (S.ind.crecimiento < 0 ? 800 : 0)) / 3;
     S.ind.desempleo += 0.25 / 3;
-    if (S.ind.reservas < 3000) {
+    if (S.ind.reservas < 3000 && typeof crisisCambiaria === "function" && S.eco) {
+      S.eco.regimen = "fijo"; crisisCambiaria(ev, "convertibilidad");
+    } else if (S.ind.reservas < 3000) {
       S.convertibilidad = false;
       aplicarEfectos({ inflacion: 6, pobreza: 12, tension: 20, imagen: -15, crecimiento: -4, legitimidad: -10 });
       ev.push({ titulo: "Estalla la convertibilidad", texto: "Sin reservas, el uno a uno se vuelve imposible. Corralito, devaluación y bronca en las calles.", tipo: "malo" });

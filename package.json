@@ -1,10 +1,10 @@
 {
   "name": "valdora",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Simulador político por turnos inspirado en la política argentina.",
   "private": true,
   "scripts": {
-    "test": "node tests/simular.js",
+    "test": "node tests/simular.js && node tests/narrativa.js && node tests/economia.js --test",
     "balance": "node tests/balance.js",
     "start": "npx --yes serve ."
   },

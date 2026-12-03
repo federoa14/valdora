@@ -8,7 +8,9 @@
 //    "voto no positivo".
 //  - Borocotazos y rupturas de bloque en Diputados.
 //  - Jueces federales que leen el clima político.
-//  - Expedientes nuevos inspirados en 1983-hoy (todo ficticio).
+//  - Expedientes nuevos inspirados en 1983-hoy (todo ficticio). Los que
+//    ya cubre narrativa.js (plan platita, tragedia de tren, corrida de
+//    depósitos, incendio del boliche) no se repiten acá.
 // =============================================================
 
 // El mandato empieza el 10 de diciembre: el mes 1 es diciembre.
@@ -236,15 +238,6 @@ function textoCiclo() {
 
 // ---------- Expedientes nuevos (presidente) ----------
 const DILEMAS_CICLO = [
-  { id: "platita", titulo: "Se vienen las elecciones: piden plata en el bolsillo", peso: 3,
-    cond: s => (s.mes >= 17 && s.mes <= 22) || (s.mes >= 41 && s.mes <= 46),
-    texto: "Faltan pocos meses para votar. El jefe de campaña quiere un bono para jubilados y estatales, devolución de impuestos y obras inauguradas antes de la veda. Tu ministro de Economía avisa que no hay plata.",
-    opciones: [
-      { t: "Bono, devolución del IVA y créditos baratos", pista: "Suma votos ahora, la cuenta llega después", ind: { deficit: 0.5, imagen: 3 }, grp: { jubilados: 0.3, estatales: 0.2, informales: 0.2 }, act: { fmi: -10, mercados: -8 },
-        dif: [{ en: 2, texto: "Pasadas las elecciones llega la cuenta del gasto de campaña: la inflación se acelera.", ind: { inflacion: 0.6, imagen: -1 } }] },
-      { t: "Acelerar obras e inaugurar antes de la veda", pista: "Cintas y carteles; algún sobreprecio", ind: { deficit: 0.25, crecimiento: 0.15, imagen: 1.5 }, gob: 6, riesgo: 4 },
-      { t: "Mantener el rumbo fiscal", pista: "Los mercados aplauden; tu tropa no", ind: { imagen: -1 }, act: { mercados: 8, fmi: 8 } },
-    ] },
   { id: "testimoniales", titulo: "Candidaturas testimoniales", peso: 2, unico: true,
     cond: s => s.mes >= 17 && s.mes <= 22,
     texto: "Para ganar las legislativas, tu armador propone que gobernadores, intendentes y ministros encabecen las listas aunque no piensan asumir la banca.",
@@ -262,14 +255,6 @@ const DILEMAS_CICLO = [
       { t: "Mandarlo al Congreso como ley", pista: "Lo decide el Senado; un empate lo desempata tu vice", fx: "ley:retMoviles", ind: { tension: 2 }, act: { campo: -12 } },
       { t: "Dar marcha atrás", pista: "Termina el conflicto; quedás débil", ind: { imagen: -2, legitimidad: -2 }, act: { campo: 15 } },
     ] },
-  { id: "trenes", titulo: "Tragedia ferroviaria", peso: 1, unico: true,
-    texto: "Un tren sin frenos choca contra el andén de la estación terminal: hay decenas de muertos. Los peritos apuntan a la falta de mantenimiento de la concesionaria, que cobra subsidios millonarios del Estado.",
-    opciones: [
-      { t: "Rescindir la concesión y estatizar la línea", pista: "Gesto fuerte; más gasto", ind: { deficit: 0.2, imagen: 2 }, grp: { trabajadores: 0.15 }, act: { mercados: -6 } },
-      { t: "Auditoría y querella contra los responsables", pista: "Correcto, pero la causa llegará a tus funcionarios", ind: { legitimidad: 2, imagen: 1 },
-        dif: [{ en: 3, texto: "La causa por la tragedia ferroviaria llega a juicio oral: un exsecretario de Transporte tuyo, en el banquillo.", ind: { imagen: -2, legitimidad: -1 } }] },
-      { t: "Defender a la concesionaria y hablar de fatalidad", pista: "La sociedad no te lo perdona", ind: { imagen: -6, legitimidad: -4 }, grp: { media: -0.2, trabajadores: -0.2 }, riesgo: 6 },
-    ] },
   { id: "acuartelamiento", titulo: "Acuartelamiento policial en diciembre", peso: 0, cond: () => false,
     texto: "La policía de una provincia se acuartela por salarios. Sin patrulleros en la calle hay saqueos a comercios en varias ciudades, y el reclamo se contagia a otras provincias.",
     opciones: [
@@ -278,17 +263,6 @@ const DILEMAS_CICLO = [
       { t: "Adelantar fondos para que las provincias paguen el aumento", pista: "Se calma, pero contagia otros reclamos", ind: { deficit: 0.3, tension: -4, inseguridad: -3 }, act: { fuerzas: 10 }, gob: 6,
         dif: [{ en: 1, texto: "El aumento policial dispara reclamos de docentes y médicos provinciales.", ind: { tension: 2 } }] },
       { t: "Es un problema de los gobernadores", pista: "Sin costo fiscal; el caos sigue", ind: { inseguridad: 5, imagen: -3 }, gob: -10 },
-    ] },
-  { id: "corridaBancaria", titulo: "Corrida contra los depósitos", peso: 2, unico: true,
-    cond: s => s.ind && s.ind.reservas < 9000 * (s.escalaRes || 1) && s.ind.legitimidad < 55,
-    texto: "Los ahorristas sacan sus dólares de los bancos: en un mes se fue el 10% de los depósitos. Los bancos piden restringir los retiros antes de que se caiga el sistema.",
-    opciones: [
-      { t: "Limitar los retiros en efectivo (corralito)", pista: "Salvás las reservas; la clase media estalla", ind: { reservas: 3000, tension: 8, imagen: -6, crecimiento: -0.6 }, grp: { media: -0.5, jubilados: -0.2 }, act: { mercados: -10, iglesia: -5 },
-        dif: [{ en: 1, texto: "Cacerolazos frente a los bancos: los ahorristas atrapados se organizan y llueven amparos.", ind: { tension: 3, legitimidad: -3 } }] },
-      { t: "Pedir un blindaje al Fondo", pista: "Plata fresca y condiciones", ind: { reservas: 4000, deuda: 3, legitimidad: -2 }, act: { fmi: 10, cgt: -8 },
-        dif: [{ en: 2, prob: 0.5, texto: "El blindaje no alcanzó: la salida de depósitos se reanuda.", ind: { reservas: -2500 } }] },
-      { t: "Garantizar los depósitos por cadena nacional", pista: "Si no te creen, perdés reservas", ind: { reservas: -3000, imagen: 1 },
-        dif: [{ en: 1, prob: 0.5, texto: "Nadie te creyó: sigue la corrida contra los bancos.", ind: { reservas: -2000, tension: 3 } }] },
     ] },
   { id: "reeleccion", titulo: "¿Vas por la reelección?", peso: 4, unico: true,
     cond: s => s.mes >= 33 && s.mes <= 40,
@@ -320,13 +294,3 @@ const DILEMAS_CICLO = [
 ];
 if (typeof DILEMAS !== "undefined") for (const d of DILEMAS_CICLO) if (!DILEMAS.find(x => x.id === d.id)) DILEMAS.push(d);
 if (typeof LEYES_DILEMA !== "undefined") LEYES_DILEMA.retMoviles = { nombre: "Ley de retenciones móviles a los granos", ideo: 32, ef: { deficit: -0.25, reservas: 800 }, grupos: { campo: -0.4 } };
-
-// ---------- Expediente nuevo (intendente) ----------
-if (typeof DILEMAS_LOCAL !== "undefined" && DILEMAS_LOCAL.intendente && !DILEMAS_LOCAL.intendente.find(d => d.id === "boliche")) DILEMAS_LOCAL.intendente.push(
-  { id: "boliche", titulo: "Incendio en un local bailable", texto: "Una bengala prende fuego el techo de un boliche habilitado para mil personas que tenía tres mil adentro y la salida de emergencia cerrada. Hay muertos. Las familias marchan al municipio y señalan a los inspectores.",
-    opciones: [
-      { t: "Clausurar todos los locales sin habilitación y reformar el control", pista: "Caro y antipático con la noche; necesario", ind: { caja: -6, imagen: -1, legitimidad: 2 } },
-      { t: "Asumir la responsabilidad política y echar al secretario de Control", pista: "Te ganás respeto; el Concejo igual te investiga", ind: { imagen: -3, legitimidad: 1 },
-        dif: [{ en: 2, texto: "La comisión investigadora del Concejo cita a tus funcionarios por las habilitaciones.", ind: { imagen: -2 } }] },
-      { t: "Defenderte: la culpa es de los dueños y la banda", pista: "Las familias no te lo perdonan", ind: { imagen: -8, legitimidad: -10, tension: 4 } },
-    ] });
