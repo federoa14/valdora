@@ -44,6 +44,14 @@ eleccionGeneral = function () {
   else for (const id in res.nac) if (res.nac[id] >= 3) votos[id] = res.nac[id];
   const bancas = C.sen ? repartoSenado(votos) : dHondt(votos, C.bancas);
   S.bancasLista = bancas;
+  // lugar en la lista: si no lo encabezás, tu lista tiene que sacar las bancas suficientes para llegar hasta vos
+  const lugar = (!C.sen && S.posLista) || 1;
+  if (lugar > 1 && (bancas.yo || 0) > 0 && bancas.yo < lugar) {
+    const sacadas = bancas.yo;
+    S.perdio = true; S.motivoDerrota = `Diputados por ${C.prov}: ${Object.entries(res.nac).sort((a, b) => b[1] - a[1]).map(([id, v]) => `${S.candidatos.find(x => x.id === id).nombre} ${fmt(v)}%`).join(" · ")}. Tu lista sacó ${sacadas} ${sacadas === 1 ? "banca" : "bancas"} y vos ibas ${lugar}.º: no te alcanzó para entrar. Hacía falta medir mejor para encabezar la lista o que la lista sacara más votos.`;
+    log(S.motivoDerrota, "malo");
+    return { titulo: "Resultado electoral", texto: S.motivoDerrota, tipo: "malo" };
+  }
   const texto = Object.entries(res.nac).sort((a, b) => b[1] - a[1]).map(([id, v]) => {
     const c = S.candidatos.find(x => x.id === id);
     return `${c.nombre} (${PARTIDOS[c.partido].corto}) ${fmt(v)}%: ${bancas[id] || 0} ${bancas[id] === 1 ? "banca" : "bancas"}`;
@@ -478,3 +486,21 @@ function puntajeLeg() {
   const L = S.leg2;
   return Math.round(L.influencia + L.imagen + L.leyesPropias * 15 + L.decisivo * 4 + L.votosGanados * 1.5 + L.disciplina / 4);
 }
+
+// ---------- Lugar en la lista de Diputados (Departamento de Balance) ----------
+// Si te sumás a un partido, ganar la candidatura no te asegura el primer lugar: el partido pone arriba
+// a quien mejor mide. Con LISTA_DIP.encabezar % o más en la encuesta cuando se define la interna, encabezás;
+// si no, vas segundo y tu lista necesita 2 bancas. Sin esto, diputado se ganaba el 100% de las veces.
+const LISTA_DIP = { encabezar: 30 };
+const _terminarSemanaLista = terminarSemana;
+terminarSemana = function (...a) {
+  const ev = _terminarSemanaLista.apply(this, a);
+  if (esLegislador() && !camLeg().sen && S.cfg.camino === "sumarse" && S.internaResuelta && S.posLista == null && !S.perdio) {
+    const enc = (S.ultimaEncuesta && S.ultimaEncuesta[S.jugador.id]) || 0;
+    S.posLista = enc >= LISTA_DIP.encabezar ? 1 : 2;
+    log(S.posLista === 1
+      ? `Medís ${fmt(enc)}%: el partido te pone primero en la lista de diputados.`
+      : `Medís ${fmt(enc)}% y el partido arma la lista con otro nombre arriba: vas segundo. Para entrar, tu lista necesita sacar 2 bancas.`, S.posLista === 1 ? "bueno" : "aviso");
+  }
+  return ev;
+};
