@@ -28,7 +28,7 @@ function htmlEmpresasInversiones() {
   const res = resultadoEmpresas();
   const filaAcc = C => { const st = E[C.id]; if (st.estado === "privatizada") return `<span class="small muted">Privatizada</span>`;
     return Object.entries(ACCIONES_EMPRESA).filter(([k]) => !st.hechas.includes(k) && !(k === "asociar" && st.estado === "mixta")).map(([k, a]) => { const p = previewEmpresa(C.id, k); return `<button class="sec ${k === "privatizar" ? "peligro" : ""}" data-emp="${C.id}" data-acc="${k}" title="${esc(p ? p.texto : a.desc)}">${a.nombre}</button>`; }).join(""); };
-  const emp = bloque("Empresas del Estado", `<p class="small muted">Resultado conjunto: ${res >= 0 ? "aportan" : "le cuestan al Tesoro"} ${fmt(Math.abs(res), 2)} puntos del PBI por año. Cada acción ocupa un casillero; privatizar necesita ley de las dos cámaras. Pasá el mouse por un botón para ver el efecto.</p>
+  const emp = bloque("Empresas del Estado", `<p class="small muted">Resultado conjunto: ${res >= 0 ? "aportan" : "le cuestan al Tesoro"} ${fmt(Math.abs(res), 2)} puntos del PBI por año. Cada acción ocupa un casillero; privatizar necesita ley de las dos cámaras. Antes de confirmar ves el efecto de cada acción.</p>
     <div class="stack">${EMPRESAS.map(C => { const st = E[C.id]; return `<div class="prog eco-tarjeta ${st.estado !== "estatal" ? "on" : ""}"><div><b>${esc(C.nombre)}</b> <span class="tag">${st.estado}</span> <span class="small muted">${C.sector} · ${n0(st.empleo)} mil empleados · ${st.estado === "privatizada" ? "sin costo para el Tesoro" : `${st.resultado >= 0 ? "aporta" : "pierde"} ${fmt(Math.abs(st.resultado), 2)}% del PBI`}${C.id === "energia" ? ` · producción ${Math.round(st.produccion)}` : ""}${st.plan ? ` · ${st.plan.tipo === "sanear" ? "en saneamiento" : "invirtiendo"}` : ""}</span><br><span class="small muted">${esc(C.desc)}</span><div class="row" style="margin-top:4px">${filaAcc(C)}</div></div></div>`; }).join("")}</div>`);
   const ofertas = Inv.ofertas.map(o => { const p = previewInversion(o.id); return `<div class="prog eco-tarjeta"><div><b>${esc(o.nombre)}</b> <span class="tag">${esc(o.sector)}</span><br><span class="small">${esc(o.origen)} · US$ ${n0(o.monto)} M · vence en el mes ${o.vence}</span><br><span class="small muted">${esc(p.texto)}</span><div class="row" style="margin-top:4px"><button data-invsi="${o.id}">Aprobar</button><button class="sec" data-invno="${o.id}">Rechazar</button></div></div></div>`; }).join("");
   const proy = Inv.proyectos.map(o => `<tr><td>${esc(o.nombre)}</td><td>US$ ${n0(o.monto)} M</td><td class="${o.estado === "frenada" ? "up-bad" : o.estado === "operando" ? "up-good" : ""}">${o.estado === "obra" ? `en obra (${Math.round(100 * o.desembolsado / o.monto)}%)` : o.estado}</td></tr>`).join("");
@@ -43,15 +43,17 @@ function bindEmpresas(rerender) {
   q("[data-subs]", b => b.onclick = () => resGestion("Subsidios", fijarSubsidios(b.dataset.subs), rerender));
   q("[data-movil]", b => b.onclick = () => resGestion("Movilidad jubilatoria", fijarMovilidad(b.dataset.movil), rerender));
   q("[data-trib]", b => b.onclick = () => resGestion("Recaudación", accionTributaria(b.dataset.trib), rerender));
-  q("[data-emp]", b => b.onclick = () => resGestion(EMPRESAS.find(e => e.id === b.dataset.emp).nombre, accionEmpresa(b.dataset.emp, b.dataset.acc), rerender));
-  q("[data-invsi]", b => b.onclick = () => resGestion("Inversión", aceptarInversion(b.dataset.invsi), rerender));
+  const confirmar = typeof confirmarConPreview === "function" ? confirmarConPreview : (t, p, run) => run();
+  q("[data-emp]", b => b.onclick = () => { const C = EMPRESAS.find(e => e.id === b.dataset.emp); confirmar(`${C.nombre}: ${ACCIONES_EMPRESA[b.dataset.acc].nombre}`, { ...previewEmpresa(b.dataset.emp, b.dataset.acc), nota: ACCIONES_EMPRESA[b.dataset.acc].desc }, () => resGestion(C.nombre, accionEmpresa(b.dataset.emp, b.dataset.acc), rerender)); });
+  q("[data-invsi]", b => b.onclick = () => { const o = inversiones().ofertas.find(x => x.id === b.dataset.invsi); confirmar(`Aprobar: ${o ? o.nombre : "inversión"}`, previewInversion(b.dataset.invsi), () => resGestion("Inversión", aceptarInversion(b.dataset.invsi), rerender)); });
   q("[data-invno]", b => b.onclick = () => resGestion("Inversión", rechazarInversion(b.dataset.invno), rerender));
   const r = document.getElementById("bRIGI"); if (r) r.onclick = () => resGestion("Régimen de incentivo", toggleRIGI(), rerender);
 }
 bindGestion = (orig => function (rerender) { orig(rerender); bindEmpresas(rerender); })(bindGestion);
 htmlEconomia = (orig => function () {
   const h = orig();
-  const extra = htmlHaciendaExtra(), emp = htmlEmpresasInversiones();
+  // las empresas y las inversiones tienen su pestaña propia (js/ui_empresas_tab.js)
+  const extra = htmlHaciendaExtra(), emp = typeof htmlTabEmpresas === "function" ? `<div class="row" style="margin:8px 0"><button class="sec" data-irtab="empresas">Empresas del Estado e inversiones ▸</button></div>` : htmlEmpresasInversiones();
   // después del tablero de Hacienda (o al principio si no está)
   const i = h.indexOf("Hacienda: tablero rápido");
   if (i < 0) return extra + emp + h;

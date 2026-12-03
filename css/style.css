@@ -568,3 +568,14 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
   .eco-tarjeta { padding: 10px 12px; }
   .eco-tarjeta .row { flex-wrap: wrap; }
 }
+
+/* ===== Empresas e inversiones: rumbo y vista previa ===== */
+.rumbo { margin: 10px 0; padding: 12px 14px; }
+.rumbo-eje { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 8px 0 6px; }
+.rumbo-barra { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #c0644f, var(--chip) 50%, #3f8fbf); }
+.rumbo-barra i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--sel); box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
+.rumbo-cong { height: 5px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.rumbo-cong i { display: block; height: 100%; background: var(--gold); }
+.impacto-prev { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.impacto-prev .chip-imp { font-size: .8rem; padding: 3px 8px; }
+@media (max-width: 600px) { .rumbo-eje { grid-template-columns: 1fr; } }
