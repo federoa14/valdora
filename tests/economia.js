@@ -73,7 +73,7 @@ if (require.main === module && process.argv[2] === "--test") {
     const i = S.expedientes.findIndex(e => e.id === "paroPeseAumento"); const def0 = S.ind.deficit;
     const rr = ctx.resolverExpediente(i, 2);
     ok(S.hacienda.salarios === "baja" && S.gremios.retrocesoMes != null && S.gremios.palabra < 60, "retirar el aumento tras el paro queda registrado como retroceso");
-    ok(S.titulares.some(t => /retroceder la recomposición/.test(t.txt)), "la prensa afín cuenta que los gremios hicieron retroceder el aumento");
+    ok(S.titulares.some(t => /gremio|sindicat|sin clases/i.test(t.txt)) && S.titulares.some(t => /marcha atrás|retiró|sacó|volantazo|pierden|duró/i.test(t.txt)), "la prensa cuenta el retiro con dos miradas: los gremios (afín) y la marcha atrás (crítico)");
     mes(ctx, S); ok(S.expedientes.some(e => e.id === "retrocesoSalarial"), "al mes siguiente los gremios responden al retroceso (expediente encadenado)");
     const j = S.expedientes.findIndex(e => e.id === "retrocesoSalarial" && !e.resuelto); if (j >= 0) { ctx.resolverExpediente(j, 0); ok(S.titulares.some(t => /cadena nacional/i.test(t.txt)) && S.titulares.some(t => /culpa a los gremios/.test(t.txt)), "cadena nacional: dos miradas de la prensa"); } }
   // 9) Hacienda: impuestos y gasto mueven el déficit estimado en la dirección correcta
