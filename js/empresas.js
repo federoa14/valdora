@@ -131,7 +131,7 @@ function inversiones() { if (!S.inversiones) S.inversiones = { ofertas: [], proy
 function climaInversion() {
   const E = S.eco || eco(), R0 = rumbo();
   let c = 55 - (E.riesgo - 600) / 20 - E.brecha * 0.4 - (E.regimen === "cepo" ? 15 : 0) - (E.default ? 40 : 0)
-    + (R0.direccion > 0 ? (R0.congruencia - 50) * 0.35 : (R0.congruencia - 50) * 0.1) + (inversiones().rigi ? 12 : 0)
+    + (R0.premioOrden || 0) * 15 + (R0.direccion > 0 ? (R0.congruencia - 50) * 0.35 : (R0.congruencia - 50) * 0.1) + (inversiones().rigi ? 12 : 0)
     + (typeof prestamoActivo === "function" && prestamoActivo("fondo") && prestamoActivo("fondo").estado === "vigente" ? 4 : 0)
     - (S.indec && S.indec.intervenido ? 8 : 0) - Math.max(0, S.ind.tension - 50) * 0.3 - Math.max(0, S.ind.inflacion - 3) * 2;
   return Math.round(R.clamp(c, 0, 100));
@@ -324,6 +324,16 @@ EXTRA_ECO.push(() => {
   for (const src of [SUBSIDIOS[F.subsidios].sigue, MOVILIDAD[F.movilidad].sigue]) for (const k in src) out[k] = (out[k] || 0) + src[k];
   const saneando = Object.values(empresas()).filter(x => x.plan && x.plan.tipo === "sanear").length;
   if (saneando) { out.tension = (out.tension || 0) + saneando * 3; out.imagen = (out.imagen || 0) - saneando * 1.5; } // paros y despidos mientras dura el ajuste
+  // premio al orden: varios meses con las cuentas en orden y un rumbo claro calman la calle y atraen inversión.
+  // Pesa más cuanto peor arrancó el país (1983, 2001): estabilizar es la salida de la crisis.
+  const R0 = rumbo(), Iind = S.ind;
+  if (R0.tension0 == null) R0.tension0 = Iind.tension;
+  R0.mesesOrden = Iind.deficit < 1 && R0.congruencia >= 50 ? (R0.mesesOrden || 0) + 1 : Math.max(0, (R0.mesesOrden || 0) - 2);
+  if (R0.mesesOrden >= 3) {
+    const crisis = R.clamp((R0.tension0 - 35) / 35, 0.25, 1), f = Math.min(1, (R0.mesesOrden - 2) / 8);
+    out.tension = (out.tension || 0) - 18 * crisis * f; out.imagen = (out.imagen || 0) + 4 * crisis * f; out.crecimiento = (out.crecimiento || 0) + 1.5 * crisis * f;
+    R0.premioOrden = f * crisis;
+  } else R0.premioOrden = 0;
   const privatizadas = EMPRESAS.filter(C => C.sensible && empresas()[C.id].estado === "privatizada").length;
   if (privatizadas) out.imagen = (out.imagen || 0) - privatizadas * 0.8;
   for (const k in inv) out[k] = (out[k] || 0) + inv[k];

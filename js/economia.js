@@ -42,6 +42,8 @@ function eco() {
     prestamos: [], bonos: [], cambios: [], regimenDesde: 1, regimen0: S.convertibilidad ? "fijo" : e.regimen, brecha0: e.brecha, riesgo0: null,
   };
   S.eco.tasa = tasaAuto();
+  // si la era arranca con paridad fija, es por ley (convertibilidad de 1991): no hay inflación propia y salir requiere ley
+  if (e.regimen === "fijo" && S.fase === "gobierno") S.convertibilidad = true;
   return S.eco;
 }
 function inflAnual(m) { return (Math.pow(1 + (m != null ? m : S.ind.inflacion) / 100, 12) - 1) * 100; }
@@ -239,7 +241,7 @@ function pisoReservas() { const K = S.escalaRes || 1; return Math.max(eco().regi
 function crisisCambiaria(eventos, origen) {
   const E = eco(), ant = E.regimen;
   const salto = Math.round(R.clamp(40 + (E.atraso || 0) * 0.7 + E.brecha * 0.6, 40, 250));
-  E.tc *= 1 + salto / 100; E.ptPendiente += salto * (S.ind.desempleo > 12 ? 0.25 : 0.4); E.brecha = 10; E.crisisMes = S.mes || 1; E.crisis = (E.crisis || 0) + 1; // con recesión profunda el traslado a precios es menor (2002)
+  E.tc *= 1 + salto / 100; E.ptPendiente += salto * (S.ind.desempleo > 12 ? 0.15 : 0.35); E.brecha = 10; E.crisisMes = S.mes || 1; E.crisis = (E.crisis || 0) + 1; // con recesión profunda el traslado a precios es menor (2002)
   if (ant === "cepo") E.crawl = Math.max(E.crawl, Math.round(S.ind.inflacion * 2) / 2);
   else { E.regimen = "flotacion"; E.regimenDesde = S.mes || 1; }
   aplicarEfectos({ imagen: -10, legitimidad: -5, tension: 12, crecimiento: -3, desempleo: 1.5, pobreza: 4 });
