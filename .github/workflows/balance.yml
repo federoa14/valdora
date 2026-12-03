@@ -44,3 +44,10 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           node tests/mandatos.js 20 | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Superávit
+        if: always()
+        run: |
+          echo '## Superávit: políticas fiscales' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node tests/superavit.js 15 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
