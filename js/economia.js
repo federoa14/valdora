@@ -343,7 +343,7 @@ function pasoEconomia(eventos) {
   // déficit estructural de cada era: el país no arranca siempre con 3% de déficit (hoy arranca casi en equilibrio).
   // Para déficits mayores a 3 se toma la mitad: parte del desequilibrio de las crisis se corrige solo.
   if (E.def0 == null) E.def0 = I.deficit;
-  ef.deficit += (Math.min(E.def0 + 0.8, 3) - 3) * 0.4 + (Math.max(E.def0, 3) - 3) * 0.2; // +0,8: sin decisiones, el gasto siempre empuja
+  ef.deficit += (Math.min(E.def0 + 0.8, 3) - 3) * 0.4; // las eras con más de 3% siguen yendo hacia 3 (parte de la crisis se corrige sola) // +0,8: sin decisiones, el gasto siempre empuja
   // la bola de nieve de los intereses: más deuda o más riesgo país, más déficit financiero
   if (E.int0 == null) E.int0 = interesesDeuda();
   ef.deficit += R.clamp(interesesDeuda() - E.int0, -1.5, 3) * 0.4; // en puntos del PBI reales (el motor amplifica 2,5 veces)
