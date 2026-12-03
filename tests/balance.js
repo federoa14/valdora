@@ -51,6 +51,7 @@ const ESC = [
   ["Intendente, sumarse", { objetivo: "intendente", camino: "sumarse", partido: "UR", ideo: 50, ciudad: "parana" }],
   ["Intendente, partido nuevo", { objetivo: "intendente", camino: "fundar", ideo: 45, ciudad: "rosario" }],
   ["Diputado, sumarse", { objetivo: "legislador", camaraLeg: "dip", camino: "sumarse", partido: "FC", ideo: 60 }],
+  ["Diputado, partido nuevo", { objetivo: "legislador", camaraLeg: "dip", camino: "fundar", ideo: 45 }],
   ["Senador, partido nuevo", { objetivo: "legislador", camaraLeg: "sen", camino: "fundar", ideo: 50 }],
 ];
 let tot = 0, totG = 0;

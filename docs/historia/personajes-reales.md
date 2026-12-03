@@ -16,7 +16,7 @@ con `node tools/fichas_md.js`**: para corregir una ficha, editá el .js y regene
 - Si una persona está inhabilitada para ser candidata (por ejemplo, por condena firme),
   el juego no la ofrece como candidata.
 
-Total: 69 fichas.
+Total: 87 fichas.
 
 ## Gobierno nacional (La Libertad Avanza y aliados)
 
@@ -212,6 +212,36 @@ Total: 69 fichas.
 - **Trayectoria**: Candidato presidencial en 2019; Diputado nacional (2021-2025).
 - **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Jos%C3%A9_Luis_Espert)
 
+### Joaquín Benegas Lynch
+
+- **Hoy**: Senador nacional por Entre Ríos (desde dic-2025). **Espacio**: La Libertad Avanza (alianza con Frigerio).
+- **Cargos posibles en el juego**: senador (provincia: entrerios)
+- **Ideología** 85/100 · **Rasgo** leal · **Capacidad** 5 · **Lealtad** 75 · **Riesgo** 5
+- **Virtudes**: Encabezó la lista que ganó Entre Ríos en octubre de 2025 con 52,5%.
+- **Contras**: Sin experiencia legislativa previa.
+- **Trayectoria**: Electo senador en 2025 por la alianza La Libertad Avanza.
+- **Fuentes**: [entreriosahora.com](https://entreriosahora.com/alla-se-queda-con-3-diputados-y-2-senadores/)
+
+### Carlos Torrendell
+
+- **Hoy**: Secretario de Educación de la Nación. **Espacio**: Gestión técnica.
+- **Cargos posibles en el juego**: Educación
+- **Ideología** 62/100 · **Rasgo** tecnico · **Capacidad** 6 · **Lealtad** 65 · **Riesgo** 5
+- **Virtudes**: Plan nacional de alfabetización con las provincias.
+- **Contras**: Conflicto universitario y docente por el presupuesto.
+- **Trayectoria**: Secretario de Educación desde 2023.
+- **Fuentes**: [chequeado.com](https://chequeado.com/gabinete-milei/)
+
+### Mariano Cúneo Libarona
+
+- **Hoy**: Ex ministro de Justicia. **Espacio**: Independiente.
+- **Cargos posibles en el juego**: Justicia
+- **Ideología** 70/100 · **Rasgo** mediatico · **Capacidad** 5 · **Lealtad** 60 · **Riesgo** 10
+- **Virtudes**: Abogado penalista de larga trayectoria; Impulsó el sistema acusatorio y la baja de la edad de imputabilidad.
+- **Contras**: Candidatos a la Corte por decreto (2025) rechazados por el Senado.
+- **Trayectoria**: Ministro de Justicia (2023-2025).
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Mariano_C%C3%BAneo_Libarona)
+
 ## PRO y aliados
 
 ### Mauricio Macri
@@ -325,6 +355,46 @@ Total: 69 fichas.
 - **Trayectoria**: Presidente del Banco Nación (2015-2017).
 - **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Carlos_Melconian)
 
+### Alicia Aluani
+
+- **Hoy**: Vicegobernadora de Entre Ríos (2023-2027). **Espacio**: PRO.
+- **Cargos posibles en el juego**: gobernador, senador (provincia: entrerios)
+- **Ideología** 60/100 · **Rasgo** leal · **Capacidad** 5 · **Lealtad** 70 · **Riesgo** 5
+- **Virtudes**: Compañera de fórmula de Frigerio, preside el Senado provincial.
+- **Contras**: Poco conocimiento fuera de la provincia.
+- **Trayectoria**: Vicegobernadora desde 2023.
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Alicia_Aluani)
+
+### Alejandro Finocchiaro
+
+- **Hoy**: Ex diputado nacional. **Espacio**: PRO.
+- **Cargos posibles en el juego**: Educación, diputado (provincia: buenosaires)
+- **Ideología** 62/100 · **Rasgo** mediatico · **Capacidad** 6 · **Lealtad** 55 · **Riesgo** 5
+- **Virtudes**: Ministro de Educación de Macri; impulsó las evaluaciones Aprender.
+- **Contras**: Conflicto con los gremios docentes y fin de la paritaria nacional docente (2018).
+- **Trayectoria**: Ministro de Educación (2017-2019).
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Alejandro_Finocchiaro)
+
+### Soledad Acuña
+
+- **Hoy**: Ex ministra de Educación porteña. **Espacio**: PRO.
+- **Cargos posibles en el juego**: Educación (provincia: caba)
+- **Ideología** 64/100 · **Rasgo** halcon · **Capacidad** 6 · **Lealtad** 55 · **Riesgo** 5
+- **Virtudes**: Defendió la vuelta a las aulas presenciales en la pandemia (2021).
+- **Contras**: Fuerte enfrentamiento con los gremios docentes porteños.
+- **Trayectoria**: Ministra de Educación de la Ciudad (2019-2023).
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Soledad_Acu%C3%B1a)
+
+### Germán Garavano
+
+- **Hoy**: Ex ministro de Justicia. **Espacio**: PRO.
+- **Cargos posibles en el juego**: Justicia
+- **Ideología** 60/100 · **Rasgo** tecnico · **Capacidad** 7 · **Lealtad** 50 · **Riesgo** 5
+- **Virtudes**: Programa Justicia 2020 de modernización judicial.
+- **Contras**: Intento de nombrar jueces de la Corte por decreto en 2015, del que el gobierno retrocedió.
+- **Trayectoria**: Ministro de Justicia (2015-2019); Fiscal General porteño (2007-2015).
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Germ%C3%A1n_Garavano)
+
 ## Unión Cívica Radical
 
 ### Leandro Zdero
@@ -396,6 +466,16 @@ Total: 69 fichas.
 - **Contras**: Poca experiencia política y de gestión pública.
 - **Trayectoria**: Diputado nacional (2021-2025).
 - **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Facundo_Manes)
+
+### Oscar Aguad
+
+- **Hoy**: Ex ministro de Defensa. **Espacio**: UCR.
+- **Cargos posibles en el juego**: Defensa (provincia: cordoba)
+- **Ideología** 58/100 · **Rasgo** territorio · **Capacidad** 5 · **Lealtad** 55 · **Riesgo** 10
+- **Virtudes**: Larga experiencia legislativa.
+- **Contras**: Hundimiento del submarino ARA San Juan durante su gestión (2017).
+- **Trayectoria**: Ministro de Comunicaciones (2015-2017) y de Defensa (2017-2019).
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Oscar_Aguad)
 
 ## Peronismo
 
@@ -589,6 +669,106 @@ Total: 69 fichas.
 - **Contras**: Desplazado de la Jefatura de Gabinete tras la derrota de 2021.
 - **Trayectoria**: Jefe de Gabinete (2019-2021); Canciller (2021-2023).
 - **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Santiago_Cafiero)
+
+### Adán Bahl
+
+- **Hoy**: Senador nacional por Entre Ríos (desde dic-2025). **Espacio**: Fuerza Entre Ríos (peronismo).
+- **Cargos posibles en el juego**: senador, gobernador (provincia: entrerios)
+- **Ideología** 40/100 · **Rasgo** territorio · **Capacidad** 6 · **Lealtad** 50 · **Riesgo** 10
+- **Virtudes**: Intendente de Paraná (2019-2023); Entró al Senado por la minoría en 2025.
+- **Contras**: Perdió la gobernación con Frigerio en 2023.
+- **Trayectoria**: Candidato a gobernador del peronismo en 2023.
+- **Fuentes**: [maximaonline.com.ar](https://www.maximaonline.com.ar/sociedad/quienes-son-los-cinco-legisladores-electos-en-entre-rios.htm)
+
+### Guillermo Michel
+
+- **Hoy**: Diputado nacional por Entre Ríos (desde dic-2025). **Espacio**: Fuerza Entre Ríos (peronismo).
+- **Cargos posibles en el juego**: diputado, gobernador, Economía (provincia: entrerios)
+- **Ideología** 42/100 · **Rasgo** tecnico · **Capacidad** 6 · **Lealtad** 50 · **Riesgo** 10
+- **Virtudes**: Director de Aduanas (2022-2023): conoce el comercio exterior; Aparece como posible candidato a gobernador en 2027.
+- **Contras**: Sectores internos cuestionan que su candidatura se definió a dedo.
+- **Trayectoria**: Electo diputado nacional en 2025.
+- **Fuentes**: [eldiario.com.ar](https://www.eldiario.com.ar/2026/11/16/eleccion-a-gobernador-quienes-aparecen-y-que-proponen-en-entre-rios/)
+
+### Rosario Romero
+
+- **Hoy**: Intendenta de Paraná (2023-2027). **Espacio**: Partido Justicialista.
+- **Cargos posibles en el juego**: gobernador, intendente, Justicia (provincia: entrerios)
+- **Ideología** 38/100 · **Rasgo** negociador · **Capacidad** 6 · **Lealtad** 50 · **Riesgo** 5
+- **Virtudes**: Abogada con larga trayectoria institucional; Gobierna la capital provincial.
+- **Contras**: Afuera de la mesa chica que define la candidatura peronista de 2027.
+- **Trayectoria**: Ministra de Gobierno de Entre Ríos con Bordet; Intendenta de Paraná desde 2023.
+- **Fuentes**: [eldiario.com.ar](https://www.eldiario.com.ar/2026/11/16/eleccion-a-gobernador-quienes-aparecen-y-que-proponen-en-entre-rios/)
+
+### Gustavo Bordet
+
+- **Hoy**: Diputado nacional por Entre Ríos (2023-2027). **Espacio**: Partido Justicialista.
+- **Cargos posibles en el juego**: diputado, gobernador, senador (provincia: entrerios)
+- **Ideología** 42/100 · **Rasgo** territorio · **Capacidad** 6 · **Lealtad** 45 · **Riesgo** 15
+- **Virtudes**: Dos mandatos como gobernador (2015-2023); Controla buena parte del aparato del PJ entrerriano.
+- **Contras**: La oposición le atribuye el inicio de la deuda provincial en dólares; Impulsó como senador a Edgardo Kueider, que luego quedó detenido en Paraguay (2024).
+- **Trayectoria**: Intendente de Concordia (2007-2015); Gobernador (2015-2023).
+- **Fuentes**: [en.wikipedia.org](https://en.wikipedia.org/wiki/Gustavo_Bordet), [letrap.com.ar](https://www.letrap.com.ar/politica/entre-rios-una-interna-cielo-abierto-el-pj-dirime-su-liderazgo-cara-2027-n5419537)
+
+### José Eduardo Lauritto
+
+- **Hoy**: Intendente de Concepción del Uruguay. **Espacio**: Partido Justicialista.
+- **Cargos posibles en el juego**: gobernador, intendente (provincia: entrerios)
+- **Ideología** 42/100 · **Rasgo** territorio · **Capacidad** 6 · **Lealtad** 50 · **Riesgo** 10
+- **Virtudes**: Experiencia: vicegobernador dos mandatos.
+- **Contras**: Fue vicegobernador de Urribarri, hoy condenado.
+- **Trayectoria**: Vicegobernador (2007-2015).
+- **Fuentes**: [eldiario.com.ar](https://www.eldiario.com.ar/2026/11/16/eleccion-a-gobernador-quienes-aparecen-y-que-proponen-en-entre-rios/)
+
+### Carolina Gaillard
+
+- **Hoy**: Ex diputada nacional (2019-2025). **Espacio**: Ahora 503 (kirchnerismo).
+- **Cargos posibles en el juego**: diputado, Justicia (provincia: entrerios)
+- **Ideología** 25/100 · **Rasgo** mediatico · **Capacidad** 5 · **Lealtad** 40 · **Riesgo** 5
+- **Virtudes**: Presidió la comisión de Juicio Político de Diputados.
+- **Contras**: Su lista propia no consiguió bancas en 2025.
+- **Trayectoria**: Diputada nacional (2019-2025).
+- **Fuentes**: [letrap.com.ar](https://www.letrap.com.ar/politica/entre-rios-una-interna-cielo-abierto-el-pj-dirime-su-liderazgo-cara-2027-n5419537)
+
+### Sergio Urribarri
+
+- **Hoy**: Ex gobernador, condenado en primera instancia (apelación pendiente). **Espacio**: Partido Justicialista. **Inhabilitada/o para ser candidata/o.**
+- **Cargos posibles en el juego**: gobernador (provincia: entrerios)
+- **Ideología** 38/100 · **Rasgo** territorio · **Capacidad** 5 · **Lealtad** 40 · **Riesgo** 60
+- **Virtudes**: Dos mandatos como gobernador (2007-2015).
+- **Contras**: Condenado en 2022 a 8 años de prisión e inhabilitación perpetua por negociaciones incompatibles y peculado, con apelación pendiente.
+- **Trayectoria**: Embajador en Israel (2020-2022), renunció tras la condena.
+- **Fuentes**: [en.wikipedia.org](https://en.wikipedia.org/wiki/Sergio_Urribarri)
+
+### Jaime Perczyk
+
+- **Hoy**: Ex ministro de Educación. **Espacio**: Peronismo.
+- **Cargos posibles en el juego**: Educación
+- **Ideología** 35/100 · **Rasgo** negociador · **Capacidad** 6 · **Lealtad** 50 · **Riesgo** 5
+- **Virtudes**: Acordó la extensión de la jornada escolar con las provincias; Buena relación con los gremios docentes.
+- **Contras**: Resultados de aprendizaje bajos tras la pandemia.
+- **Trayectoria**: Ministro de Educación (2021-2023); Rector de la Universidad de Hurlingham.
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Jaime_Perczyk)
+
+### Martín Soria
+
+- **Hoy**: Ex ministro de Justicia. **Espacio**: Peronismo.
+- **Cargos posibles en el juego**: Justicia, diputado (provincia: rionegro)
+- **Ideología** 32/100 · **Rasgo** halcon · **Capacidad** 5 · **Lealtad** 60 · **Riesgo** 5
+- **Virtudes**: Ex intendente de General Roca.
+- **Contras**: Confrontación abierta con la Corte Suprema.
+- **Trayectoria**: Ministro de Justicia (2021-2023).
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Mart%C3%ADn_Soria)
+
+### Agustín Rossi
+
+- **Hoy**: Dirigente peronista santafesino. **Espacio**: Peronismo.
+- **Cargos posibles en el juego**: Defensa, Jefe de Gabinete, diputado (provincia: santafe)
+- **Ideología** 32/100 · **Rasgo** negociador · **Capacidad** 6 · **Lealtad** 60 · **Riesgo** 5
+- **Virtudes**: Dos veces ministro de Defensa; Jefe de bloque oficialista en Diputados durante años.
+- **Contras**: Candidato a vicepresidente en la fórmula derrotada de 2023.
+- **Trayectoria**: Ministro de Defensa (2013-2015 y 2019-2021); Jefe de Gabinete (2023).
+- **Fuentes**: [es.wikipedia.org](https://es.wikipedia.org/wiki/Agust%C3%ADn_Rossi)
 
 ## Partidos provinciales y peronismo no kirchnerista
 

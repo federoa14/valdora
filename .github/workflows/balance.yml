@@ -1,0 +1,53 @@
+name: Balance
+
+# Departamento de Balance: en cada cambio a main simula cientos de partidas y deja el resultado
+# en el resumen de la corrida. Falla (cruz roja) si el jugador razonable gana menos del 45%.
+# No frena la publicación del juego: es un aviso.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: balance
+  cancel-in-progress: true
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Campañas (jugador razonable)
+        run: |
+          set -o pipefail
+          echo '## Campañas: jugador razonable' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          BAL_MIN=45 node tests/balance.js 80 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Estrategias rotas (bot tramposo)
+        if: always()
+        run: |
+          echo '## Bot tramposo: una sola táctica' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node tests/tramposo.js 20 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Mandatos
+        if: always()
+        run: |
+          echo '## Mandatos' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node tests/mandatos.js 20 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Superávit
+        if: always()
+        run: |
+          echo '## Superávit: políticas fiscales' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node tests/superavit.js 15 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

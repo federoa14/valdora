@@ -315,6 +315,13 @@ function plegarEstado() {
   b.textContent = abierto ? "Menos ▴" : `+${ocultas.length} ▾`;
   b.onclick = () => { UI.estadoAbierto = !UI.estadoAbierto; plegarEstado(); est.querySelector(".est-mas").focus(); };
   est.appendChild(b);
+  // plegada: si no entran enteras, se esconden las de menor prioridad en vez de cortarlas con "…"
+  if (!abierto) {
+    const orden = resto.map(x => x.p).filter(p => mostrar.has(p)).reverse();
+    while (est.scrollWidth > est.clientWidth + 1 && orden.length) { const p = orden.shift(); p.classList.add("est-oculta"); ocultas.push(p); }
+    b.textContent = `+${ocultas.length} ▾`;
+    b.setAttribute("aria-label", `Mostrar ${ocultas.length} indicadores más`);
+  }
 }
 let rafEstado = 0;
 new MutationObserver(muts => {
@@ -526,3 +533,76 @@ trasRender = function () {
   aplicarZoomMapa();
   botonInstalar();
 };
+
+// ---------- Controles de presupuesto, impuestos y tablas (celular y escritorio) ----------
+// Pensado para las pestañas de Economía y Presupuesto y para las que se sumen:
+// cualquier .slider-row o .eco-control con un deslizador recibe:
+//  · el valor actualizado mientras se arrastra (antes cambiaba recién al soltar),
+//  · botones − y + para ajustar de a un paso con el dedo, sin errarle,
+//  · una marca cuando la partida se aparta de lo heredado.
+// Las tablas que no entran en el ancho se deslizan de costado dentro de su caja.
+function formatoValorSlider(input, txtPrevio) {
+  const v = +input.value;
+  // respetar el formato original: "+5%", "-10%", o un rótulo de una lista
+  if (/%\s*$/.test(txtPrevio)) return `${v > 0 ? "+" : ""}${v}%`;
+  if (/^[+-]?\d+([.,]\d+)?$/.test(txtPrevio.trim())) return String(v);
+  return null; // rótulos (Nada, Baja…) los dibuja el juego al soltar
+}
+function mejorarControles(raiz) {
+  raiz.querySelectorAll(".slider-row, .eco-control").forEach(fila => {
+    const r = fila.querySelector('input[type="range"]');
+    if (!r || fila.dataset.ctl) return;
+    fila.dataset.ctl = "1";
+    const lectura = fila.querySelector(":scope > b, :scope > .valor");
+    const nombre = (fila.querySelector(":scope > span") || {}).textContent || "";
+    if (nombre && !r.getAttribute("aria-label")) r.setAttribute("aria-label", nombre.trim());
+    const marcar = () => fila.classList.toggle("ctl-cambiado", +r.value !== 0 && +r.min < 0);
+    marcar();
+    r.addEventListener("input", () => {
+      marcar();
+      if (!lectura) return;
+      const t = formatoValorSlider(r, lectura.textContent);
+      if (t != null) { lectura.textContent = t; r.setAttribute("aria-valuetext", t); }
+    });
+    // botones de paso
+    const paso = +r.step || 1;
+    const mover = d => {
+      const v = Math.min(+r.max, Math.max(+r.min, +r.value + d * paso));
+      if (v === +r.value) return;
+      r.value = v;
+      r.dispatchEvent(new Event("input", { bubbles: true }));
+      r.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    const caja = document.createElement("span");
+    caja.className = "ctl-rango";
+    r.replaceWith(caja);
+    const menos = document.createElement("button"), mas = document.createElement("button");
+    menos.type = mas.type = "button";
+    menos.className = mas.className = "sec ctl-paso";
+    menos.textContent = "−"; mas.textContent = "+";
+    menos.setAttribute("aria-label", `Bajar ${nombre.trim()}`.trim());
+    mas.setAttribute("aria-label", `Subir ${nombre.trim()}`.trim());
+    menos.onclick = () => mover(-1); mas.onclick = () => mover(1);
+    caja.append(menos, r, mas);
+  });
+  // tablas anchas: se deslizan dentro de su caja en vez de romper la página
+  raiz.querySelectorAll("table").forEach(t => {
+    if (t.parentElement.classList.contains("tabla-desliza")) return;
+    const cont = t.parentElement;
+    if (t.scrollWidth <= cont.clientWidth + 1) return;
+    const w = document.createElement("div");
+    w.className = "tabla-desliza";
+    w.tabIndex = 0;
+    w.setAttribute("role", "region");
+    const cap = t.querySelector("caption") || t.closest(".card, .cuadro, section");
+    const h = cap && (cap.tagName === "CAPTION" ? cap : cap.querySelector("h2, h3, h4, .cuadro-tit"));
+    w.setAttribute("aria-label", "Tabla" + (h ? ": " + h.textContent.trim().slice(0, 60) : "") + " (se desliza de costado)");
+    t.replaceWith(w); w.appendChild(t);
+  });
+}
+const _trasRenderEco = trasRender;
+trasRender = function () {
+  _trasRenderEco();
+  mejorarControles(app);
+};
+trasRender();

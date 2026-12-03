@@ -33,7 +33,7 @@ const BAL = {
   opContraJugador: 0.35,  // de esas, cuántas van contra vos (antes 0.5); el resto, contra el puntero
   golpeOpIA: 2,           // imagen que resta una carpeta (antes 2.5)
   novedad: 0.2,           // atractivo del partido nuevo entre jóvenes y clase media (outsider)
-  marcaPartido: 0.15,     // el sello propio suma algo en todas partes (estructura, boleta conocida)
+  marcaPartido: 0.35,     // el sello propio suma algo en todas partes (antes 0.15; sube para compensar el rendimiento decreciente)
   territorioLocal: 1.3,   // en una provincia o una ciudad el mano a mano pesa más: recorridas y actos rinden más
   pasoRival: 0.72,        // peso del aparato del rival interno en las PASO (antes 0.8)
   knowLocalRivales: 0.02, // ventaja de conocimiento de los rivales en lo local (antes 0.05)
