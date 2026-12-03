@@ -1,0 +1,51 @@
+# Departamento de Economía y Estado: informe 1
+
+Objetivo: que la economía de Valdora se comporte como la argentina real (con nombres ficticios) sin dejar de ser jugable.
+Diagnóstico hecho con `node tests/economia.js <era> 48`, que juega 4 años de gobierno con un jugador pasivo.
+
+## Qué estaba mal
+
+| Problema | Ejemplo en el juego | Qué pasa en la realidad |
+|---|---|---|
+| El dólar paralelo no miraba los precios | En 1989, con 30% de inflación mensual y el oficial quieto, la brecha no pasaba de 100% | Con atraso cambiario la brecha se dispara (2013, 2020, 2023) |
+| Sin reservas no pasaba nada | En 2001, 1983 y 1989 las reservas quedaban en cero años enteros con el tipo de cambio intacto | El régimen se rompe: 1981, 1989, 2002, 2014, 2018 |
+| Salario real siempre en 100 | En la hiperinflación de 1989 el salario real llegaba a 105 | En 1989-90 y 2002 el salario real cayó entre 25% y 40% |
+| Reservas irreales | En "hoy", un jugador pasivo terminaba con US$ 170.000 M | El récord histórico fue cerca de US$ 77.000 M (2011) |
+| Intereses fuera del déficit | Subía el riesgo país y el déficit no se enteraba | La deuda cara agranda el déficit financiero (bola de nieve) |
+| Pobreza con techo en 70% | Se llegaba seguido | El pico histórico fue cerca de 57% (2002) |
+| "Hoy" desactualizado | Dólar $1.450, riesgo 600 | 2 de diciembre de 2026: oficial récord de $1.645 y riesgo país cerca de 1.000 |
+
+## Qué se cambió (ya aplicado)
+
+- **Paralelo con fundamentos (1.9).** Nuevo cálculo de *atraso cambiario* (cuánto quedó el oficial detrás de los precios). La brecha lo sigue según el régimen (fuerte con cepo, nulo con flotación). Brecha por encima de 50% (o 15 puntos sobre la de arranque): los exportadores retienen la cosecha (menos reservas), sube la inflación y se enoja la clase media.
+- **Devaluación administrada automática.** Con cepo o crawling, si el jugador no fija el ritmo, el Banco Central acompaña el 85% de la inflación (atraso lento, como 2011-2013). Si el jugador lo fija a mano, manda él.
+- **Crisis cambiaria forzada (1.2).** Si un régimen que defiende el dólar (fijo, bandas, crawling, cepo) se queda sin reservas, el dólar salta entre 40% y 250% según el atraso y la brecha, se pasa a flotar (el cepo sigue con otro precio), y caen imagen y legitimidad. Con paridad fija hay **corralito**. Traslado a precios de 40%, o 25% con recesión profunda (2002: devaluación de 250%, inflación de 41%).
+- **Salir de la paridad por ley (1.2).** Con convertibilidad vigente, abandonar el uno a uno pasa por Diputados; con pocas reservas la salida es una crisis bancaria.
+- **Paritarias realistas.** Con inflación de hasta 3% mensual los salarios la acompañan; arriba de eso llegan tarde (hasta 30% de rezago), aunque se renegocia más seguido. El salario real ahora cae en las crisis y pesa más en la pobreza.
+- **Atesoramiento.** Con reservas altas y dólar barato salen más dólares (importaciones, turismo, compra de dólares). Las reservas ya no crecen sin techo.
+- **Bola de nieve de intereses.** Si suben la deuda o el riesgo país, sube el déficit financiero.
+- **Techo social de la pobreza** cerca de 52-57%.
+- **Datos de hoy** actualizados (oficial $1.645, riesgo 980) y riesgo de arranque para 2015 (480) y 2001 (1.800).
+- **Planes de estabilización con luna de miel (1.1).** Plan con moneda nueva: la inflación baja fuerte durante un año. Si a los 18 meses el déficit está debajo de 2%, se consolida; si no, entre los 18 y 30 meses llega el rebote (inflación al doble de la previa, imagen −10). Si la inflación bajó, el oficialismo suma imagen en el medio término. La convertibilidad pasa a régimen fijo y no rebota: se rompe si se acaban las reservas.
+- **Viento de cola y de frente (1.7).** La soja y el petróleo siguen superciclos de 6 a 10 años; Economía muestra un pronóstico que acierta 3 de cada 4 veces.
+- **Estadísticas intervenidas (1.8).** Botón para intervenir o normalizar el instituto de estadística: la inflación oficial da menos de la mitad, al principio ayuda en las encuestas, pero sube el riesgo país, se enojan los mercados y el Fondo reprueba las revisiones. Normalizar revela la inflación de golpe y cuesta imagen según cuánto se escondió.
+
+## Efecto medido (jugador pasivo, 20 mandatos por era)
+
+| Era | Mandatos completos antes | Ahora | Reservas finales "hoy" |
+|---|---|---|---|
+| Hoy | 20/20 | 19-20/20 | antes ~145.000 M, ahora ~75.000 M |
+| 2015 | 13/20 | ~9/20 (el cepo pasivo termina en devaluación, como en 2014) | |
+| 2001, 1989, 1983 | 0/20 | 0/20 (eran y siguen siendo eras de crisis) | |
+
+## Pruebas
+
+`npm test` corre ahora también `tests/economia.js --test`: reservas y pobreza razonables en "hoy", estallido de la paridad sin reservas, brecha que se escapa con atraso, salario real en la hiperinflación, instituto intervenido, luna de miel y rebote del plan, y superciclo.
+
+## Próximas propuestas
+
+1. Consecuencias encadenadas de las medidas salariales y fiscales (pedido de Federico: aumento docente → paro → reclamo → qué pasa si se retrocede).
+2. Panel simple de "Hacienda": subir o bajar salarios públicos, impuestos y gasto con un vistazo del déficit resultante.
+3. Corrida post-PASO y dólar "blue" en las encuestas de la campaña.
+
+Fuentes de calibración: cotizaciones y riesgo país del 2 de diciembre de 2026 (canal26.com, totalnewsagency.com); intervención del INDEC 2007-2015 (chequeado.com); estudios de traslado a precios y salario real en Argentina (repositorio UCA, UCEMA).
