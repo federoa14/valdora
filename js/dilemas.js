@@ -15,8 +15,8 @@ const ACTORES = [
   { id: "fuerzas",    nombre: "Fuerzas de seguridad",   ideo: 65, contra: "Acuartelamiento por salarios",        ef: { inseguridad: 6, legitimidad: -3 },                pro: "Operativos exitosos",                   efPro: { inseguridad: -3 } },
   { id: "prensa",     nombre: "Grandes medios",         ideo: 60, contra: "Campaña de tapas en contra",          ef: { imagen: -3 },                                     pro: "Cobertura amable",                      efPro: { imagen: 2 } },
   { id: "corte",      nombre: "Corte Suprema",          ideo: 55, contra: "Fallos contra el gobierno",           ef: { legitimidad: -3 },                                pro: "La Corte convalida tus decisiones",     efPro: { legitimidad: 2 } },
-  { id: "fmi",        nombre: "Fondo Monetario Mundial", ideo: 78, contra: "El Fondo endurece su postura",  ef: { reservas: -1000, inflacion: 0.3 },                pro: "El Fondo flexibiliza metas",            efPro: { reservas: 1000 } },
-  { id: "norte",      nombre: "Federación del Norte",   ideo: 70, contra: "Presión diplomática y sanciones",     ef: { reservas: -1500, crecimiento: -0.2 },             pro: "Apoyo en organismos de crédito",        efPro: { reservas: 1500 } },
+  { id: "fmi",        nombre: "Fondo Monetario Internacional", ideo: 78, contra: "El Fondo endurece su postura",  ef: { reservas: -1000, inflacion: 0.3 },                pro: "El Fondo flexibiliza metas",            efPro: { reservas: 1000 } },
+  { id: "norte",      nombre: "Estados Unidos",   ideo: 70, contra: "Presión diplomática y sanciones",     ef: { reservas: -1500, crecimiento: -0.2 },             pro: "Apoyo en organismos de crédito",        efPro: { reservas: 1500 } },
 ];
 
 // Qué actores se mueven cuando una medida afecta a un grupo social
@@ -94,7 +94,7 @@ const DILEMAS = [
         dif: [{ en: 1, texto: "El default cierra el crédito externo: las empresas no consiguen financiamiento.", ind: { crecimiento: -1.2, reservas: -1500 } }] },
     ] },
   { id: "fondosBuitre", titulo: "Fallo de un juez extranjero", peso: 1.2, unico: true,
-    texto: "Un juez de la Federación del Norte ordena pagar el 100% a los fondos que no entraron al canje. Si no pagás, bloquea los pagos al resto de los acreedores.",
+    texto: "Un juez de Nueva York ordena pagar el 100% a los fondos que no entraron al canje. Si no pagás, bloquea los pagos al resto de los acreedores.",
     opciones: [
       { t: "Acatar y negociar con los holdouts", pista: "Volvés a los mercados; la oposición te acusa de entregar", ind: { reservas: -2500, imagen: -3 }, act: { mercados: 20, norte: 10 },
         dif: [{ en: 2, texto: "La Argentina vuelve a emitir deuda en los mercados internacionales.", ind: { reservas: 5000, deuda: 3 } }] },
@@ -178,10 +178,10 @@ const DILEMAS = [
       { t: "Plan de reestructuración y nuevas rutas", pista: "Gradual; resultados en un año", dif: [{ en: 4, texto: "La aerolínea estatal logra equilibrio operativo por primera vez.", ind: { deficit: -0.1, imagen: 1 } }] },
     ] },
   { id: "hidrovia", titulo: "Licitación de la hidrovía", peso: 1.2, unico: true,
-    texto: "Vence la concesión del dragado del río por donde sale el 80% de las exportaciones. Hay ofertas de empresas de la Unión Continental y de la República Popular del Este.",
+    texto: "Vence la concesión del dragado del río por donde sale el 80% de las exportaciones. Hay ofertas de empresas de la Unión Europea y de China.",
     opciones: [
-      { t: "Adjudicar a la empresa de la Unión Continental", pista: "Experiencia y buena relación con el Norte", act: { norte: 10, campo: 5 } },
-      { t: "Adjudicar a la empresa del Este", pista: "Más barata; el Norte se queja", ind: { reservas: 1000 }, act: { norte: -15 } },
+      { t: "Adjudicar a la empresa de la Unión Europea", pista: "Experiencia y buena relación con Washington", act: { norte: 10, campo: 5 } },
+      { t: "Adjudicar a la empresa china", pista: "Más barata; Washington se queja", ind: { reservas: 1000 }, act: { norte: -15 } },
       { t: "Estatizar el dragado", pista: "Control nacional; riesgo de ineficiencia", ind: { deficit: 0.1 }, act: { campo: -10, cgt: 5 },
         dif: [{ en: 3, prob: 0.5, texto: "Problemas de dragado: barcos que salen con menos carga.", ind: { reservas: -1200 } }] },
     ] },
@@ -200,11 +200,11 @@ const DILEMAS = [
       { t: "Ofrecerle un ministerio a su gente", pista: "Sin costo fiscal; tu partido protesta", fx: "gobRelacion:cordoba:20", ind: { imagen: -1 } },
     ] },
   { id: "votoONU", titulo: "Votación en la Asamblea General", peso: 1.2,
-    texto: "La Federación del Norte pide que la Argentina vote a favor de condenar a un país aliado de la República Popular del Este. Brasilia del Sur se abstendrá.",
+    texto: "Estados Unidos pide que la Argentina vote a favor de condenar a un país aliado de China. Brasil se abstendrá.",
     opciones: [
-      { t: "Votar con la Federación del Norte", pista: "Apoyo financiero; el Este se enfría", act: { norte: 15 }, ind: { reservas: 500 } },
-      { t: "Abstenerse junto a Brasilia del Sur", pista: "Tradición de no alineamiento", ind: { legitimidad: 1 } },
-      { t: "Votar en contra", pista: "El Este lo agradece; el Norte toma nota", act: { norte: -20 }, ind: { reservas: 800 } },
+      { t: "Votar con Estados Unidos", pista: "Apoyo financiero; China se enfría", act: { norte: 15 }, ind: { reservas: 500 } },
+      { t: "Abstenerse junto a Brasil", pista: "Tradición de no alineamiento", ind: { legitimidad: 1 } },
+      { t: "Votar en contra", pista: "China lo agradece; Washington toma nota", act: { norte: -20 }, ind: { reservas: 800 } },
     ] },
   { id: "papelera", titulo: "Conflicto por una planta en el río limítrofe", peso: 1, unico: true,
     texto: "El país vecino autorizó una pastera en la orilla del río compartido. Los vecinos de Islas del Paraná cortan el puente internacional.",
@@ -228,7 +228,7 @@ const DILEMAS = [
       { t: "Auditar los planes y pasarlos a los municipios", pista: "Corta intermediarios; conflicto inicial", ind: { tension: 2, deficit: -0.1 }, act: { movimientos: -10 }, gob: 5, grp: { media: 0.15 } },
     ] },
   { id: "lluviaInversiones", titulo: "Una minera ofrece una inversión gigante", peso: 1.5,
-    texto: "Una minera de la Unión Continental ofrece invertir 8.000 millones de dólares en litio en la Puna si le garantizás estabilidad fiscal por 30 años.",
+    texto: "Una minera europea ofrece invertir 8.000 millones de dólares en litio en la Puna si le garantizás estabilidad fiscal por 30 años.",
     opciones: [
       { t: "Aprobar un régimen de incentivo a grandes inversiones", pista: "Dólares e inversión; ambientalistas en contra", ind: { reservas: 2500, crecimiento: 0.4 }, act: { mercados: 10, industria: 5 }, grp: { jovenes: -0.1 }, fx: "ley:rigi" },
       { t: "Exigir industrialización local del litio", pista: "Soberanía; la empresa duda", ind: { crecimiento: 0.1 }, act: { industria: 8, mercados: -5 },

@@ -47,7 +47,7 @@ const DIARIO_COLOR = [
   "Cartas de lectores: \"Señor director, ¿alguien sabe para qué sirve el Consejo Económico y Social?\"",
   "Mercados: el dólar paralelo, el oficial, el tarjeta, el MEP y el blue se reunieron en un café. No se pusieron de acuerdo.",
   "Educación: una escuela de Villa Cañada ganó la olimpíada de matemática. Ofrecieron a los alumnos el Ministerio de Economía.",
-  "Exterior: la Federación del Norte \"sigue con atención\" lo que pasa en el país. Nadie sabe bien qué significa.",
+  "Exterior: Estados Unidos \"sigue con atención\" lo que pasa en el país. Nadie sabe bien qué significa.",
 ];
 
 function _escD(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]); }
