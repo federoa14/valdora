@@ -58,10 +58,13 @@ for (const [nom, c] of ESC) {
   const r = { gano: 0, interna: 0, general: 0 };
   for (let i = 0; i < N; i++) {
     const ctx = nuevo();
-    ctx.iniciarPartida({ nombre: "B", carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, nombrePartido: "Nuevo Rumbo", tipoInterna: null, era: "hoy", ...c });
+    ctx.iniciarPartida({ nombre: "B", carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, nombrePartido: "Nuevo Rumbo", tipoInterna: null, era: process.env.ERA || "hoy", ...c });
     r[jugar(ctx, c.ideo)]++;
   }
   tot += N; totG += r.gano;
   console.log(`${nom.padEnd(36)} gana ${String(Math.round(100 * r.gano / N)).padStart(3)}%  · pierde interna ${Math.round(100 * r.interna / N)}% · pierde general ${Math.round(100 * r.general / N)}%`);
 }
-console.log(`TOTAL: gana ${Math.round(100 * totG / tot)}%`);
+const total = Math.round(100 * totG / tot);
+console.log(`TOTAL: gana ${total}%`);
+// guardia contra regresiones: BAL_MIN=45 npm run balance falla si el jugador razonable gana menos que eso
+if (process.env.BAL_MIN && total < +process.env.BAL_MIN) { console.error(`FALLA: la tasa de victoria (${total}%) quedó debajo de ${process.env.BAL_MIN}%`); process.exit(1); }
