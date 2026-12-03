@@ -4,7 +4,7 @@
   "description": "Simulador político por turnos inspirado en la política argentina.",
   "private": true,
   "scripts": {
-    "test": "node tests/simular.js && node tests/narrativa.js && node tests/prensa.js",
+    "test": "node tests/simular.js && node tests/narrativa.js && node tests/prensa.js && node tests/economia.js --test",
     "balance": "node tests/balance.js",
     "start": "npx --yes serve ."
   },

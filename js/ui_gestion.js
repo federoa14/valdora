@@ -122,7 +122,7 @@ function htmlEconomia() {
       ${kpi("Riesgo país", n0(E.riesgo) + " pb", E.default ? "En default" : E.riesgo > 1100 ? "Mercados cerrados" : "Mercados abiertos", E.riesgo > 1100 ? "up-bad" : "")}
       ${kpi("Reservas brutas", "US$ " + n0(I.reservas) + " M", `Oro: US$ ${n0(oroUSD)} M (${fmt(M.oroTon, 1)} t)`)}
       ${kpi("Tasa de política", fmt(E.tasa, 0) + "% anual", `Real ${fmt(E.tasa - inflA, 0)}%${E.auto ? " · automática" : ""}`)}
-      ${kpi("Inflación anualizada", fmt(inflA, 0) + "%", `${fmt(I.inflacion)}% mensual`)}
+      ${kpi("Inflación anualizada", fmt(inflA, 0) + "%", typeof estadisticasIntervenidas === "function" && estadisticasIntervenidas() ? `Real ${fmt(I.inflacion)}% mensual · oficial ${fmt(I.inflacionOficial || I.inflacion)}%` : `${fmt(I.inflacion)}% mensual`)}
       ${kpi("Salario real", fmt(E.salarioReal, 0), "inicio = 100", E.salarioReal < 95 ? "up-bad" : E.salarioReal > 102 ? "up-good" : "")}
       ${kpi("Canasta básica total", `${era.moneda} ${n0(canasta)}`, `Ingreso medio por hogar: ${era.moneda} ${n0(ingreso)}`)}
       ${kpi("PBI", "US$ " + n0(pbiUSD()) + " mil M", `${fmt(I.crecimiento)}% anual`)}
@@ -159,6 +159,14 @@ function htmlEconomia() {
       <p class="small muted">Un proyecto tributario por mes: cuenta como la medida grande del mes.</p>`)}
     ${bloque("Organismos internacionales de crédito", ORGANISMOS.map(o => { const p = prestamoActivo(o.id); return `<div class="prog ${p ? "on" : ""}"><div><b>${o.nombre}</b> <span class="small muted">US$ ${n0(o.monto)} M · ${o.tramos} ${o.tramos > 1 ? "tramos" : "tramo"} · tasa ${fmt(o.tasa)}%${o.congreso ? " · lo aprueba el Congreso" : ""}</span><br><span class="small muted">${o.desc}</span>${p ? `<br><span class="small">Estado: <b class="${p.estado === "vigente" ? "up-good" : "up-bad"}">${p.estado}</b> · desembolsado US$ ${n0(p.desembolsado)} M · ${p.tramosPend} tramos pendientes${o.id === "fondo" ? ` · meta de déficit ${fmt(p.metaDeficit)}% · meta de reservas US$ ${n0(p.metaReservas)} M` : ""}</span>` : ""}</div>${p ? "" : `<button class="sec" data-prest="${o.id}">Pedir</button>`}</div>`; }).join(""))}
     ${bloque("Salarios", `<div class="row"><label class="small">Pauta para las paritarias:</label><select id="ecoPauta">${opt("baja", "Por debajo de la inflación", E.pauta)}${opt("libre", "Acompañar la inflación", E.pauta)}${opt("alta", "Recuperar salario real", E.pauta)}</select></div><p class="small muted">Una pauta baja ayuda a bajar la inflación, pero pierde el salario real y la CGT se enoja.</p>`)}
+    ${typeof pronosticoViento === "function" ? bloque("Estado, estadísticas y planes", (() => {
+      const X = S.indec || {}, P = S.planEstab, pv = pronosticoViento();
+      const estP = !P ? "No hay un plan de estabilización en marcha (se lanza desde Medidas: plan con moneda nueva o convertibilidad)." : { luna: `Luna de miel del plan desde el mes ${P.desde}: la inflación baja mientras duren las expectativas. Para consolidarlo, el déficit tiene que quedar por debajo de 2% antes del mes ${P.desde + 18}.`, consolidado: "El plan se consolidó: la baja de la inflación es permanente.", rebote: "El plan se agotó y la inflación rebota.", agotado: "El plan quedó atrás." }[P.estado];
+      return `<p class="small"><b>Viento externo:</b> ${esc(pv.texto)}</p>
+        <p class="small"><b>Plan de estabilización:</b> ${esc(estP)}</p>
+        <p class="small"><b>${esc(INSTITUTO)}:</b> ${X.intervenido ? `intervenido desde el mes ${X.desde}. Inflación oficial ${fmt(I.inflacionOficial || I.inflacion)}% contra ${fmt(I.inflacion)}% de las consultoras. Cuanto más tiempo, más duele normalizarlo.` : "funciona con técnicos de carrera. Su dato es creíble."}</p>
+        <div class="row">${X.intervenido ? `<button class="sec" id="ecoNormalizar">Normalizar el instituto (1 casillero)</button>` : `<button class="peligro" id="ecoIntervenir">Intervenir el instituto (1 casillero)</button>`}</div>`;
+    })()) : ""}
     ${bloque("Mercados internacionales", `<div class="indicadores">${kpi("Petróleo (barril)", "US$ " + fmt(M.petroleo, 1), `${M.petroleo >= M.prev.petroleo ? "▲" : "▼"} ${fmt(Math.abs(M.petroleo / M.prev.petroleo - 1) * 100, 1)}% · ${era.exportadorEnergia ? "sos exportador" : "sos importador"}`)}${kpi("Oro (onza)", "US$ " + n0(M.oro), `${M.oro >= M.prev.oro ? "▲" : "▼"} ${fmt(Math.abs(M.oro / M.prev.oro - 1) * 100, 1)}%`)}${kpi("Soja (tonelada)", "US$ " + n0(M.soja), `${M.soja >= M.prev.soja ? "▲" : "▼"} ${fmt(Math.abs(M.soja / M.prev.soja - 1) * 100, 1)}%`)}${kpi("Tasa de la Reserva del Norte", fmt(M.tasa, 2) + "%", M.tasa > M.base.tasa + 0.5 ? "Salen capitales de los emergentes" : "")}</div>
       ${crisisActivas().length ? `<p class="small"><b>Crisis en curso:</b> ${crisisActivas().map(c => CRISIS.find(x => x.id === c.id).titulo + ` (hasta el mes ${c.hasta})`).join("; ")}.</p>` : ""}`)}
     ${E.cambios.length ? bloque("Últimas decisiones", `<div class="log small">${E.cambios.slice(0, 6).map(c => `<div><span class="t">M${c.mes}</span>${esc(c.txt)}</div>`).join("")}</div>`) : ""}`;
@@ -208,7 +216,9 @@ function bindGestion(rerender) {
   const tm = $("#ecoTasaOk"); if (tm) tm.onclick = () => resGestion(BANCO_CENTRAL, fijarTasa($("#ecoTasaModo").value === "auto" ? "auto" : $("#ecoTasa").value), rerender);
   const rg = $("#ecoReg"); if (rg) rg.onchange = () => { $("#ecoRegDesc").textContent = REGIMENES[rg.value].desc; };
   const ro = $("#ecoRegOk"); if (ro) ro.onclick = () => resGestion("Régimen cambiario", cambiarRegimen($("#ecoReg").value), rerender);
-  const co = $("#ecoCrawlOk"); if (co) co.onclick = () => { eco().crawl = R.clamp(+$("#ecoCrawl").value, 0, 30); rerender(); };
+  const co = $("#ecoCrawlOk"); if (co) co.onclick = () => { eco().crawl = R.clamp(+$("#ecoCrawl").value, 0, 30); eco().crawlAuto = false; rerender(); };
+  const ein = $("#ecoIntervenir"); if (ein) ein.onclick = () => resGestion("Estadísticas", intervenirEstadisticas(), rerender);
+  const eno = $("#ecoNormalizar"); if (eno) eno.onclick = () => resGestion("Estadísticas", normalizarEstadisticas(), rerender);
   q("[data-deval]", b => b.onclick = () => resGestion("Devaluación", devaluar(+b.dataset.deval), rerender));
   q("[data-interv]", b => b.onclick = () => resGestion(BANCO_CENTRAL, intervenir(+b.dataset.interv), rerender));
   q("[data-letras]", b => b.onclick = () => resGestion(BANCO_CENTRAL, moverLetras(+b.dataset.letras), rerender));

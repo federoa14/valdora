@@ -193,9 +193,10 @@ function pasoMundo(eventos) {
   for (const a of crisisActivas()) { const C = CRISIS.find(x => x.id === a.id); if (!C) continue; for (const k in C.shock) { if (k === "tasa") sh.tasa += C.shock[k]; else sh[k] *= C.shock[k]; } }
   M.shock = sh;
   const paso = (v, base, s, sig) => Math.max(base * 0.3, v * Math.exp(R.gauss() * sig + 0.18 * Math.log(base * s / v)));
-  M.petroleo = paso(M.petroleo, B.petroleo, sh.petroleo, 0.065);
+  const V = typeof vientoFactor === "function" ? vientoFactor() : { soja: 1, petroleo: 1 }; // superciclos de varios años
+  M.petroleo = paso(M.petroleo, B.petroleo, sh.petroleo * V.petroleo, 0.065);
   M.oro = paso(M.oro, B.oro * (1 + 0.004 * ((S.mes || 1) - 1)), sh.oro, 0.035); // el oro tiende a subir de a poco
-  M.soja = paso(M.soja, B.soja, sh.soja, 0.05);
+  M.soja = paso(M.soja, B.soja, sh.soja * V.soja, 0.05);
   M.tasa = R.clamp(M.tasa + R.gauss() * 0.12 + 0.2 * (B.tasa + sh.tasa - M.tasa), 0, 20);
   sortearCrisis(eventos);
 }
