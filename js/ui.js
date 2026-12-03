@@ -34,7 +34,7 @@ function renderEstado() {
   if (!S) { el.innerHTML = ""; return; }
   const yo = S.jugador;
   if (S.fase === "campana") {
-    const sem = S.balotaje ? "Balotaje a fin de mes" : `Mes ${mesDeSemana(S.semana)} de ${MESES_CAMPANA}`;
+    const sem = S.balotaje ? "Balotaje a fin de mes" : conFecha(`Mes ${mesDeSemana(S.semana)} de ${MESES_CAMPANA}`, fechaCampana(mesDeSemana(S.semana)));
     el.innerHTML = `
       <span class="pill">${sem}</span>
       <span class="pill">Acciones <b>${S.ap}</b>/${AP_MES}</span>
@@ -45,7 +45,7 @@ function renderEstado() {
   } else if (S.fase === "gobierno") {
     const etM = etiquetaMes(S.mes || 1);
     el.innerHTML = `
-      <span class="pill">${etM} de 48</span>
+      <span class="pill">${conFecha(`${etM} de 48`, fechaMandato(S.mes || 1))}</span>
       ${typeof etapaMandato === "function" ? `<span class="pill" title="${esc(etapaMandato().desc)}">${esc(etapaMandato().nombre)}</span>` : ""}
       <span class="pill">Imagen <b>≈${Math.round(imagenPublicada())}%</b></span>
       <span class="pill">Inflación <b>${fmt(S.ind.inflacion)}%</b> mensual</span>
