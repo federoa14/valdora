@@ -8,7 +8,7 @@ escándalos y hechos inventados siguen usando personajes ficticios.
 | Documento | Para qué sirve |
 |---|---|
 | [linea-de-tiempo.md](linea-de-tiempo.md) | Línea de tiempo 1955–2026 por etapas, con lo que cada etapa enseña al juego y los 10 ciclos que se repiten |
-| [personajes-reales.md](personajes-reales.md) | 69 fichas de políticos reales (cargo posible, ideología, virtudes, contras y fuentes) que el juego usa para ofrecer ministros y candidatos |
+| [personajes-reales.md](personajes-reales.md) | 87 fichas de políticos reales (cargo posible, ideología, virtudes, contras y fuentes) que el juego usa para ofrecer ministros y candidatos |
 | [mecanicas.md](mecanicas.md) | 15 sistemas, 20 expedientes (varios en formato `DILEMAS` listo para copiar), 16 eventos aleatorios y 5 escenarios nuevos, con prioridad A/B/C |
 
 ## Las 10 propuestas de mayor impacto (para Innovación)
