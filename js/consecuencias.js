@@ -27,6 +27,7 @@ function registrarSalario(nuevo, origen) {
     G.aumentoMes = S.mes || 1;
     G.palabra = Math.min(100, G.palabra + 5);
     if (typeof moverActor === "function") moverActor("cgt", nuevo === "alta" ? 8 : 4);
+    if (typeof dosMiradas === "function") return "Los gremios toman nota: la próxima paritaria arranca con mejor clima."; // la cobertura la hace Narrativa (prensa.js)
     titular("Página Sur", nuevo === "alta" ? "Recomposición salarial para docentes y estatales: los gremios lo celebran con cautela" : "El gobierno acompañará la inflación en las paritarias estatales");
     if (nuevo === "alta") titular("Diario El Faro", "Más gasto en sueldos: ¿de dónde saldrá la plata?");
     return "Los gremios toman nota: la próxima paritaria arranca con mejor clima.";
@@ -34,9 +35,11 @@ function registrarSalario(nuevo, origen) {
   // baja: si se había dado un aumento hace poco, es un retroceso
   if (mesesDesde(G.aumentoMes) <= 6) {
     G.retrocesoMes = S.mes || 1; G.palabra = Math.max(0, G.palabra - 25);
+    (S.mundo ? (S.mundo.colaExp = S.mundo.colaExp || []) : []).push("retrocesoSalarial");
+    // los efectos del retiro y las dos miradas de la prensa los pone Narrativa (prensa.js) cuando existe
+    if (typeof retiroAumentoDocente === "function") return "Retroceder un aumento ya anunciado tiene costo: tu palabra con los gremios vale menos y al mes siguiente vas a tener que responderles.";
     if (typeof moverActor === "function") moverActor("cgt", -15);
     aplicarEfectos({ tension: 4, imagen: -1 });
-    (S.mundo ? (S.mundo.colaExp = S.mundo.colaExp || []) : []).push("retrocesoSalarial");
     titular("Página Sur", "Marcha atrás: el gobierno les quita a los docentes el aumento que había anunciado");
     titular("Canal de streaming La Posta", "Paro, 40% y ahora sin nada: los gremios se quedaron sin la recomposición");
     return "Retroceder un aumento ya anunciado tiene costo: los gremios lo toman como una provocación y tu palabra vale menos en la próxima mesa.";
@@ -57,10 +60,12 @@ fijarPalanca = (orig => function (minId, palId, opId) {
 function fijarSalariosPublicos(nivel) {
   if (!NIVEL_SALARIO[nivel]) return { ok: false, msg: "Opción desconocida." };
   const H = hacienda(); if (H.salarios === nivel) return { ok: false, msg: "Ya rige esa política salarial." };
-  if (S.ministerios && S.ministerios.educacion) S.ministerios.educacion.palancas.paritaria = nivel;
+  // pasa por la palanca del Ministerio de Educación para que la prensa y los gremios lo registren una sola vez
+  const rp = typeof fijarPalanca === "function" && S.ministerios ? fijarPalanca("educacion", "paritaria", nivel) : null;
+  const prensa = rp && rp.msg ? rp.msg.replace(/^Paritaria nacional docente: [^.]*\.\s*/, "") : "";
   if (S.eco) S.eco.pauta = nivel === "alta" ? "alta" : nivel === "baja" ? "baja" : "libre";
   const extra = registrarSalario(nivel, "hacienda");
-  const msg = `Salarios públicos: ${NIVEL_SALARIO[nivel].t}. ${extra || ""}`.trim();
+  const msg = `Salarios públicos: ${NIVEL_SALARIO[nivel].t}. ${extra || ""} ${prensa}`.replace(/\s+/g, " ").trim();
   log(msg, "info"); return { ok: true, msg };
 }
 function moverImpuestos(d) {
@@ -145,9 +150,10 @@ resolverExpediente = (orig => function (idx, op) {
   if (o && CADENA_SALARIAL.includes(d)) {
     const G = S.gremios || (hacienda(), S.gremios);
     if (o.fx2 === "precedente") { G.precedente++; G.aumentoMes = S.mes || 1; }
-    if (o.fx2 === "retirar") { const extra = registrarSalario("baja", "paro"); if (S.ministerios && S.ministerios.educacion) S.ministerios.educacion.palancas.paritaria = "baja"; if (extra && r) r.msg = ((r.msg || "") + " " + extra).trim(); }
+    if (o.fx2 === "retirar") { const extra = registrarSalario("baja", "paro"); if (typeof retiroAumentoDocente === "function" && r) r.msg = ((r.msg || "") + " " + retiroAumentoDocente("expediente")).trim(); if (S.ministerios && S.ministerios.educacion) S.ministerios.educacion.palancas.paritaria = "baja"; if (extra && r) r.msg = ((r.msg || "") + " " + extra).trim(); }
     if (o.fx2 === "palabra+") G.palabra = Math.min(100, G.palabra + 15);
-    if (o.tit2) { const m = MEDIOS.find(x => x.id === o.med2); titular(m ? m.nombre : "Página Sur", o.tit2); if (r) r.msg = ((r.msg || "") + ` ${m ? m.nombre : "Página Sur"}: «${o.tit2}»`).trim(); }
+    if (o.tit2 && typeof dosMiradas === "function") { /* el titular afín ya salió con tit; acá va el crítico */ const orden = mediosPorCercania(); titular(orden[orden.length - 1].nombre, o.tit2); if (r) r.msg = ((r.msg || "") + ` ${orden[orden.length - 1].nombre} (crítico): «${o.tit2}»`).trim(); }
+    else if (o.tit2) { const m = MEDIOS.find(x => x.id === o.med2); titular(m ? m.nombre : "Página Sur", o.tit2); if (r) r.msg = ((r.msg || "") + ` ${m ? m.nombre : "Página Sur"}: «${o.tit2}»`).trim(); }
   }
   return r;
 })(resolverExpediente);
