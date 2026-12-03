@@ -17,9 +17,9 @@ const REGIMENES = {
   fijo:      { nombre: "Tipo de cambio fijo", desc: "Ancla fuerte contra la inflación mientras haya reservas. Si se acaban, la salida es traumática." },
 };
 const ERA_ECO = {
-  hoy:    { tc: 1450, regimen: "bandas",   brecha: 5,  ret: 26, per: 0,  letras: 1.5, moneda: "$",  pbi: 640, cbt: 790, ingreso: 900,  usd: 0.65 },
-  "2015": { tc: 9.7,  regimen: "cepo",     brecha: 55, ret: 35, per: 35, letras: 7,   moneda: "$",  pbi: 590, cbt: 700, ingreso: 1000, usd: 0.6 },
-  "2001": { tc: 1,    regimen: "fijo",     brecha: 40, ret: 0,  per: 0,  letras: 0,   moneda: "$",  pbi: 270, cbt: 650, ingreso: 700,  usd: 0.95 },
+  hoy:    { tc: 1645, regimen: "bandas",   brecha: 5,  ret: 26, per: 0,  letras: 1.5, moneda: "$",  pbi: 640, cbt: 790, ingreso: 900,  usd: 0.65, riesgo: 980 }, // 2-dic-2026: oficial récord $1.645, riesgo país cerca de 1.000
+  "2015": { tc: 9.7,  regimen: "cepo",     brecha: 55, ret: 35, per: 35, letras: 7,   moneda: "$",  pbi: 590, cbt: 700, ingreso: 1000, usd: 0.6, riesgo: 480 },
+  "2001": { tc: 1,    regimen: "fijo",     brecha: 40, ret: 0,  per: 0,  letras: 0,   moneda: "$",  pbi: 270, cbt: 650, ingreso: 700,  usd: 0.95, riesgo: 1800 },
   "1989": { tc: 650,  regimen: "cepo",     brecha: 80, ret: 25, per: 0,  letras: 4,   moneda: "A",  pbi: 75,  cbt: 280, ingreso: 260,  usd: 0.8 },
   "1983": { tc: 20,   regimen: "crawling", brecha: 30, ret: 15, per: 0,  letras: 2,   moneda: "$a", pbi: 100, cbt: 350, ingreso: 420,  usd: 0.85 },
 };
@@ -36,7 +36,7 @@ function eco() {
   S.eco = {
     tc: e.tc, tc0: e.tc, paralelo: e.tc * (1 + e.brecha / 100), brecha: e.brecha, regimen: S.convertibilidad ? "fijo" : e.regimen,
     crawl: 1.5, auto: true, tasa: 40, letras: e.letras, financiamiento: "mixto", superavit: "deuda", pauta: "libre",
-    ret: e.ret, ret0: e.ret, per: e.per, per0: e.per, riesgo: 600, default: false, reestructura: null, refinanciarUSD: true,
+    ret: e.ret, ret0: e.ret, per: e.per, per0: e.per, riesgo: e.riesgo || 600, default: false, reestructura: null, refinanciarUSD: true,
     P: 100, W: 100, salarioReal: 100, pbiReal: 100, rer0: 1, rollover: 100, emisionMes: 0, intervencion: 0, ptPendiente: 0,
     emp: { agro: 100, industria: 100, construccion: 100, comercio: 100, servicios: 100, publico: 100 },
     prestamos: [], bonos: [], cambios: [], regimenDesde: 1, regimen0: S.convertibilidad ? "fijo" : e.regimen, brecha0: e.brecha, riesgo0: null,
@@ -193,6 +193,7 @@ function revisarPrestamos(eventos) {
       if (S.ind.deficit > P.metaDeficit + 0.3) fallas.push(`déficit de ${fmt(S.ind.deficit)}% contra una meta de ${fmt(P.metaDeficit)}%`);
       if (S.ind.reservas < P.metaReservas) fallas.push("no acumulaste las reservas comprometidas");
       if (E.regimen === "cepo" && mes - P.desde >= 12) fallas.push("sigue el cepo cambiario");
+      if (S.indec && S.indec.intervenido) fallas.push("las estadísticas oficiales no son confiables");
       P.metaReservas += 1000 * K;
     } else if (O.area && S.presupuesto[O.area] < 0) fallas.push(`recortaste la partida de ${AREAS.find(a => a.id === O.area).nombre}`);
     if (E.default && P.id !== "fomento") fallas.push("entraste en default con los privados");
@@ -232,6 +233,29 @@ resolverExpediente = (orig => function (idx, op) {
   return r;
 })(resolverExpediente);
 
+// ---------- Crisis cambiaria forzada ----------
+// 1981, 1989, 2002, 2014, 2018: cuando el Banco Central se queda sin dólares para sostener el precio, el salto llega igual.
+function pisoReservas() { const K = S.escalaRes || 1; return Math.max(eco().regimen === "fijo" ? 3000 : 0, 2500 * K); }
+function crisisCambiaria(eventos, origen) {
+  const E = eco(), ant = E.regimen;
+  const salto = Math.round(R.clamp(40 + (E.atraso || 0) * 0.7 + E.brecha * 0.6, 40, 250));
+  E.tc *= 1 + salto / 100; E.ptPendiente += salto * (S.ind.desempleo > 12 ? 0.25 : 0.4); E.brecha = 10; E.crisisMes = S.mes || 1; E.crisis = (E.crisis || 0) + 1; // con recesión profunda el traslado a precios es menor (2002)
+  if (ant === "cepo") E.crawl = Math.max(E.crawl, Math.round(S.ind.inflacion * 2) / 2);
+  else { E.regimen = "flotacion"; E.regimenDesde = S.mes || 1; }
+  aplicarEfectos({ imagen: -10, legitimidad: -5, tension: 12, crecimiento: -3, desempleo: 1.5, pobreza: 4 });
+  if (typeof moverActor === "function") { moverActor("mercados", -15); moverActor("cgt", -10); }
+  let titulo = "Crisis cambiaria: el dólar se dispara", texto = `Sin reservas para sostenerlo, el ${BANCO_CENTRAL} deja de vender: el dólar oficial salta ${salto}% hasta ${fmtTC(E.tc)}. ${ant === "cepo" ? "Sigue el cepo, pero con un oficial mucho más alto" : "Rige la flotación"}. Casi la mitad del salto va a pasar a precios en los próximos meses.`;
+  if (ant === "fijo") {
+    aplicarEfectos({ pobreza: 6, tension: 10, crecimiento: -3, legitimidad: -5 });
+    E.corralito = S.mes || 1; S.convertibilidad = false;
+    titulo = "Estalla la paridad fija: corralito y devaluación";
+    texto = `Se acabaron las reservas que respaldaban la paridad. Para frenar la corrida se limitan los retiros de los bancos (corralito) y el peso se devalúa ${salto}%. Ahorristas golpeando cacerolas en las puertas de los bancos.`;
+  }
+  eventos.push({ titulo, texto, tipo: "malo" }); cambioRegistrado(titulo + "."); log(titulo + ".", "malo");
+  if (typeof titular === "function") titular("Diario El Faro", ant === "fijo" ? "Corralito: los bancos no devuelven los depósitos" : `Disparada del dólar: ${salto}% en un día`);
+  return salto;
+}
+
 // ---------- Paso mensual ----------
 function pasoEconomia(eventos) {
   const E = eco(), I = S.ind, K = S.escalaRes || 1, M = typeof mundo === "function" ? mundo() : null;
@@ -248,26 +272,32 @@ function pasoEconomia(eventos) {
   switch (E.regimen) {
     case "flotacion": dev = inflM * 0.9 + presion * 1.2 + R.gauss() * 1.2 - E.intervencion / 400; break;
     case "bandas": dev = Math.min(inflM * 0.8 + presion * 0.8 + R.gauss() * 0.8, 1 + inflM * 0.6 + 1.2); if (presion > 2) { const venta = Math.round((presion - 2) * 250); I.reservas -= venta * K; E.ventasBanda = venta; } else E.ventasBanda = 0; break;
-    case "crawling": dev = E.crawl; break;
-    case "cepo": dev = E.crawl; break;
+    case "crawling": case "cepo":
+      // devaluación administrada: si el jugador no la fija a mano, el Banco Central acompaña el 85% de la inflación (atraso lento)
+      if (E.crawlAuto !== false) E.crawl = Math.max(0.5, Math.round(inflM * 0.85 * 2) / 2);
+      dev = E.crawl; break;
     case "fijo": dev = 0; break;
   }
   dev = Math.max(-3, dev);
   E.tc *= 1 + dev / 100;
-  // brecha con el paralelo
-  const objBrecha = E.regimen === "cepo" ? 25 + presion * 12 - E.per * 0.2 : E.regimen === "fijo" ? Math.max(0, presion * 6 - 2) : E.regimen === "crawling" ? 6 + presion * 5 : E.regimen === "bandas" ? 3 + presion * 2 : 2 + presion;
-  E.brecha = R.clamp(E.brecha + (objBrecha - E.brecha) * 0.35 + R.gauss() * 1.5 - E.intervencion / 300, 0, 250);
-  E.paralelo = E.tc * (1 + E.brecha / 100);
-  // tipo de cambio real (competitividad)
+  // tipo de cambio real (competitividad) y atraso cambiario: cuánto quedó el oficial detrás de los precios
   const rer = (E.tc / E.tc0) / (E.P / 100) * Math.pow(1.002, (S.mes || 1)); E.rer = rer;
   const comp = R.clamp(rer - 1, -0.5, 0.8);
+  const atraso = R.clamp((1 / Math.max(0.05, rer) - 1) * 100, 0, 400); E.atraso = atraso;
+  // brecha con el paralelo: el paralelo sigue a los precios y a la desconfianza, no a la decisión oficial
+  const pesoAtraso = { cepo: 0.9, crawling: 0.6, fijo: 0.5, bandas: 0.3, flotacion: 0 }[E.regimen] || 0;
+  const objBrecha = (E.regimen === "cepo" ? 25 + presion * 12 - E.per * 0.2 : E.regimen === "fijo" ? Math.max(0, presion * 6 - 2) : E.regimen === "crawling" ? 6 + presion * 5 : E.regimen === "bandas" ? 3 + presion * 2 : 2 + presion) + atraso * pesoAtraso;
+  E.brecha = R.clamp(E.brecha + (objBrecha - E.brecha) * 0.35 + R.gauss() * 1.5 - E.intervencion / 300, 0, 250);
+  E.paralelo = E.tc * (1 + E.brecha / 100);
   // licitación de deuda en pesos (rollover)
   E.rollover = R.clamp(E.rollover + ((100 + tReal * 0.8 + (E.riesgo < 800 ? 8 : -6) - (inflA > 100 ? 20 : 0) - (E.default ? 15 : 0)) - E.rollover) * 0.5 + R.gauss() * 4, 40, 140);
   // riesgo país
   const fondoOk = typeof prestamoActivo === "function" && prestamoActivo("fondo") && prestamoActivo("fondo").estado === "vigente";
   const objRiesgo = 250 + Math.max(0, I.deuda - 40) * 9 + Math.max(0, 15000 * K - I.reservas) / (18 * K) + Math.max(0, I.deficit - 1) * 55 + Math.max(0, Math.min(inflA, 400) - 30) * 2.5 + (M ? (M.tasa - M.base.tasa) * 70 : 0) + E.brecha * 3.5 + (E.default ? 3200 : 0) - (fondoOk ? 150 : 0);
-  if (E.riesgo0 == null) { E.riesgo0 = objRiesgo; E.riesgo = objRiesgo; }
+  if (E.riesgo0 == null) { E.riesgo0 = objRiesgo; if (!ecoEra().riesgo) E.riesgo = objRiesgo; }
   E.riesgo = Math.max(150, E.riesgo + (objRiesgo - E.riesgo) * 0.3 + R.gauss() * 30);
+  // crisis cambiaria: un régimen que defiende el precio del dólar sin reservas termina en un salto forzado
+  if (["fijo", "bandas", "crawling", "cepo"].includes(E.regimen) && I.reservas < pisoReservas() && (S.mes || 1) - (E.crisisMes || -99) > 6) crisisCambiaria(eventos);
   const rUmbral = Math.max(900, E.riesgo0 + 100), dBrecha = E.brecha - E.brecha0;
   const REG = { fijo: -0.8, cepo: 0.15 }, regC = (REG[E.regimen] || 0) - (REG[E.regimen0] || 0);
   // reestructuración en curso
@@ -294,7 +324,6 @@ function pasoEconomia(eventos) {
     reservas: Math.max(-20, tReal - 4) * 20 + comp * 1400 - (E.regimen === "cepo" ? dBrecha * 12 : 0) + (E.regimen === "cepo" && E.regimen0 !== "cepo" ? 500 : 0) - Math.max(0, E.riesgo - rUmbral - 100) * 0.6 - (E.ret - E.ret0) * 45 + (E.per - E.per0) * 8 + (E.default ? vencimientosUSD() / K * 0.85 : 0)
       + (E.refinanciarUSD && !E.default ? vencimientosUSD() / K * Math.max(0, 1 - E.riesgo / 1100) * 0.5 : 0) - (E.regimen === "fijo" && E.regimen0 !== "fijo" ? presion * 300 : 0),
     deficit: -(E.ret - E.ret0) * 0.035 - (E.per - E.per0) * 0.008 + (E.financiamiento === "deuda" ? 0.15 : 0) + (E.riesgo > rUmbral + 100 && !E.default ? 0.15 : 0),
-    pobreza: -(E.salarioReal - 100) * 0.03,
     tension: (E.pauta === "baja" ? 2 : 0) + Math.max(0, dBrecha - 20) * 0.05,
     deuda: I.deficit < 0 && E.superavit === "deuda" ? I.deficit * 0.6 : 0,
   };
@@ -303,6 +332,18 @@ function pasoEconomia(eventos) {
     if (E.superavit === "impuestos") { ef.crecimiento += -I.deficit * 0.25; ef.deficit += -I.deficit * 0.3; }
     if (E.superavit === "gasto") { ef.tension -= -I.deficit * 2; ef.imagen = (ef.imagen || 0) + -I.deficit * 1.5; ef.deficit += -I.deficit * 0.3; }
   }
+  // brecha mayor al 50%: los exportadores retienen la cosecha esperando otro dólar y la clase media se enoja
+  const brechaAlta = Math.max(0, E.brecha - Math.max(50, E.brecha0 + 15));
+  ef.reservas -= brechaAlta * 10; ef.inflacion += brechaAlta * 0.008;
+  if (brechaAlta && S.jugador && S.jugador.sym) S.jugador.sym.media -= brechaAlta * 0.0004;
+  // con tipo de cambio fijo los golpes no pasan a precios: pasan a empleo
+  if (E.regimen === "fijo") { ef.desempleo = Math.max(0, -comp) * 1.2; ef.crecimiento -= Math.max(0, -comp) * 0.8; }
+  // atesoramiento: con más reservas y dólar barato, más importaciones, turismo y compra de dólares
+  if (E.res0 != null) ef.reservas -= Math.max(0, I.reservas - E.res0) / K * (0.06 + Math.max(0, 1 - rer) * 0.12);
+  // la bola de nieve de los intereses: más deuda o más riesgo país, más déficit financiero
+  if (E.int0 == null) E.int0 = interesesDeuda();
+  ef.deficit += R.clamp(interesesDeuda() - E.int0, -1.5, 3);
+  ef.pobreza = -(E.salarioReal - 100) * 0.06;
   E.efMes = ef; E.dev = dev;
   E.intervencion = 0; E.emisionMes = 0;
   revisarPrestamos(eventos);
@@ -315,7 +356,12 @@ function postEconomia() {
   const inflPrev = E.inflPrev != null ? E.inflPrev : I.inflacion;
   E.P *= 1 + I.inflacion / 100;
   const pauta = E.pauta === "baja" ? 0.85 : E.pauta === "alta" ? 1.1 : 1;
-  E.W *= 1 + (inflPrev * pauta + I.crecimiento * 0.03 - Math.max(0, I.desempleo - 8) * 0.05) / 100;
+  // paritarias: con inflación baja los salarios la acompañan; con inflación alta llegan tarde y el salario real se derrumba.
+  // Cuanta más inflación, más seguido se renegocia (recuperación más rápida), pero nunca alcanza.
+  const indexa = R.clamp(1 - Math.max(0, inflPrev - 3) / 30, 0.7, 1);
+  const objSR = 100 + (I.crecimiento - 1.5) * 1.2 - Math.max(0, I.desempleo - 8) * 1.5;
+  const recupera = (objSR - E.salarioReal) * (0.04 + Math.min(0.4, inflPrev / 80));
+  E.W *= 1 + (inflPrev * pauta * indexa + recupera) / 100;
   E.salarioReal = E.W / E.P * 100;
   E.pbiReal *= 1 + I.crecimiento / 1200;
   E.inflPrev = I.inflacion;
@@ -330,6 +376,8 @@ function postEconomia() {
     publico: pub * 4,
   };
   for (const k in E.emp) E.emp[k] = R.clamp(E.emp[k] * (1 + g[k] / 100 * 0.35), 60, 160);
+  // la pobreza tiene techo social: el pico histórico fue cerca del 57% (2002)
+  if (I.pobreza > 52) I.pobreza -= (I.pobreza - 52) * 0.25;
   // indigencia: pobreza extrema, sensible al salario real y a la asistencia social
   const asistencia = (S.presupuesto.social || 0) / 100;
   I.indigencia = R.clamp(I.pobreza * 0.21 + Math.max(0, 100 - E.salarioReal) * 0.07 - asistencia * 2.5 - (typeof bonusIndigencia === "function" ? bonusIndigencia() : 0), 1.5, 40);
