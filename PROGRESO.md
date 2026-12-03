@@ -99,3 +99,7 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
+
+## v0.14: Más fácil ganar las elecciones
+- [x] Medición con `npm run balance` (jugador razonable, 10 escenarios): antes ganaba el 13% de las campañas, ahora el 63%
+- [x] Perillas reunidas en `BAL` (js/engine.js): conocimiento inicial, acciones de los rivales, operaciones de prensa, partido nuevo, PASO, territorio local, escándalos
