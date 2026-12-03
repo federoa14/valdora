@@ -113,6 +113,10 @@ va que se lean y se usen bien en el celular y en la computadora:
   `.eco-tarjetas` o `.eco-grid`): una por fila en el celular.
 - **Barra superior plegada**: si los indicadores no entran enteros, se esconde el
   de menor prioridad en vez de cortarlos con "…".
+- **Pestaña Economía en el celular**: arriba, un índice "Ir a:" salta a cada
+  bloque (Hacienda, decisiones fiscales, empresas, inversiones, Banco Central).
+  Cada empresa del Estado muestra sus datos y guarda los botones detrás de
+  "Acciones (4)", así la lista se lee de un vistazo.
 - **La prueba `npm run movil`** recorre todas las pestañas de los cuatro cargos
   (también las que se agreguen) y falla si alguna se sale del ancho del
   celular; además prueba que el botón + cambie la partida.

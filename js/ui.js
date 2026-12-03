@@ -396,7 +396,7 @@ function renderGobierno() {
   renderEstado();
   const I = S.ind, yo = S.jugador;
   const pendExp = (S.expedientes || []).filter(e => !e.resuelto).length;
-  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${(S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
+  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${(S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
   const indicadores = [
     ["inflacion", "Inflación mensual", fmt(I.inflacion) + "%", true],
     ["desempleo", "Desempleo", fmt(I.desempleo) + "%", true],
@@ -530,6 +530,7 @@ function renderGobierno() {
   if (UI.tabGob === "boletin") cuerpo = htmlBoletin();
   if (UI.tabGob === "gabinete") cuerpo = htmlGabinete();
   if (UI.tabGob === "economia") cuerpo = htmlEconomia();
+  if (UI.tabGob === "empresas") cuerpo = typeof htmlTabEmpresas === "function" ? htmlTabEmpresas() : "";
   if (UI.tabGob === "conflictos") cuerpo = htmlConflictos();
   app.innerHTML = `
     <div class="grid gobierno">

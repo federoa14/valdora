@@ -135,6 +135,19 @@ async function sinDesborde(p, donde) {
       await p.waitForTimeout(60);
       await sinDesborde(p, `${C.obj} pestaña ${id}`);
     }
+    // economía: índice de bloques y tarjetas de empresas plegadas que se abren al tocar
+    const ecoTab = await p.$('[data-tab="economia"]');
+    if (ecoTab) {
+      await ecoTab.evaluate(x => x.click()); await p.waitForTimeout(120);
+      if (await p.$$eval("section.bloque > h3", hs => hs.length) >= 4) check(await p.isVisible(".indice-bloques"), `${C.obj} economía: falta el índice de bloques`);
+      const tog = await p.$(".eco-tarjeta .eco-toggle");
+      if (tog) {
+        const fila = await tog.evaluate(b => b.getAttribute("aria-controls"));
+        check(!(await p.isVisible("#" + fila)), `${C.obj} economía: las acciones de la empresa no se pliegan`);
+        await tog.click(); await p.waitForTimeout(80);
+        check(await p.isVisible("#" + fila), `${C.obj} economía: "Acciones" no despliega los botones`);
+      }
+    }
     // presupuesto: el botón + sube la partida y el valor se ve al instante
     const presu = await p.$('[data-tab="presupuesto"], [data-ltab="presupuesto"]');
     if (presu) {

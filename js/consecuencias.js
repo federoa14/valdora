@@ -86,7 +86,8 @@ function moverGasto(d) {
 function deficitTendencia(dGasto, dImp, dSal) {
   const gasto = AREAS.reduce((a, ar) => a + ar.base * R.clamp(S.presupuesto[ar.id] + (dGasto || 0), -40, 40) / 100, 0);
   const recaud = R.clamp((S.impuestos || 0) + (dImp || 0), -20, 20) / 100 * 22;
-  return 3 + gasto - recaud + ((S._extra && S._extra.deficit) || 0) + (dSal || 0);
+  const obj = 3 + gasto - recaud + ((S._extra && S._extra.deficit) || 0) + (dSal || 0);
+  return 3 + (obj - 3) / 0.4; // punto de equilibrio del motor (el déficit converge ahí si nada cambia)
 }
 EXTRA_ECO.push(() => {
   if (!S || S.fase !== "gobierno" || !S.hacienda) return {};

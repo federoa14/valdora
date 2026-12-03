@@ -606,3 +606,62 @@ trasRender = function () {
   mejorarControles(app);
 };
 trasRender();
+
+// ---------- Pestañas largas en el celular: índice de bloques y tarjetas plegadas ----------
+// La pestaña Economía tiene muchos bloques (Hacienda, decisiones fiscales, empresas,
+// inversiones, Banco Central…). En el celular:
+//  · arriba aparece un índice para saltar a cada bloque;
+//  · cada empresa o inversión muestra sus datos y esconde los botones hasta tocar
+//    "Acciones", así la lista se lee de un vistazo.
+UI.ecoAbiertas = UI.ecoAbiertas || {};
+function indiceBloques() {
+  app.querySelectorAll(".indice-bloques").forEach(x => x.remove());
+  if (!MOVIL_MQ.matches || typeof S === "undefined" || !S || S.fase === "campana") return;
+  const hs = [...app.querySelectorAll("section.bloque > h3, .eco-bloque > h3")].filter(h => h.offsetParent !== null);
+  if (hs.length < 4) return;
+  const nav = app.querySelector(".tabs.portal-nav") || app.querySelector(".tabs:not(.grupos-nav)");
+  if (!nav) return;
+  const ind = document.createElement("nav");
+  ind.className = "indice-bloques";
+  ind.setAttribute("aria-label", "Bloques de esta sección");
+  ind.innerHTML = `<span class="small muted">Ir a:</span>` + hs.map((h, i) => {
+    const t = (h.firstChild && h.firstChild.textContent || h.textContent).split(":")[0].trim();
+    return `<button type="button" class="sec" data-bloque="${i}">${esc(t.length > 26 ? t.slice(0, 25) + "…" : t)}</button>`;
+  }).join("");
+  nav.insertAdjacentElement("afterend", ind);
+  ind.querySelectorAll("[data-bloque]").forEach(b => b.onclick = () => {
+    const h = hs[+b.dataset.bloque];
+    if (!h) return;
+    h.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true });
+  });
+}
+function plegarTarjetas() {
+  app.querySelectorAll(".eco-tarjeta").forEach(t => {
+    const fila = [...t.querySelectorAll(".row")].find(r => r.querySelectorAll("button").length >= 2);
+    const tog = t.querySelector(":scope .eco-toggle");
+    if (!MOVIL_MQ.matches || !fila) { t.classList.remove("eco-plegada"); if (tog) tog.remove(); return; }
+    const clave = (t.querySelector("b") || t).textContent.trim();
+    const abierta = !!UI.ecoAbiertas[clave];
+    t.classList.toggle("eco-plegada", !abierta);
+    if (!fila.id) fila.id = "acc-" + Math.random().toString(36).slice(2, 9);
+    let b = tog;
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button"; b.className = "sec eco-toggle";
+      fila.insertAdjacentElement("beforebegin", b);
+      b.onclick = () => { UI.ecoAbiertas[clave] = !UI.ecoAbiertas[clave]; plegarTarjetas(); };
+    }
+    b.setAttribute("aria-controls", fila.id);
+    b.setAttribute("aria-expanded", abierta ? "true" : "false");
+    b.textContent = abierta ? "Ocultar acciones ▴" : `Acciones (${fila.querySelectorAll("button").length}) ▾`;
+  });
+}
+const _trasRenderLargas = trasRender;
+trasRender = function () {
+  _trasRenderLargas();
+  plegarTarjetas();
+  indiceBloques();
+};
+if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", () => { plegarTarjetas(); indiceBloques(); });
+trasRender();
