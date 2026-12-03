@@ -53,6 +53,7 @@ renderEstado = function () {
 // ---------- Resumen del mes ----------
 function intencionPropia() {
   if (!S || S.fase !== "campana" || !S.candidatos) return null;
+  if (S.ultimaEncuesta && S.ultimaEncuesta.yo != null) return S.ultimaEncuesta.yo;
   try { const n = resultadosNacionales(S.candidatos.filter(c => c.activo)).nac; return n.yo != null ? n.yo : null; } catch (e) { return null; }
 }
 
@@ -73,7 +74,7 @@ function envolverTurno(nombre) {
       filas.push({ et, txt: despues[et].txt, uni: despues[et].uni, d });
     }
     const voto2 = intencionPropia();
-    if (voto != null && voto2 != null) filas.unshift({ et: "Intención de voto", txt: fmt(voto2) + "%", uni: "", d: voto2 - voto });
+    if (voto != null && voto2 != null) filas.unshift({ et: "Encuesta", txt: fmt(voto2) + "%", uni: "", d: voto2 - voto });
     const nuevos = [];
     if (S.log) for (const l of S.log) { if (l === logRef) break; nuevos.push(l); if (nuevos.length >= 5) break; }
     if (!filas.length && !nuevos.length) return ev;
