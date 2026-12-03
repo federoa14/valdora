@@ -197,7 +197,7 @@ function pasoInversiones(eventos) {
     const p = previewInversion(o.id);
     if (o.estado === "obra") {
       const d = o.monto / o.meses; o.desembolsado += d;
-      ef.reservas += d * 0.6; ef.crecimiento += p.crecimiento; ef.desempleo -= o.empleo * 0.01;
+      ef.reservas += d * 0.6; ef.crecimiento += p.crecimiento * 0.6; ef.desempleo -= o.empleo * 0.002;
       // con mal clima algunas obras se frenan
       if (clima < 25 && R.rand() < 0.04) { o.estado = "frenada"; eventos.push({ titulo: "Se frena una inversión", texto: `${o.origen[0].toUpperCase() + o.origen.slice(1)} frena ${o.nombre.toLowerCase()}: "no están dadas las condiciones".`, tipo: "malo" }); }
       if (mes - o.desde >= o.meses) { o.estado = "operando"; eventos.push({ titulo: "Inauguración", texto: `Empieza a operar ${o.nombre.toLowerCase()}: exporta US$ ${nUSD(p.expoAnual)} M por año y deja impuestos y regalías.`, tipo: "bueno" }); if (o.propia) empresas().energia.produccion += 10; }
@@ -210,15 +210,15 @@ function pasoInversiones(eventos) {
 
 // ---------- Hacienda: subsidios, jubilaciones e impuestos ----------
 const SUBSIDIOS = {
-  eliminar: { t: "Eliminar (tarifa plena)", deficit: -0.8, tarifazo: 3.5, tension: 8, imagen: -5 },
-  reducir: { t: "Reducir (segmentar por ingresos)", deficit: -0.4, tarifazo: 1.5, tension: 3, imagen: -2 },
-  mantener: { t: "Mantener", deficit: 0, tarifazo: 0, tension: 0, imagen: 0 },
-  ampliar: { t: "Ampliar (congelar tarifas)", deficit: 0.5, tarifazo: -0.6, tension: -2, imagen: 2 },
+  eliminar: { t: "Eliminar (tarifa plena)", deficit: -0.8, tarifazo: 3.5, tension: 8, imagen: -5, pobreza: 2.5, sigue: { tension: 9, imagen: -5 } },
+  reducir: { t: "Reducir (segmentar por ingresos)", deficit: -0.4, tarifazo: 1.5, tension: 3, imagen: -2, pobreza: 1, sigue: { tension: 5, imagen: -3 } },
+  mantener: { t: "Mantener", deficit: 0, tarifazo: 0, tension: 0, imagen: 0, pobreza: 0, sigue: {} },
+  ampliar: { t: "Ampliar (congelar tarifas)", deficit: 0.5, tarifazo: -0.6, tension: -2, imagen: 2, pobreza: -0.5, sigue: { tension: -1.5, imagen: 1 } },
 };
 const MOVILIDAD = {
-  debajo: { t: "Por debajo de la inflación", deficit: -0.6, sym: -0.4 },
-  inflacion: { t: "Por inflación", deficit: 0, sym: 0 },
-  recuperar: { t: "Recuperar haberes", deficit: 0.5, sym: 0.35 },
+  debajo: { t: "Por debajo de la inflación", deficit: -0.6, sym: -0.4, sigue: { tension: 3, imagen: -2.5, pobreza: 0.02 } },
+  inflacion: { t: "Por inflación", deficit: 0, sym: 0, sigue: {} },
+  recuperar: { t: "Recuperar haberes", deficit: 0.5, sym: 0.35, sigue: { imagen: 1.5, tension: -1 } },
 };
 function fiscalH() { if (!S.fiscalExt) S.fiscalExt = { subsidios: "mantener", movilidad: "inflacion", temporales: [], antievasion: null, exenciones: false, moratorias: 0 }; return S.fiscalExt; }
 function fiscalTemporal(pp, meses, txt) { fiscalH().temporales.push({ pp, hasta: (S.mes || 1) + meses, txt }); }
@@ -227,7 +227,7 @@ function fijarSubsidios(nivel) {
   if (F.subsidios === nivel) return { ok: false, msg: "Ya rige ese esquema de subsidios." };
   const A = SUBSIDIOS[F.subsidios], d = N.tarifazo - A.tarifazo; F.subsidios = nivel;
   if (S.eco) S.eco.ptPendiente = Math.max(0, S.eco.ptPendiente + d * 0.8); // suba (o congelamiento) de tarifas: pasa a precios
-  aplicarEfectos({ tension: N.tension - A.tension, imagen: N.imagen - A.imagen }, { media: (A.deficit - N.deficit) * -0.2, informales: (A.deficit - N.deficit) * -0.1 });
+  aplicarEfectos({ tension: N.tension - A.tension, imagen: N.imagen - A.imagen, pobreza: N.pobreza - A.pobreza }, { media: (A.deficit - N.deficit) * -0.2, informales: (A.deficit - N.deficit) * -0.1 });
   registrarRumbo(N.deficit < A.deficit ? 1 : -1, 1, `subsidios: ${N.t.toLowerCase()}`);
   titular(N.deficit < A.deficit ? "Página Sur" : "Diario El Faro", N.deficit < A.deficit ? "Tarifazo: llegan boletas de luz y gas con aumentos de tres cifras" : "Vuelven los congelamientos de tarifas: la cuenta la paga el Tesoro");
   const msg = `Subsidios a la energía y el transporte: ${N.t}. ${d > 0 ? "Las tarifas suben y se nota en la inflación de los próximos meses." : d < 0 ? "Se congelan tarifas: baja un poco la inflación, sube el gasto." : ""}`.trim();
@@ -307,8 +307,9 @@ function efectosRumbo() {
   if (c >= 60) {
     const f = (c - 60) / 40;
     ef.inflacion = -0.15 * f; // credibilidad: ancla expectativas
-    if (d > 0.25) { if (E) E.riesgo -= 12 * f; if (typeof moverActor === "function") { moverActor("mercados", 0.6 * f); moverActor("fmi", 0.3 * f); } ef.imagen = 0.4 * f; }
-    else if (d < -0.25) { if (typeof moverActor === "function") { moverActor("cgt", 0.6 * f); moverActor("movimientos", 0.4 * f); } ef.tension = -1.5 * f; ef.imagen = 0.4 * f; }
+    // el respaldo es de los actores, no de los votantes: el humor social lo siguen marcando los bolsillos
+    if (d > 0.25) { if (E) E.riesgo -= 12 * f; if (typeof moverActor === "function") { moverActor("mercados", 0.6 * f); moverActor("fmi", 0.3 * f); } }
+    else if (d < -0.25) { if (typeof moverActor === "function") { moverActor("cgt", 0.6 * f); moverActor("movimientos", 0.4 * f); } ef.tension = -1 * f; }
   } else if (c < 40 && R0.peso >= 3) {
     const f = (40 - c) / 40; if (E) E.riesgo += 10 * f; ef.imagen = -0.5 * f; ef.legitimidad = -0.2 * f;
   }
@@ -319,7 +320,12 @@ function efectosRumbo() {
 EXTRA_ECO.push(() => {
   if (!S || S.fase !== "gobierno") return {};
   const out = efectosRumbo();
-  const inv = inversiones().efMes || {};
+  const inv = inversiones().efMes || {}, F = fiscalH();
+  for (const src of [SUBSIDIOS[F.subsidios].sigue, MOVILIDAD[F.movilidad].sigue]) for (const k in src) out[k] = (out[k] || 0) + src[k];
+  const saneando = Object.values(empresas()).filter(x => x.plan && x.plan.tipo === "sanear").length;
+  if (saneando) { out.tension = (out.tension || 0) + saneando * 3; out.imagen = (out.imagen || 0) - saneando * 1.5; } // paros y despidos mientras dura el ajuste
+  const privatizadas = EMPRESAS.filter(C => C.sensible && empresas()[C.id].estado === "privatizada").length;
+  if (privatizadas) out.imagen = (out.imagen || 0) - privatizadas * 0.8;
   for (const k in inv) out[k] = (out[k] || 0) + inv[k];
   out.deficit = (out.deficit || 0) + FISCAL(deficitHaciendaExtra());
   return out;
