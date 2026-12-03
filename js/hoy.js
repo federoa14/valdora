@@ -25,6 +25,14 @@ const SITUACION_HOY = {
   // pero llega dividido, y la centroderecha y el partido centenario quedaron absorbidos o sin candidato fuerte.
   sesgo: { LY: 1.5, MNJ: -0.25, FC: -0.5, UR: -0.3, FT: 0 },
 };
+// Balance: el clima nacional pesa de lleno en la presidencial; en una provincia, una ciudad o una lista
+// legislativa pesa mucho menos (el candidato oficialista local no es el presidente). Sin este ajuste el
+// oficialismo sacaba 55-60% en las elecciones locales y el jugador ganaba 1-5% de las gobernaciones.
+// Además, el candidato del jugador no hereda el desgaste de su partido (es una cara nueva) y el viento a favor
+// del oficialismo se modera un poco (arranca primero, ~30% contra ~29% del MNJ, en vez de sacar ventaja imbatible).
+// Medido con npm run balance (Departamento de Balance, docs/balance/01-informe.md).
+const HOY_BAL = { sesgoLocal: 0.2, sesgoOficialismo: 0.85, desgasteJugador: 0, knowOfiNac: 0.75, knowOfiLocal: 0.3 };
+function factorClimaHoy() { return mapaNoNacional() ? HOY_BAL.sesgoLocal : 1; }
 
 (function prepararEraHoy() {
   const era = ERAS.find(e => e.id === "hoy");
@@ -61,7 +69,8 @@ iniciarPartida = (orig => function (cfg) {
   S.fechaInicio = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
   // el oficialismo arranca conocido en todo el país
   const ofi = S.candidatos.find(c => !c.esJugador && c.partido === era.oficialismo);
-  if (ofi) for (const k in ofi.know) ofi.know[k] = Math.max(ofi.know[k], 0.75);
+  const piso = mapaNoNacional() ? HOY_BAL.knowOfiLocal : HOY_BAL.knowOfiNac;
+  if (ofi) for (const k in ofi.know) ofi.know[k] = Math.max(ofi.know[k], piso);
   const totalMeses = (typeof SEMANAS_CAMPANA !== "undefined" ? SEMANAS_CAMPANA : 12) / 2;
   log(`Hoy, ${fechaLarga(hoy)}, vamos a elecciones: no se espera el calendario oficial. La elección general es en ${mesReal(totalMeses - 1)}. Gobierna ${PARTIDOS[era.oficialismo].nombre}, que viene de ganar el medio término.`, "info");
 })(iniciarPartida);
@@ -71,7 +80,10 @@ utilidad = (orig => function (c, grupo, prov) {
   let u = orig(c, grupo, prov);
   if (S && S.fechaInicio) {
     const era = eraActual();
-    if (era && era.sesgo) u += (era.sesgo[c.partido] || 0) * grupo.volatil;
+    if (era && era.sesgo) { let b = (era.sesgo[c.partido] || 0) * factorClimaHoy();
+      if (c.partido === era.oficialismo) b *= HOY_BAL.sesgoOficialismo;
+      if (c.esJugador && b < 0) b *= HOY_BAL.desgasteJugador;
+      u += b * grupo.volatil; }
   }
   return u;
 })(utilidad);
