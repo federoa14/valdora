@@ -538,3 +538,13 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
 .fr-mas { color: var(--good); }
 .fr-menos { color: var(--bad); }
 .fr-corto { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; text-align: left; }
+/* instalar y gestos */
+#instalarApp { margin-top: 14px; }
+.instalar-ios { margin-top: 14px; }
+@media (max-width: 760px) {
+  .card.mapa-completo #mapa { overflow: hidden; touch-action: none; }
+  #fichaZona { will-change: transform; }
+}
+@media (display-mode: standalone) {
+  .franja { padding-top: max(4px, env(safe-area-inset-top, 0px)); }
+}

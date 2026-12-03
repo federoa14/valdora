@@ -404,3 +404,125 @@ trasRender = function () {
   UI.etapaPrev = clave;
   _trasRenderEtapa();
 };
+
+// ---------- Instalar Valdora (aplicación web) ----------
+// Con el service worker el juego se puede instalar y abrir sin conexión.
+// En Android/Chrome aparece "Instalar Valdora" en la portada; en el iPhone,
+// una pista para agregarlo desde Compartir.
+let pedidoInstalar = null;
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { /* sin service worker: el juego anda igual */ }));
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; botonInstalar(); });
+window.addEventListener("appinstalled", () => { pedidoInstalar = null; botonInstalar(); });
+const esInstalada = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent);
+function botonInstalar() {
+  const port = app.querySelector(".portada");
+  const viejo = document.getElementById("instalarApp");
+  if (viejo) viejo.remove();
+  if (!port || esInstalada()) return;
+  if (pedidoInstalar) {
+    const b = document.createElement("button");
+    b.id = "instalarApp"; b.className = "sec"; b.type = "button";
+    b.textContent = "Instalar Valdora en este dispositivo";
+    b.onclick = async () => { const p = pedidoInstalar; pedidoInstalar = null; p.prompt(); try { await p.userChoice; } catch (e) { /* */ } botonInstalar(); };
+    port.appendChild(b);
+  } else if (esIOS()) {
+    const p = document.createElement("p");
+    p.id = "instalarApp"; p.className = "small muted instalar-ios";
+    p.innerHTML = "Para jugar a pantalla completa en el iPhone: tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.";
+    port.appendChild(p);
+  }
+}
+
+// ---------- Gestos ----------
+// Ficha de zona: deslizar hacia abajo para cerrarla.
+document.addEventListener("touchstart", e => {
+  const f = e.target.closest && e.target.closest("#fichaZona");
+  if (!f || e.touches.length !== 1 || f.scrollTop > 0) return;
+  UI.gestoFicha = { y0: e.touches[0].clientY, dy: 0 };
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const g = UI.gestoFicha, f = document.getElementById("fichaZona");
+  if (!g || !f) return;
+  g.dy = Math.max(0, e.touches[0].clientY - g.y0);
+  f.style.transition = "none";
+  f.style.transform = `translateY(${g.dy}px)`;
+}, { passive: true });
+document.addEventListener("touchend", () => {
+  const g = UI.gestoFicha, f = document.getElementById("fichaZona");
+  UI.gestoFicha = null;
+  if (!g || !f) return;
+  f.style.transition = "transform .18s ease-out";
+  if (g.dy > 80) { f.style.transform = "translateY(110%)"; UI.fichaZona = false; setTimeout(() => f.remove(), 180); }
+  else f.style.transform = "";
+});
+
+// Mapa grande: pellizcar para acercar, arrastrar con un dedo para moverse,
+// doble toque para volver al tamaño normal. Un toque corto sigue eligiendo la zona.
+UI.mapaZoom = UI.mapaZoom || { s: 1, x: 0, y: 0 };
+function aplicarZoomMapa() {
+  const svg = app.querySelector(".card.mapa-completo #mapa svg.mapa");
+  if (!svg) return;
+  const z = UI.mapaZoom;
+  svg.style.transformOrigin = "0 0";
+  svg.style.transform = z.s === 1 && !z.x && !z.y ? "" : `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
+}
+function limitarZoom(cont) {
+  const z = UI.mapaZoom, w = cont.clientWidth, h = cont.clientHeight;
+  z.s = Math.min(5, Math.max(1, z.s));
+  z.x = Math.min(0, Math.max(w - w * z.s, z.x));
+  z.y = Math.min(0, Math.max(h - h * z.s, z.y));
+  if (z.s === 1) { z.x = 0; z.y = 0; }
+}
+let gestoMapa = null, ultimoToqueMapa = 0;
+const distancia = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+document.addEventListener("touchstart", e => {
+  const cont = e.target.closest && e.target.closest(".card.mapa-completo #mapa");
+  if (!cont) return;
+  const r = cont.getBoundingClientRect(), z = UI.mapaZoom;
+  if (e.touches.length === 2) {
+    const [a, b] = e.touches;
+    gestoMapa = { tipo: "pellizco", d0: distancia(a, b), s0: z.s, x0: z.x, y0: z.y, cx: (a.clientX + b.clientX) / 2 - r.left, cy: (a.clientY + b.clientY) / 2 - r.top, movio: true };
+  } else if (e.touches.length === 1) {
+    const ahora = Date.now();
+    if (ahora - ultimoToqueMapa < 300 && z.s > 1) { UI.mapaZoom = { s: 1, x: 0, y: 0 }; aplicarZoomMapa(); UI.mapaSinClick = Date.now(); }
+    ultimoToqueMapa = ahora;
+    gestoMapa = { tipo: "arrastre", px: e.touches[0].clientX, py: e.touches[0].clientY, x0: z.x, y0: z.y, movio: false };
+  }
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const cont = app.querySelector(".card.mapa-completo #mapa");
+  if (!gestoMapa || !cont) return;
+  const z = UI.mapaZoom, g = gestoMapa;
+  if (g.tipo === "pellizco" && e.touches.length === 2) {
+    const [a, b] = e.touches;
+    const s = Math.min(5, Math.max(1, g.s0 * distancia(a, b) / g.d0));
+    // el punto entre los dedos queda fijo
+    z.x = g.cx - (g.cx - g.x0) * s / g.s0; z.y = g.cy - (g.cy - g.y0) * s / g.s0; z.s = s;
+  } else if (g.tipo === "arrastre" && e.touches.length === 1 && z.s > 1) {
+    const dx = e.touches[0].clientX - g.px, dy = e.touches[0].clientY - g.py;
+    if (Math.abs(dx) + Math.abs(dy) > 8) g.movio = true;
+    z.x = g.x0 + dx; z.y = g.y0 + dy;
+  } else return;
+  if (e.cancelable) e.preventDefault();
+  limitarZoom(cont);
+  aplicarZoomMapa();
+}, { passive: false });
+document.addEventListener("touchend", e => {
+  if (gestoMapa && gestoMapa.movio) UI.mapaSinClick = Date.now();
+  if (!e.touches.length) gestoMapa = null;
+});
+// después de mover o pellizcar, el toque no elige una zona
+document.addEventListener("click", e => {
+  if (UI.mapaSinClick && Date.now() - UI.mapaSinClick < 350 && e.target.closest && e.target.closest("#mapa")) { e.stopPropagation(); e.preventDefault(); UI.fichaZona = !!document.getElementById("fichaZona"); }
+}, true);
+
+const _trasRenderGestos = trasRender;
+trasRender = function () {
+  _trasRenderGestos();
+  if (!app.querySelector(".card.mapa-completo")) UI.mapaZoom = { s: 1, x: 0, y: 0 };
+  aplicarZoomMapa();
+  botonInstalar();
+};
