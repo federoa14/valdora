@@ -309,9 +309,12 @@ function renderCampana() {
   bindMapa(renderCampana);
   document.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => clickAccion(b.dataset.acc));
   $("#bSemana").onclick = () => {
+    const antes = { gen: S.resultadoGeneral, bal: S.resultadoBalotaje };
     const ev = terminarSemana();
-    if (S.perdio) return colaEventos(ev, () => renderFin(false));
-    colaEventos(ev, renderJuego);
+    const seguir = () => S.perdio ? colaEventos(ev, () => renderFin(false)) : colaEventos(ev, renderJuego);
+    const noche = typeof nocheNueva === "function" ? nocheNueva(antes) : null;
+    if (noche) return mostrarNoche(noche, seguir);
+    seguir();
   };
   $("#selEnc").onchange = e => { S.encuestadora = +e.target.value; S.ultimaEncuesta = encuesta(); renderCampana(); };
   const ba = $("#bAcepta"); if (ba) ba.onclick = () => { aceptarAporte(); renderCampana(); };

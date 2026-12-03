@@ -97,7 +97,17 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Promesas que se cobran y palabra del legislador; lo que se saca del Ejecutivo depende del peso y del tema; la jefatura del bloque es más estable con más peso
 - [x] Hitos en la trayectoria (obras inauguradas, presidencias de comisión, figura del Congreso) y pruebas automáticas nuevas
 
-## Etapa 13: v0.14 — Ciclo político y realismo argentino
+## Etapa 13: v0.14 — Noche electoral en vivo (Departamento de Innovación)
+- [x] `js/noche.js`: escrutinio provisorio por etapas que termina exactamente en el resultado oficial; los distritos chicos cargan antes y las primeras actas tienen sesgo; boca de urna con error
+- [x] `js/ui_noche.js`: pantalla en vivo con reloj de 21 a 1:30, barra de mesas escrutadas, mapa que se pinta zona por zona, resultados parciales y titulares (se da vuelta, tendencia, balotaje)
+- [x] Discurso de la noche según el desenlace (ganar, ir al balotaje o perder) con efecto en imagen y legitimidad
+- [x] Funciona en los cuatro cargos y en el balotaje; prueba automática del escrutinio
+
+## Etapa 14: v0.15 — Que se sienta vivo (paquete A de Referentes y Diseño)
+- [x] `js/ui_vivo.js`: resumen del mes al terminar cada turno (qué cambió y lo que pasó), deltas ▲▼ y destello en la barra superior, modales con tono (buenas y malas noticias, escándalo, crisis) e ícono, números flotantes sobre el mapa tras cada acción de campaña
+- [x] Barras que crecen, modales con fundido, foco visible, barra superior en una sola fila en el celular; todo respeta "reducir movimiento"
+
+## Etapa 15: v0.16 — Ciclo político y realismo argentino
 - [x] Estudio del juego contra la política argentina 1983-hoy (informe aparte con brechas e ideas priorizadas)
 - [x] `js/ciclo.js`: etapas del mandato (luna de miel, año electoral, pato rengo, reelección o delfín) que mueven el apoyo en el Congreso (modelo simple y motor legislativo) y la velocidad de las causas judiciales
 - [x] Calendario social: diciembres calientes (aguinaldo, salario real, pobreza), verano tranquilo, marzo de paritarias y clases; acuartelamiento policial con saqueos en diciembre
@@ -108,3 +118,7 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
+
+## v0.14: Más fácil ganar las elecciones
+- [x] Medición con `npm run balance` (jugador razonable, 10 escenarios): antes ganaba el 13% de las campañas, ahora el 63%
+- [x] Perillas reunidas en `BAL` (js/engine.js): conocimiento inicial, acciones de los rivales, operaciones de prensa, partido nuevo, PASO, territorio local, escándalos

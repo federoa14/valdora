@@ -47,7 +47,7 @@ iniciarPartida = function (cfg) {
   if (mapaNoNacional()) {
     S.log = S.log.map(l => ({ ...l, txt: l.txt.replace("campaña presidencial", `campaña para ${nombreCargo()} ${S.cfg.objetivo === "legislador" ? "por" : "de"} ${nombreTerritorio()}`) }));
     // los partidos chicos casi no compiten en lo local; los rivales arrancan más conocidos
-    for (const c of S.candidatos) if (!c.esJugador) for (const p of PROVINCIAS) c.know[p.id] = Math.min(1, c.know[p.id] + 0.05);
+    for (const c of S.candidatos) if (!c.esJugador) for (const p of PROVINCIAS) c.know[p.id] = Math.min(1, c.know[p.id] + BAL.knowLocalRivales);
     S.avalesNecesarios = cfg.objetivo === "intendente" ? 1500 : cfg.objetivo === "legislador" ? 2000 : 2500;
   }
 };
