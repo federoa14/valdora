@@ -133,7 +133,13 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/jefatura.js` y `js/ui_jefatura.js`: en la pestaña Jefatura de Gabinete el presidente escribe una orden con sus palabras; el Jefe de Gabinete la interpreta (13 objetivos: pesca ilegal y mar, multas y evasión, inseguridad, contrabando, inflación, empleo, pobreza, déficit, reservas, salud, educación, calle, imagen), consulta a los ministros del área por su nombre y vuelve con 2 o 3 propuestas (3 si es capaz) con la pista de impacto; ejecutar una ocupa 1 casillero y su capacidad escala los beneficios
 - [x] Expedientes de control: pesca ilegal en la milla 201, multas a grandes evasores y contrabando (presidente); pesca ilegal en el río y multas en las rutas (gobernador); fotomultas y bromatología (intendente)
 
-## Etapa 19: v0.20 — Ciclo político y realismo argentino
+## Etapa 19: v0.20 — Políticos reales (pedido de Federico, fichas del Departamento de Historia)
+- [x] `js/reales.js`: en las épocas 2015 y hoy, los rivales de campaña, el gabinete inicial, los perfiles del ministro de Economía y dos de cada tres candidatos a ministro son políticos reales de `js/personajes_reales.js`, con rasgo, capacidad, lealtad y riesgo de su ficha; en 1983, 1989 y 2001 siguen los ficticios
+- [x] Lista de medio término: cinco meses antes de las legislativas elegís quién encabeza la lista entre tres figuras reales afines (o un dirigente propio); su capacidad y perfil suman o restan en la elección
+- [x] `js/ui_reales.js`: cada real muestra su trayectoria (cargo, virtudes y contras documentadas, fuentes) en los candidatos a ministro, los ministros y la elección del ministro de Economía
+- [x] Cuidado: ningún escándalo u operación al azar lleva el nombre de una persona real (se reemplaza por su cargo); prueba en `tests/reales.js`
+
+## Etapa 20: v0.21 — Ciclo político y realismo argentino
 - [x] Estudio del juego contra la política argentina 1983-hoy (informe aparte con brechas e ideas priorizadas)
 - [x] `js/ciclo.js`: etapas del mandato (luna de miel, año electoral, pato rengo, reelección o delfín) que mueven el apoyo en el Congreso (modelo simple y motor legislativo) y la velocidad de las causas judiciales
 - [x] Calendario social: diciembres calientes (aguinaldo, salario real, pobreza), verano tranquilo, marzo de paritarias y clases; acuartelamiento policial con saqueos en diciembre

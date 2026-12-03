@@ -515,3 +515,36 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
   .tabs.portal-nav { flex-wrap: wrap !important; overflow: visible !important; }
 }
 @media (prefers-reduced-motion: reduce) { #fichaZona { animation: none; } }
+
+/* barra superior plegable y lectores de pantalla */
+.solo-lector { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.est-mas { display: none; }
+@media (max-width: 760px) {
+  #estado.est-plegado, #estado.est-abierto { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  #estado.est-plegado { flex-wrap: nowrap; }
+  #estado.est-abierto { flex-wrap: wrap; }
+  #estado .pill.est-oculta { display: none; }
+  #estado.est-plegado .pill { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .est-mas { display: inline-flex; align-items: center; cursor: pointer; color: var(--ink); background: var(--chip); font: inherit; font-weight: 700; flex: 0 0 auto; min-height: 30px; }
+}
+
+/* ===== Políticos reales: fichas ===== */
+.ficha-real { margin: 6px 0; border-left: 3px solid var(--gold); padding: 2px 8px; font-size: .92em; }
+.ficha-real summary { cursor: pointer; font-weight: 600; }
+.ficha-real ul { margin: 4px 0 6px 18px; padding: 0; }
+.ficha-real li { margin: 2px 0; }
+.ficha-real .fr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) { .ficha-real .fr-cols { grid-template-columns: 1fr; } }
+.fr-mas { color: var(--good); }
+.fr-menos { color: var(--bad); }
+.fr-corto { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; text-align: left; }
+/* instalar y gestos */
+#instalarApp { margin-top: 14px; }
+.instalar-ios { margin-top: 14px; }
+@media (max-width: 760px) {
+  .card.mapa-completo #mapa { overflow: hidden; touch-action: none; }
+  #fichaZona { will-change: transform; }
+}
+@media (display-mode: standalone) {
+  .franja { padding-top: max(4px, env(safe-area-inset-top, 0px)); }
+}

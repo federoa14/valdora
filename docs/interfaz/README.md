@@ -60,12 +60,46 @@ código ajeno: sólo los dos manejadores de deslizadores en `renderCrear` (`js/u
   grande, Escape en el menú y que todas las pestañas sean alcanzables desde
   algún grupo. Si no hay Playwright, se saltea sin fallar.
 
+## Tercera tanda (aplicada)
+
+- **Barra superior plegable** en el celular: se ven la fecha y los dos
+  indicadores que más se movieron el último mes (primero los que empeoraron);
+  el resto aparece al tocar "+N" y se vuelve a plegar con "Menos". Ya no se
+  desplaza de costado.
+- **Lectores de pantalla**: una región en vivo anuncia la zona elegida y quién
+  lidera ahí, las acciones que quedan y la sección abierta en el gobierno. Los
+  modales leen el texto además del título, las barras de color quedan ocultas
+  al lector (el nombre y el porcentaje ya están en texto) y los gráficos SVG
+  tienen descripción.
+- **Arranque arriba**: al pasar de la creación a la campaña (y al cambiar de
+  etapa) la pantalla vuelve al principio; antes se abría a mitad de página.
+- **La prueba del celular corre antes de publicar**: el flujo de GitHub Pages
+  instala Chromium y ejecuta `npm run movil` después de `npm test`; si falla,
+  no se publica.
+
+## Cuarta tanda (aplicada)
+
+- **Valdora instalable.** `manifest.webmanifest`, íconos en `icons/` (el escudo
+  del juego, también en versión adaptable para Android) y `sw.js`. En Android o
+  Chrome aparece "Instalar Valdora en este dispositivo" en la portada; en el
+  iPhone, la pista para agregarlo desde Compartir. Instalado se abre a pantalla
+  completa y **funciona sin conexión**.
+- **Sin conexión, pero siempre al día.** El service worker pide primero a la red
+  y sólo usa la copia guardada si no hay conexión, así cada publicación llega
+  enseguida. La lista de archivos que guarda la lee del propio `index.html`:
+  cuando otro departamento agrega un script, no hay que tocar nada.
+- **Gestos en el mapa grande.** Pellizcar acerca (hasta 5×) manteniendo fijo el
+  punto entre los dedos, arrastrar con un dedo mueve el mapa y el doble toque
+  vuelve al tamaño normal. Un toque corto sigue eligiendo la zona; después de
+  arrastrar no se elige ninguna sin querer.
+- **Deslizar la ficha de zona hacia abajo la cierra.**
+- **`npm run movil` prueba todo esto**: el pellizco, que arrastrar no elija
+  zona, que deslizar cierre la ficha, el manifiesto con sus íconos y que el
+  juego abra y arranque una partida sin conexión.
+
 ## Próximas propuestas
 
-1. **Barra superior plegable**: en el celular los indicadores se desplazan de
-   costado; mostrar los tres que más cambiaron y el resto al tocar.
-2. **Lectores de pantalla**: anunciar el resumen del mes y los resultados con
-   `aria-live`, y dar texto alternativo a los gráficos de barras.
-3. **Gestos**: deslizar la ficha de zona hacia abajo para cerrarla y pellizcar
-   para hacer zoom en el mapa de barrios.
-4. **Correr `npm run movil` en GitHub Actions** antes de publicar en Pages.
+1. **Modo un pulgar** en el despacho: las opciones de cada expediente como
+   tarjetas grandes que se eligen deslizando.
+2. **Avisos del mes en el celular instalado**: una notificación opcional cuando
+   hay expedientes urgentes sin resolver al volver al juego.

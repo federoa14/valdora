@@ -76,6 +76,16 @@ cuñado. Se configuran en `SIGUE`.
 
 Test: `tests/personajes.js`.
 
+## Políticos reales (etapa 4)
+
+Con las fichas de Historia (`js/personajes_reales.js`): cuando designás a un
+político real (ministro o el de Economía), la prensa lo cuenta con dos
+miradas. El medio afín cita una virtud documentada o su frase pública
+conocida, y el crítico cita una contra documentada de la ficha. Criterio:
+los nombres reales solo aparecen en designaciones y titulares sobre tus
+decisiones, con hechos de la ficha; los escándalos inventados del juego
+siempre usan personajes ficticios (lo verifica `tests/personajes.js`).
+
 ## Cómo sumar un expediente
 
 Agregalo a la lista del cargo en `NARRATIVA` (`js/narrativa.js`) con el mismo
