@@ -23,6 +23,22 @@ function fijarCalendario(mesesPre) {
   return pre;
 }
 const AP_MES = 6;
+// Balance electoral (v0.14): perillas para que un jugador razonable gane la mayoría de las veces, pero no siempre
+const BAL = {
+  knowJugador: 0.22,      // conocimiento inicial del jugador que se suma a un partido (antes 0.18)
+  knowFundador: 0.18,     // conocimiento inicial de quien funda un partido
+  knowInternoRival: 0.23, // rival interno: más conocido que vos, pero no tanto (antes 0.26)
+  apIA: 3,                // acciones por semana de cada rival (antes 4: 8 por mes contra tus 6)
+  opPrensaIA: 0.045,      // probabilidad semanal de que un rival lance una carpeta (antes 0.08)
+  opContraJugador: 0.35,  // de esas, cuántas van contra vos (antes 0.5); el resto, contra el puntero
+  golpeOpIA: 2,           // imagen que resta una carpeta (antes 2.5)
+  novedad: 0.2,           // atractivo del partido nuevo entre jóvenes y clase media (outsider)
+  marcaPartido: 0.15,     // el sello propio suma algo en todas partes (estructura, boleta conocida)
+  territorioLocal: 1.3,   // en una provincia o una ciudad el mano a mano pesa más: recorridas y actos rinden más
+  pasoRival: 0.72,        // peso del aparato del rival interno en las PASO (antes 0.8)
+  knowLocalRivales: 0.02, // ventaja de conocimiento de los rivales en lo local (antes 0.05)
+  escandaloDiv: 300,      // riesgo de escándalo por aportes: riesgo/BAL.escandaloDiv por semana (antes /220)
+};
 function mesDeSemana(s) { return Math.ceil(s / 2); }
 const TRIMESTRES_MANDATO = 16;
 const MESES_MANDATO = 48;
@@ -37,7 +53,7 @@ function etiquetaMes(m) { const a = Math.ceil(m / 12), mm = ((m - 1) % 12) + 1; 
 
 function nuevoCandidato(id, nombre, partido, ideo, attrs, esJugador) {
   const know = {};
-  PROVINCIAS.forEach(p => know[p.id] = esJugador ? 0.18 : 0.35);
+  PROVINCIAS.forEach(p => know[p.id] = esJugador ? BAL.knowJugador : 0.35);
   const sym = {};
   GRUPOS.forEach(g => sym[g.id] = 0);
   return {
@@ -69,9 +85,10 @@ function iniciarPartida(cfg) {
     delete PARTIDOS.NUEVO;
   }
   const jugador = nuevoCandidato("yo", cfg.nombre, partidoJugador, cfg.ideo, attrs, true);
-  jugador.plata = cfg.camino === "fundar" ? 2 : 5;
-  jugador.militantes = cfg.camino === "fundar" ? 150 : 1500;
-  jugador.fiscales = cfg.camino === "fundar" ? 0.15 : 0.6;
+  jugador.plata = cfg.camino === "fundar" ? 3 : 6;
+  jugador.militantes = cfg.camino === "fundar" ? 400 : 1800;
+  jugador.fiscales = cfg.camino === "fundar" ? 0.25 : 0.65;
+  if (cfg.camino === "fundar") for (const k in jugador.know) jugador.know[k] = BAL.knowFundador;
   S.jugador = jugador;
 
   S.candidatos = [jugador];
@@ -80,7 +97,7 @@ function iniciarPartida(cfg) {
     const c = nuevoCandidato(pid, P.candidato, pid, P.ideo, b, false);
     c.plata = b.plata; c.estrategia = b.estrategia; c.militantes = 3000 * (b.plata / 5); c.fiscales = pid === "MNJ" ? 0.95 : pid === "UR" ? 0.8 : 0.55;
     if (pid === "FT") c.know = Object.fromEntries(PROVINCIAS.map(p => [p.id, 0.25]));
-    if (pid === partidoJugador) { c.internoRival = true; c.know = Object.fromEntries(PROVINCIAS.map(p => [p.id, 0.26])); }
+    if (pid === partidoJugador) { c.internoRival = true; c.know = Object.fromEntries(PROVINCIAS.map(p => [p.id, BAL.knowInternoRival])); }
     S.candidatos.push(c);
   }
   // Tipo de interna
@@ -136,6 +153,10 @@ function utilidad(c, grupo, prov) {
   // voto castigo/premio al oficialismo (en campaña no hay oficialismo jugable)
   if (c.partido === "LY") u += (grupo.id === "jovenes" ? 0.5 : 0);
   if (c.partido === "FT") u -= 0.6;
+  // partido nuevo: sin estructura, pero con el atractivo de lo nuevo entre jóvenes y clase media
+  if (c.partido === "NUEVO" && (grupo.id === "jovenes" || grupo.id === "media")) u += BAL.novedad;
+  // el candidato del jugador lleva su propio sello en la boleta: algo de voto de marca
+  if (c.esJugador) u += BAL.marcaPartido;
   return u * grupo.volatil;
 }
 
@@ -226,17 +247,19 @@ function ejecutarAccion(id, opt = {}) {
   switch (id) {
     case "recorrida": {
       const p = PROVINCIAS.find(x => x.id === opt.prov);
-      yo.know[p.id] = Math.min(1, yo.know[p.id] + 0.07 + 0.06 * car);
-      yo.local[p.id] += 0.12 + 0.1 * car;
+      const tl = typeof mapaNoNacional === "function" && mapaNoNacional() ? BAL.territorioLocal : 1;
+      yo.know[p.id] = Math.min(1, yo.know[p.id] + (0.09 + 0.07 * car) * tl);
+      yo.local[p.id] += (0.16 + 0.12 * car) * tl;
       msg = `Recorriste ${p.nombre}. Te conocen más y la gente te para en la calle.`;
       break;
     }
     case "acto": {
       const p = PROVINCIAS.find(x => x.id === opt.prov);
-      const lleno = yo.militantes > 800 || R.rand() < 0.4;
+      const lleno = yo.militantes > 600 || R.rand() < 0.5;
       if (lleno) {
-        yo.know[p.id] = Math.min(1, yo.know[p.id] + 0.12 + 0.05 * car);
-        yo.local[p.id] += 0.25 + 0.1 * ora;
+        const tl = typeof mapaNoNacional === "function" && mapaNoNacional() ? BAL.territorioLocal : 1;
+        yo.know[p.id] = Math.min(1, yo.know[p.id] + (0.12 + 0.05 * car) * tl);
+        yo.local[p.id] += (0.25 + 0.1 * ora) * tl;
         yo.militantes += 250; yo.imagen += 0.5;
         msg = `Acto multitudinario en ${p.nombre}. Las fotos aéreas recorren los canales.`;
       } else {
@@ -249,15 +272,15 @@ function ejecutarAccion(id, opt = {}) {
     }
     case "spot": {
       const g = GRUPOS.find(x => x.id === opt.grupo);
-      PROVINCIAS.forEach(p => yo.know[p.id] = Math.min(1, yo.know[p.id] + 0.04));
+      PROVINCIAS.forEach(p => yo.know[p.id] = Math.min(1, yo.know[p.id] + 0.05));
       const exito = R.rand() < 0.75 + 0.15 * car;
-      yo.sym[g.id] += exito ? 0.22 + 0.1 * car : -0.08;
+      yo.sym[g.id] += exito ? 0.28 + 0.12 * car : -0.06;
       msg = exito ? `El spot dirigido a ${g.nombre.toLowerCase()} pega bien.` : `El spot para ${g.nombre.toLowerCase()} fue criticado por oportunista.`;
       break;
     }
     case "redes": {
-      PROVINCIAS.forEach(p => yo.know[p.id] = Math.min(1, yo.know[p.id] + 0.02));
-      if (R.rand() < 0.12) { yo.imagen -= 2; msg = "Un video tuyo viejo se viraliza en tu contra. Escrache en redes."; titular("La Posta", `Furor por un video viejo de ${yo.nombre}`); }
+      PROVINCIAS.forEach(p => yo.know[p.id] = Math.min(1, yo.know[p.id] + 0.03));
+      if (R.rand() < 0.08) { yo.imagen -= 2; msg = "Un video tuyo viejo se viraliza en tu contra. Escrache en redes."; titular("La Posta", `Furor por un video viejo de ${yo.nombre}`); }
       else { yo.sym.jovenes += 0.2 + 0.1 * ora; yo.sym.media += 0.08; msg = "Tu campaña en redes es tendencia."; }
       break;
     }
@@ -282,7 +305,7 @@ function ejecutarAccion(id, opt = {}) {
       break;
     }
     case "recaudar": {
-      const m = 0.6 + 1.2 * neg + (yo.partido === "NUEVO" ? -0.2 : 0.3);
+      const m = 0.8 + 1.3 * neg + (yo.partido === "NUEVO" ? 0 : 0.3);
       yo.plata += m; msg = `La cena de recaudación dejó $${fmt(m)} millones.`;
       break;
     }
@@ -333,7 +356,7 @@ function turnoIA() {
   for (const c of S.candidatos) {
     if (c.esJugador || !c.activo) continue;
     c.plata += 0.6 + c.negociacion * 0.1;
-    let ap = 4;
+    let ap = BAL.apIA;
     while (ap > 0) {
       ap--;
       const roll = R.rand();
@@ -353,9 +376,11 @@ function turnoIA() {
       }
     }
     // operación de prensa ocasional contra el puntero
-    if (R.rand() < 0.08) {
-      const objetivo = R.rand() < 0.5 ? S.jugador : R.pick(S.candidatos.filter(x => x !== c && x.activo));
-      objetivo.imagen -= 2.5;
+    if (R.rand() < BAL.opPrensaIA) {
+      const puntero = Object.entries(S.ultimaEncuesta || {}).filter(([id]) => id !== c.id).sort((a, b) => b[1] - a[1])[0];
+      const elPuntero = puntero && S.candidatos.find(x => x.id === puntero[0] && x.activo);
+      const objetivo = R.rand() < BAL.opContraJugador ? S.jugador : (elPuntero || R.pick(S.candidatos.filter(x => x !== c && x.activo)));
+      objetivo.imagen -= BAL.golpeOpIA;
       if (objetivo === S.jugador) {
         log(`Operación de prensa: una carpeta contra vos aparece en los diarios. Todos sospechan del entorno de ${c.nombre}.`, "malo");
         titular(R.pick(MEDIOS).nombre, `Polémica por los negocios de ${S.jugador.nombre}`);
@@ -394,14 +419,14 @@ function terminarSemana() {
     c.imagen *= 0.95;
   }
   // escándalos por aportes
-  if (S.riesgo > 0 && R.rand() < S.riesgo / 220) {
+  if (S.riesgo > 0 && R.rand() < S.riesgo / BAL.escandaloDiv) {
     const f = S.favores.length ? R.pick(S.favores) : null;
-    const golpe = 3 + R.rand() * 6;
+    const golpe = 2.5 + R.rand() * 4.5;
     S.jugador.imagen -= golpe;
     const txt = f ? `Un periodista revela que ${f.aportante} financió tu campaña a cambio de "${f.favor}".` : "Investigan el financiamiento de tu campaña.";
     log(`ESCÁNDALO: ${txt}`, "malo");
     titular(R.pick(MEDIOS).nombre, txt);
-    S.riesgo *= 0.6;
+    S.riesgo *= 0.5;
   }
   const eventos = [];
   // Interna
@@ -468,7 +493,7 @@ function resolverPASO() {
     // el jugador y su rival interno reparten el voto del partido
     const total = nac[yo.id] + nac[r.id];
     const fuerzaYo = nac[yo.id] * (1 + yo.imagen / 30) * (0.8 + yo.fiscales * 0.4);
-    const fuerzaR = nac[r.id] * (1 + r.imagen / 30) * (0.8 + r.fiscales * 0.4) * 0.8;
+    const fuerzaR = nac[r.id] * (1 + r.imagen / 30) * (0.8 + r.fiscales * 0.4) * BAL.pasoRival;
     const sYo = total * fuerzaYo / (fuerzaYo + fuerzaR), sR = total - sYo;
     S.internaResuelta = true;
     if (sYo > sR) {
