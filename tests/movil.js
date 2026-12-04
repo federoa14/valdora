@@ -174,6 +174,19 @@ async function sinDesborde(p, donde) {
         check(await p.isVisible("#" + fila), `${C.obj} economía: "Acciones" no despliega los botones`);
       }
     }
+    // tarjetas largas (sectores, polos): detalle recortado que se abre con "Ver detalle"
+    const empTab = await p.$('[data-tab="empresas"]');
+    if (empTab) {
+      await empTab.evaluate(x => x.click()); await p.waitForTimeout(120);
+      const vm = await p.$(".eco-vermas");
+      if (vm) {
+        const id = await vm.getAttribute("aria-controls");
+        const alto = () => p.$eval("#" + id, e => e.getBoundingClientRect().height);
+        const h0 = await alto(); await vm.click(); await p.waitForTimeout(80);
+        check(await alto() > h0, `${C.obj} empresas: "Ver detalle" no abre el texto`);
+      }
+      await sinDesborde(p, `${C.obj} empresas`);
+    }
     // presupuesto: el botón + sube la partida y el valor se ve al instante
     const presu = await p.$('[data-tab="presupuesto"], [data-ltab="presupuesto"]');
     if (presu) {
