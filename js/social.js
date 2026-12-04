@@ -171,7 +171,7 @@ const RUMORES = [
   { cond: () => S.ind.legitimidad < 35, falso: 0.35, txt: () => "Diputados de la oposición sondean votos para un juicio político." },
   { cond: () => S.eco && S.eco.brecha > 30, falso: 0.4, txt: () => "Versiones de devaluación inminente recorren las mesas de dinero." },
   { cond: () => S.mundo && S.mundo.secretos.some(s => !s.filtrado), falso: 0.1, txt: () => "Un periodista de investigación pregunta en la Cancillería por un acuerdo que no figura en ningún registro." },
-  { cond: () => true, falso: 0.7, txt: () => R.pick(["El Presidente estaría por echar a medio gabinete.", "La Federación del Norte condicionaría su apoyo en el Fondo a un voto en la ONF.", "Un gobernador aliado negocia en secreto con la oposición.", "Habría un faltante de reservas mayor al informado."]) },
+  { cond: () => true, falso: 0.7, txt: () => R.pick(["El Presidente estaría por echar a medio gabinete.", "Estados Unidos condicionaría su apoyo en el FMI a un voto en la ONU.", "Un gobernador aliado negocia en secreto con la oposición.", "Habría un faltante de reservas mayor al informado."]) },
   { cond: () => S.mundo && S.mundo.petroleo > S.mundo.base.petroleo * 1.2, falso: 0.4, txt: () => "Las petroleras presionan para liberar el precio de los combustibles." },
 ];
 function generarRumor() {

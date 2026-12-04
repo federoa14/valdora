@@ -23,7 +23,7 @@ const DEBATE_PREGUNTAS = [
     { t: "Le hablo a la señora que no llega a fin de mes: la inflación la causó la política y la política la tiene que pagar.", e: "emotiva", i: 50, a: "carisma", d: 1, g: { jubilados: 1, informales: 1, jovenes: 1, empresarios: -1 } } ] },
   { id: "dolar", tema: "economia", esc: "N", q: "Hay brecha cambiaria y la gente corre al dólar. ¿Mantiene el cepo, lo levanta o dolariza?", r: [
     { t: "Cepo administrado: los dólares son para producir, no para fugar.", e: "tecnica", i: 25, a: "gestion", d: 1, g: { trabajadores: 1, estatales: 1, media: -2, empresarios: -1, campo: -1 } },
-    { t: "Levanto el cepo en forma ordenada, con un programa serio y respaldo del Fondo Monetario Mundial.", e: "tecnica", i: 62, a: "gestion", d: 2, g: { empresarios: 2, campo: 2, media: 1, trabajadores: -1 } },
+    { t: "Levanto el cepo en forma ordenada, con un programa serio y respaldo del Fondo Monetario Internacional.", e: "tecnica", i: 62, a: "gestion", d: 2, g: { empresarios: 2, campo: 2, media: 1, trabajadores: -1 } },
     { t: "Dolarizo. Que ningún político pueda volver a imprimir un solo peso.", e: "populista", i: 88, a: "oratoria", d: 2, g: { jovenes: 2, media: 1, jubilados: -2, estatales: -2, trabajadores: -1 } } ] },
   { id: "empleo", tema: "empleo", esc: "N", q: "Uno de cada tres trabajadores está en negro. ¿Cómo se crea empleo formal?", r: [
     { t: "Obra pública y crédito barato a las pymes: el Estado pone primera.", e: "propuesta", i: 28, a: "gestion", d: 1, g: { trabajadores: 2, informales: 1, estatales: 1, empresarios: -1 } },
@@ -42,10 +42,10 @@ const DEBATE_PREGUNTAS = [
     { t: "Desarrollo con licencia social: consulta a las comunidades y control ambiental estricto.", e: "consenso", i: 40, a: "negociacion", d: 1, g: { jovenes: 2, media: 1, empresarios: -1 } },
     { t: "Que el litio lo industrialice una empresa estatal. No se lo van a llevar en bruto.", e: "populista", i: 20, a: "carisma", d: 1, g: { estatales: 2, trabajadores: 1, empresarios: -2, media: -1 } } ] },
   { id: "mundo", tema: "exterior", esc: "N", q: "¿Con quién se alía Valdora en el mundo?", r: [
-    { t: "Con las democracias del Norte: inversiones, tecnología y seguridad.", e: "propuesta", i: 75, a: "oratoria", d: 1, g: { empresarios: 2, media: 1, estatales: -1 } },
+    { t: "Con Estados Unidos y Europa: inversiones, tecnología y seguridad.", e: "propuesta", i: 75, a: "oratoria", d: 1, g: { empresarios: 2, media: 1, estatales: -1 } },
     { t: "Con todos los que nos compren: el comercio no tiene ideología.", e: "tecnica", i: 50, a: "negociacion", d: 1, g: { campo: 2, empresarios: 1 } },
     { t: "Unidad con los vecinos de la región y soberanía frente a los organismos de crédito.", e: "emotiva", i: 22, a: "carisma", d: 1, g: { estatales: 1, trabajadores: 1, jovenes: 1, empresarios: -1 } } ] },
-  { id: "deuda", tema: "economia", esc: "N", q: "Valdora le debe una fortuna al Fondo Monetario Mundial. ¿Paga, renegocia o deja de pagar?", r: [
+  { id: "deuda", tema: "economia", esc: "N", q: "Valdora le debe una fortuna al Fondo Monetario Internacional. ¿Paga, renegocia o deja de pagar?", r: [
     { t: "No vamos a pagar con el hambre del pueblo: auditoría de la deuda y suspensión de pagos.", e: "populista", i: 12, a: "oratoria", d: 1, g: { informales: 1, estatales: 1, trabajadores: 1, empresarios: -3, media: -2 } },
     { t: "Renegociamos plazos, sin ajuste sobre los jubilados.", e: "consenso", i: 40, a: "negociacion", d: 1, g: { jubilados: 1, trabajadores: 1, media: 1 } },
     { t: "Se paga. Un país que no honra su deuda no recibe una inversión más.", e: "tecnica", i: 75, a: "gestion", d: 1, g: { empresarios: 2, campo: 1, media: 1, informales: -1, estatales: -1 } } ] },

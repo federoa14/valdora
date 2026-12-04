@@ -844,19 +844,19 @@ function accionExterior(tipo) {
     }
     case "acuerdoUCon": {
       const v = votarCamara("sen", { ideo: 65 });
-      if (!v.aprobado) { msg = "El Senado no aprobó el tratado con la Unión Continental (art. 75 inc. 22)."; log(msg, "malo"); return { ok: true, msg, pasos: [v] }; }
+      if (!v.aprobado) { msg = "El Senado no aprobó el acuerdo Mercosur–Unión Europea (art. 75 inc. 22)."; log(msg, "malo"); return { ok: true, msg, pasos: [v] }; }
       S.ind.crecimiento += 0.6; yo.sym.campo += 0.3; yo.sym.trabajadores -= 0.15;
-      msg = "Tratado de libre comercio con la Unión Continental aprobado por el Congreso.";
+      msg = "Acuerdo Mercosur–Unión Europea aprobado por el Congreso.";
       break;
     }
-    case "alinearNorte": S.alineamiento = "norte"; S.ind.reservas += 2000; yo.sym.empresarios += 0.15; yo.sym.estatales -= 0.1; msg = "Alineamiento con la Federación del Norte: llegan inversiones y apoyo en el Fondo."; break;
-    case "alinearEste": S.alineamiento = "este"; S.ind.reservas += 5000; yo.sym.empresarios -= 0.1; msg = "Swap de monedas con la República Popular del Este por 5.000 millones."; break;
+    case "alinearNorte": S.alineamiento = "norte"; S.ind.reservas += 2000; yo.sym.empresarios += 0.15; yo.sym.estatales -= 0.1; msg = "Alineamiento con Estados Unidos: llegan inversiones y apoyo en el Fondo."; break;
+    case "alinearEste": S.alineamiento = "este"; S.ind.reservas += 5000; yo.sym.empresarios -= 0.1; msg = "Swap de monedas con China por 5.000 millones."; break;
     case "aviones": {
       if (S.ind.reservas < 3000) return { ok: false, msg: "No hay reservas para comprar aviones." };
       S.ind.reservas -= 1500; S.ind.imagen += 1; msg = "Compra de 12 aviones de combate. Las Fuerzas Armadas celebran."; break;
     }
     case "islas": S.ind.imagen += 2; S.ind.tension -= 2; msg = "Reclamo por las islas en la Asamblea General. Amplio apoyo interno."; break;
-    case "brasil": S.ind.crecimiento += 0.3; yo.sym.trabajadores += 0.05; msg = "Cumbre con Brasilia del Sur: acuerdo automotriz renovado."; break;
+    case "brasil": S.ind.crecimiento += 0.3; yo.sym.trabajadores += 0.05; msg = "Cumbre con Brasil: acuerdo automotriz renovado."; break;
   }
   S.politicaExterior.push(tipo);
   log(msg, "info");
@@ -1050,8 +1050,8 @@ function resolverDecision(tipo, opcion) {
     else if (opcion === "asistencia") { I.tension -= 10; I.deficit += 0.5; msg = "Lanzaste un plan de emergencia alimentaria con los intendentes y las parroquias."; }
     else { I.tension -= 6; I.legitimidad -= 3; I.imagen -= 1; msg = "Declaraste el estado de sitio en el conurbano bonaerense (art. 23)."; }
   } else if (tipo === "este") {
-    if (opcion === "aceptar") { I.reservas += 4000; I.crecimiento += 0.4; S.alineamiento = "este"; I.imagen -= 1; msg = "Aceptaste la inversión. La Federación del Norte expresa \"preocupación\"."; }
-    else { msg = "Rechazaste la oferta. La Federación del Norte lo celebra."; }
+    if (opcion === "aceptar") { I.reservas += 4000; I.crecimiento += 0.4; S.alineamiento = "este"; I.imagen -= 1; msg = "Aceptaste la inversión. Estados Unidos expresa \"preocupación\"."; }
+    else { msg = "Rechazaste la oferta. Estados Unidos lo celebra."; }
   }
   S.decisionPendiente = null;
   log(msg, "info");

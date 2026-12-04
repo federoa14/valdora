@@ -568,3 +568,50 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
   .eco-tarjeta { padding: 10px 12px; }
   .eco-tarjeta .row { flex-wrap: wrap; }
 }
+
+/* ===== Empresas e inversiones: rumbo y vista previa ===== */
+.rumbo { margin: 10px 0; padding: 12px 14px; }
+.rumbo-eje { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 8px 0 6px; }
+.rumbo-barra { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #c0644f, var(--chip) 50%, #3f8fbf); }
+.rumbo-barra i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--sel); box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
+.rumbo-cong { height: 5px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.rumbo-cong i { display: block; height: 100%; background: var(--gold); }
+.impacto-prev { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.impacto-prev .chip-imp { font-size: .8rem; padding: 3px 8px; }
+@media (max-width: 600px) { .rumbo-eje { grid-template-columns: 1fr; } }
+
+/* pestañas largas: índice de bloques y tarjetas plegadas (celular) */
+.eco-toggle { display: none; }
+@media (max-width: 760px) {
+  .indice-bloques { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 2px 0 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .indice-bloques::-webkit-scrollbar { display: none; }
+  .indice-bloques button { flex: 0 0 auto; font-size: .8rem; padding: 6px 10px; white-space: nowrap; }
+  .indice-bloques span { flex: 0 0 auto; }
+  section.bloque > h3 { scroll-margin-top: 10px; }
+  .eco-toggle { display: flex; width: fit-content; margin-top: 6px; font-size: .82rem; padding: 6px 12px; }
+  .eco-tarjeta.eco-plegada .eco-toggle ~ .row, .eco-tarjeta.eco-plegada .row:has(> button + button) { display: none; }
+}
+
+/* ===== Vista previa del impacto en medidas y acciones ===== */
+.impacto-prev.chico { margin: 4px 0 0; gap: 4px; }
+.pista-acc { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.pista-acc .chip-imp { font-size: .62rem; padding: 1px 5px; white-space: normal; text-align: left; }
+.chip-imp.riesgo { color: var(--warn); border-color: rgba(227,166,59,.5); }
+
+/* contraste (WCAG AA): texto blanco sobre botones y rojo legible sobre los chips */
+:root { --accent: #2f6fd0; --bad: #f2766a; }
+button.peligro, .noche-vivo, .cable-escandalo .cable-ico, .cable-crisis .cable-ico { background: #c0392f; }
+.track .fill, .barra .fill { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+/* daltonismo: el amarillo y el celeste llevan texto oscuro encima */
+body.daltonismo .mapa .prov { stroke: #000; stroke-width: .9; }
+body.daltonismo .mapa .prov.sel { stroke: #fff; stroke-width: 2.4; }
+/* glosario en el celular: el globo queda sobre la barra inferior y se lee entero */
+@media (max-width: 760px) {
+  .glos-pop { max-width: calc(100vw - 24px); font-size: .92rem; z-index: 95; }
+  body.con-barra-movil .glos-pop { max-height: calc(100vh - 120px); overflow: auto; }
+  abbr.glos { padding: 2px 0; }
+}
+
+/* opción vigente en decisiones económicas: se ve elegida, no "apagada" */
+.eco-control button.actual, .eco-control button[aria-pressed="true"] { opacity: 1; background: transparent; color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); cursor: default; font-weight: 700; }
+.eco-control button.actual::before, .eco-control button[aria-pressed="true"]::before { content: "✓ "; }

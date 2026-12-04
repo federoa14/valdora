@@ -260,7 +260,15 @@ function agruparPestanas() {
   if (!clave) return;
   const grupos = GRUPOS_PESTANAS[clave].map(([n, ids]) => [n, ids.slice()]);
   // pestañas nuevas que no estén en ningún grupo van al último, para que nunca desaparezcan
-  btns.forEach(b => { const id = b.dataset[clave]; if (!grupos.some(g => g[1].includes(id))) grupos[grupos.length - 1][1].push(id); });
+  // las de plata (caja, impuestos, tasas, hacienda…) van al grupo económico
+  const ECO_RE = /caja|impuest|tasa|tribut|hacienda|finanz|tesor|eco|presu|deuda|empresa|invers|copa|fondo|super/i;
+  btns.forEach(b => {
+    const id = b.dataset[clave];
+    if (grupos.some(g => g[1].includes(id))) return;
+    const txt = id + " " + b.textContent;
+    const destino = ECO_RE.test(txt) ? grupos[1] : grupos[grupos.length - 1];
+    destino[1].push(id);
+  });
   const activa = (btns.find(b => b.classList.contains("on")) || btns[0]).dataset[clave];
   const gAct = grupos.find(g => g[1].includes(activa)) || grupos[0];
   btns.forEach(b => b.classList.toggle("bm-oculta", !gAct[1].includes(b.dataset[clave])));
@@ -606,3 +614,136 @@ trasRender = function () {
   mejorarControles(app);
 };
 trasRender();
+
+// ---------- Pestañas largas en el celular: índice de bloques y tarjetas plegadas ----------
+// La pestaña Economía tiene muchos bloques (Hacienda, decisiones fiscales, empresas,
+// inversiones, Banco Central…). En el celular:
+//  · arriba aparece un índice para saltar a cada bloque;
+//  · cada empresa o inversión muestra sus datos y esconde los botones hasta tocar
+//    "Acciones", así la lista se lee de un vistazo.
+UI.ecoAbiertas = UI.ecoAbiertas || {};
+function indiceBloques() {
+  app.querySelectorAll(".indice-bloques").forEach(x => x.remove());
+  if (!MOVIL_MQ.matches || typeof S === "undefined" || !S || S.fase === "campana") return;
+  const hs = [...app.querySelectorAll("section.bloque > h3, .eco-bloque > h3")].filter(h => h.offsetParent !== null);
+  if (hs.length < 4) return;
+  const nav = app.querySelector(".tabs.portal-nav") || app.querySelector(".tabs:not(.grupos-nav)");
+  if (!nav) return;
+  const ind = document.createElement("nav");
+  ind.className = "indice-bloques";
+  ind.setAttribute("aria-label", "Bloques de esta sección");
+  ind.innerHTML = `<span class="small muted">Ir a:</span>` + hs.map((h, i) => {
+    const t = (h.firstChild && h.firstChild.textContent || h.textContent).split(":")[0].trim();
+    return `<button type="button" class="sec" data-bloque="${i}">${esc(t.length > 26 ? t.slice(0, 25) + "…" : t)}</button>`;
+  }).join("");
+  nav.insertAdjacentElement("afterend", ind);
+  ind.querySelectorAll("[data-bloque]").forEach(b => b.onclick = () => {
+    const h = hs[+b.dataset.bloque];
+    if (!h) return;
+    h.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true });
+  });
+}
+function plegarTarjetas() {
+  app.querySelectorAll(".eco-tarjeta").forEach(t => {
+    const fila = [...t.querySelectorAll(".row")].find(r => r.querySelectorAll("button").length >= 2);
+    const tog = t.querySelector(":scope .eco-toggle");
+    if (!MOVIL_MQ.matches || !fila) { t.classList.remove("eco-plegada"); if (tog) tog.remove(); return; }
+    const clave = (t.querySelector("b") || t).textContent.trim();
+    const abierta = !!UI.ecoAbiertas[clave];
+    t.classList.toggle("eco-plegada", !abierta);
+    if (!fila.id) fila.id = "acc-" + Math.random().toString(36).slice(2, 9);
+    let b = tog;
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button"; b.className = "sec eco-toggle";
+      fila.insertAdjacentElement("beforebegin", b);
+      b.onclick = () => { UI.ecoAbiertas[clave] = !UI.ecoAbiertas[clave]; plegarTarjetas(); };
+    }
+    b.setAttribute("aria-controls", fila.id);
+    b.setAttribute("aria-expanded", abierta ? "true" : "false");
+    b.textContent = abierta ? "Ocultar acciones ▴" : `Acciones (${fila.querySelectorAll("button").length}) ▾`;
+  });
+}
+const _trasRenderLargas = trasRender;
+trasRender = function () {
+  _trasRenderLargas();
+  plegarTarjetas();
+  indiceBloques();
+};
+if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", () => { plegarTarjetas(); indiceBloques(); });
+trasRender();
+
+// ---------- Que se entienda: colores para daltonismo, tutorial de gobierno ----------
+// Paleta Okabe-Ito: se distingue con protanopía, deuteranopía y tritanopía.
+const COLORES_DALTONISMO = { MNJ: "#56B4E9", UR: "#D55E00", FC: "#F0E442", LY: "#CC79A7", FT: "#E69F00", PROV: "#009E73", NUEVO: "#FFFFFF" };
+const COLORES_ORIGINALES = {};
+function prefsMovil() { try { return JSON.parse(localStorage.getItem("valdora_prefs")) || {}; } catch (e) { return {}; } }
+function guardarPrefMovil(k, v) { const p = prefsMovil(); p[k] = v; try { localStorage.setItem("valdora_prefs", JSON.stringify(p)); } catch (e) { /* sin almacenamiento */ } }
+function aplicarDaltonismo() {
+  if (typeof PARTIDOS === "undefined") return;
+  const on = !!prefsMovil().daltonismo;
+  for (const k in PARTIDOS) {
+    if (!(k in COLORES_ORIGINALES)) COLORES_ORIGINALES[k] = PARTIDOS[k].color;
+    PARTIDOS[k].color = on && COLORES_DALTONISMO[k] ? COLORES_DALTONISMO[k] : COLORES_ORIGINALES[k];
+  }
+  document.body.classList.toggle("daltonismo", on);
+}
+aplicarDaltonismo();
+
+// Tutorial corto al asumir: dónde están los indicadores, las secciones, el despacho y el fin de mes.
+function pasosTutorialGob() {
+  const vis = sel => [...document.querySelectorAll(sel)].find(e => e.offsetParent !== null);
+  // se guarda el selector (no el elemento): la pantalla se redibuja entre un paso y otro
+  const pasos = [];
+  const add = (sel, t, d) => { const el = vis(sel); if (!el) return; const uno = sel.split(",").map(x => x.trim()).find(x => document.querySelector(x) === el) || sel; pasos.push({ sel: uno, t, d }); };
+  const local = S.fase === "gobiernoLocal", leg = S.fase === "legislador";
+  add("#estado", "Tu tablero", "Arriba ves cómo va la gestión: el mes, tu imagen, la inflación, la tensión social y cuántos casilleros de agenda te quedan. Las flechas ▲▼ muestran lo que cambió.");
+  add(".grupos-nav", "Las secciones, agrupadas", "En el celular las pestañas se agrupan: Despacho, Economía, Política y Estado. Un punto avisa dónde hay novedades.");
+  add(".tabs.portal-nav, .tabs:not(.grupos-nav)", "Las secciones del gobierno", leg ? "Recinto, acciones del bloque, leyes propias y negociación: cada pestaña es una parte de tu trabajo en la Cámara." : "Cada pestaña es un área del Estado. Los números entre paréntesis son temas pendientes.");
+  add('[data-tab="despacho"], [data-ltab="despacho"], [data-legtab="recinto"]', leg ? "El recinto" : "El despacho", leg ? "Acá se votan los proyectos: fijás la línea de tu bloque y cuidás la disciplina." : "Cada mes llegan expedientes con decisiones difíciles. Lo que no decidas se agrava solo, y algunas consecuencias llegan meses después.");
+  if (!leg) add('[data-tab="economia"], [data-ltab="presupuesto"], .grupos-nav button:nth-child(2)', local ? "La caja" : "Economía y presupuesto", local ? "No manejás la moneda: dependés de la coparticipación y de lo que consigas del nivel superior. Si la caja queda en rojo mucho tiempo, te intervienen." : "Impuestos, partidas, empresas del Estado, inversiones y Banco Central. Al lado de cada botón ves cuánto mueve el déficit.");
+  add("#bTrim, #lFin, #legFin, #barraMovil .bm-fin", "Terminar el mes", "Cuando termines de decidir, cerrá el mes: vas a ver el resumen de lo que cambió y por qué.");
+  add("#btnMenu", "Ayuda siempre a mano", "En el Menú están el glosario, los tutoriales, el tamaño de letra, el alto contraste y los colores para daltonismo.");
+  return pasos;
+}
+function tutorialGobierno() {
+  if (typeof tutorial !== "function" || typeof TUTORIAL === "undefined") return;
+  const pasos = pasosTutorialGob();
+  if (!pasos.length) return;
+  const copia = TUTORIAL.slice();
+  TUTORIAL.splice(0, TUTORIAL.length, ...pasos);
+  try { tutorial(); } finally { TUTORIAL.splice(0, TUTORIAL.length, ...copia); }
+  guardarPrefMovil("tutorialGobVisto", true);
+}
+function quizasTutorialGob() {
+  if (typeof S === "undefined" || !S || !["gobierno", "gobiernoLocal", "legislador"].includes(S.fase) || S.perdio || S.terminoMandato) return;
+  if (prefsMovil().tutorialGobVisto || document.getElementById("tuto") || document.getElementById("noche")) return;
+  if (!$("#modal").classList.contains("oculto")) return;
+  setTimeout(() => { if (!prefsMovil().tutorialGobVisto && !document.getElementById("tuto") && $("#modal").classList.contains("oculto") && S && ["gobierno", "gobiernoLocal", "legislador"].includes(S.fase)) tutorialGobierno(); }, 500);
+}
+// al cerrarse el último aviso de la asunción, ofrecer el tutorial
+new MutationObserver(() => { if ($("#modal").classList.contains("oculto")) quizasTutorialGob(); }).observe($("#modal"), { attributes: true, attributeFilter: ["class"] });
+
+// opciones nuevas en el Menú: colores para daltonismo y el tutorial del gobierno
+function sumarAlMenu() {
+  const caja = $("#modalCaja");
+  const h = caja.querySelector("h2");
+  if (!h || h.textContent.trim() !== "Menú" || caja.querySelector("#mDalton")) return;
+  const lista = caja.querySelector(".opciones");
+  if (!lista) return;
+  const fila = document.createElement("label");
+  fila.className = "opcion pref-fila";
+  fila.innerHTML = `<span><b>Colores para daltonismo</b><span class="small muted"> partidos con colores que se distinguen siempre</span></span><input type="checkbox" id="mDalton" ${prefsMovil().daltonismo ? "checked" : ""}>`;
+  const antesDe = caja.querySelector("#mPortada");
+  lista.insertBefore(fila, antesDe || null);
+  fila.querySelector("input").onchange = e => { guardarPrefMovil("daltonismo", e.target.checked); aplicarDaltonismo(); if (S && typeof renderJuego === "function") renderJuego(); };
+  if (S && S.fase !== "campana" && !caja.querySelector("#mTutoGob")) {
+    const b = document.createElement("button");
+    b.className = "opcion"; b.id = "mTutoGob"; b.type = "button";
+    b.innerHTML = "<b>Ver el tutorial del gobierno</b>";
+    lista.insertBefore(b, fila);
+    b.onclick = () => { cerrarModal(); tutorialGobierno(); };
+  }
+}
+new MutationObserver(() => requestAnimationFrame(sumarAlMenu)).observe($("#modalCaja"), { childList: true });

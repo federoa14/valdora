@@ -349,7 +349,10 @@ function finTrimestreLocal() {
   const copa = ingresos * ff.dep * (1 - ff.erosion * S.inflNacional) + (P_rel() > 30 ? 4 : P_rel() < -30 ? -4 : 0) * ff.dep / 0.77;
   const propios = ingresos * (1 - ff.dep) * (1 - 0.015 * S.inflNacional) + S.tasa * 2;
   const gastos = 26 + gasto * 0.3 + I.deuda * 0.05;
-  I.caja = R.clamp(I.caja + (copa + propios - gastos) * f, -50, 200);
+  // finanzas locales (js/finanzas_locales.js): tasas e impuestos propios, fondo anticíclico, destino del superávit
+  const FL = typeof finanzasLocalesMes === "function" ? finanzasLocalesMes({ copa, propios, gastos, ingresos, ff, f }) : { copa, propios, gastos, imagen: 0, tension: 0 };
+  I.caja = R.clamp(I.caja + (FL.copa + FL.propios - FL.gastos) * f, -50, 200);
+  if (typeof finanzasLocalesDespues === "function") finanzasLocalesDespues(ev);
   // indicadores
   const pl = S.presLocal;
   I.servicios = R.clamp(I.servicios + (((pl.obras || 0) + (pl.recoleccion || 0) + (pl.alumbrado || 0) + (pl.salud || 0) + (pl.educacion || 0)) / 40 - S.inflNacional * 0.3 + 0.5) * f, 0, 100);
@@ -358,9 +361,9 @@ function finTrimestreLocal() {
   I.desempleo = R.clamp(I.desempleo + ((S.inflNacional - 3) * 0.1 - (pl.obras || 0) / 40) * f + ruido(0.2), 2, 30);
   const impagos = I.caja < 0;
   if (impagos) { S.sueldosImpagos += f; I.tension += 8 * f; ev.push({ titulo: "Sueldos impagos", texto: "La caja está vacía: los estatales no cobran a tiempo.", tipo: "malo" }); } else S.sueldosImpagos = Math.max(0, S.sueldosImpagos - f);
-  const objT = 20 + (S.inflNacional - 2) * 3 + (I.pobreza - 30) * 0.6 + (I.desempleo - 7) * 1.5 - (pl.social || 0) / 6 - ((pl.estatales || 0) + (pl.transporte || 0)) / 10 + S.sueldosImpagos * 6 + ff.tension;
+  const objT = 20 + (S.inflNacional - 2) * 3 + (I.pobreza - 30) * 0.6 + (I.desempleo - 7) * 1.5 - (pl.social || 0) / 6 - ((pl.estatales || 0) + (pl.transporte || 0)) / 10 + S.sueldosImpagos * 6 + ff.tension + FL.tension;
   I.tension = R.clamp(suav(I.tension, objT, 0.6), 0, 100);
-  const objI = 55 + (I.servicios - 50) * 0.4 - (I.inseguridad - 55) * 0.3 - Math.max(0, I.tension - 45) * 0.4 + (yo.carisma - 5) * 1.5 + (yo.gestion - 5) * 1.5 - S.trimestre * 0.5 - S.tasa * 1.5 - S.sueldosImpagos * 8;
+  const objI = 55 + (I.servicios - 50) * 0.4 - (I.inseguridad - 55) * 0.3 - Math.max(0, I.tension - 45) * 0.4 + (yo.carisma - 5) * 1.5 + (yo.gestion - 5) * 1.5 - S.trimestre * 0.5 - S.tasa * 1.5 - S.sueldosImpagos * 8 + FL.imagen;
   I.imagen = R.clamp(suav(I.imagen, objI, 0.65), 3, 95);
   I.legitimidad = R.clamp(I.legitimidad + (0.8 - (I.tension > 70 ? 3 : 0)) * f, 0, 100);
   // escándalo

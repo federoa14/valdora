@@ -42,6 +42,8 @@ function eco() {
     prestamos: [], bonos: [], cambios: [], regimenDesde: 1, regimen0: S.convertibilidad ? "fijo" : e.regimen, brecha0: e.brecha, riesgo0: null,
   };
   S.eco.tasa = tasaAuto();
+  // si la era arranca con paridad fija, es por ley (convertibilidad de 1991): no hay inflación propia y salir requiere ley
+  if (e.regimen === "fijo" && S.fase === "gobierno") S.convertibilidad = true;
   return S.eco;
 }
 function inflAnual(m) { return (Math.pow(1 + (m != null ? m : S.ind.inflacion) / 100, 12) - 1) * 100; }
@@ -143,7 +145,7 @@ function firmarImpuestos(cambios) {
 
 // ---------- Préstamos de organismos internacionales ----------
 const ORGANISMOS = [
-  { id: "fondo", nombre: "Fondo Monetario Mundial", corto: "el Fondo", monto: 15000, tramos: 8, tasa: 6.5, congreso: true,
+  { id: "fondo", nombre: "Fondo Monetario Internacional (FMI)", corto: "el Fondo", monto: 15000, tramos: 8, tasa: 6.5, congreso: true,
     desc: "Préstamo grande con revisiones cada tres meses: meta de déficit, acumulación de reservas y, después del primer año, salir del cepo. Si no cumplís, frena los desembolsos." },
   { id: "bmd", nombre: "Banco Mundial de Desarrollo", corto: "el BMD", monto: 2000, tramos: 4, tasa: 4.5, area: "social",
     desc: "Financia programas sociales y de infraestructura. Exige no recortar la partida que financia." },
@@ -151,8 +153,8 @@ const ORGANISMOS = [
     desc: "Crédito para obras. Exige ejecutar la obra: la partida de infraestructura no puede bajar." },
   { id: "fomento", nombre: "Corporación de Fomento del Sur", corto: "la CFS", monto: 1000, tramos: 2, tasa: 6, area: null,
     desc: "Banco de los países de la región: poco dinero, pocas condiciones." },
-  { id: "swap", nombre: "Swap con la República Popular del Este", corto: "el swap", monto: 5000, tramos: 1, tasa: 7, pais: "este",
-    desc: "Intercambio de monedas: engrosa las reservas al instante. Si la relación con el Este se rompe, pueden no renovarlo." },
+  { id: "swap", nombre: "Swap con el Banco Popular de China", corto: "el swap", monto: 5000, tramos: 1, tasa: 7, pais: "este",
+    desc: "Intercambio de monedas: engrosa las reservas al instante. Si la relación con China se rompe, pueden no renovarlo." },
 ];
 function prestamoActivo(id) { return eco().prestamos.find(p => p.id === id && p.estado !== "cancelado"); }
 function pedirPrestamo(id) {
@@ -184,7 +186,7 @@ function revisarPrestamos(eventos) {
     if (P.estado === "cancelado" || P.estado === "pagado") continue;
     const O = ORGANISMOS.find(o => o.id === P.id);
     S.ind.reservas -= O.monto * (O.tasa / 100) / 12 * (P.desembolsado / O.monto) * K; // intereses y sobrecargos
-    if (P.id === "swap") { if (relPais("este") < -30 && P.estado === "vigente") { P.estado = "cancelado"; S.ind.reservas -= P.desembolsado * K * 0.6; eventos.push({ titulo: "El Este no renueva el swap", texto: "Tras el deterioro de la relación, la República Popular del Este activa la cláusula de cancelación: hay que devolver buena parte del swap.", tipo: "malo" }); } continue; }
+    if (P.id === "swap") { if (relPais("este") < -30 && P.estado === "vigente") { P.estado = "cancelado"; S.ind.reservas -= P.desembolsado * K * 0.6; eventos.push({ titulo: "China no renueva el swap", texto: "Tras el deterioro de la relación, China activa la cláusula de cancelación: hay que devolver buena parte del swap.", tipo: "malo" }); } continue; }
     if ((mes - P.desde) % 3 !== 0 || mes === P.desde) continue;
     P.revisiones++;
     let fallas = [];
@@ -215,10 +217,10 @@ function revisarPrestamos(eventos) {
   if (S.fmi && S.fmi.v2) { const f = prestamoActivo("fondo"); S.fmi.activo = !!(f && f.estado === "vigente"); if (f) S.fmi.metaDeficit = f.metaDeficit; }
 }
 if (typeof DILEMAS !== "undefined" && !DILEMAS.find(d => d.id === "fondoExige")) DILEMAS.push({ id: "fondoExige", titulo: "El Fondo exige un ajuste para retomar el programa", peso: 0, cond: () => false,
-  texto: "La misión técnica del Fondo Monetario Mundial llega a Buenos Aires con una lista: bajar subsidios a la energía, reformar el régimen previsional y unificar el tipo de cambio. Sin eso, no hay más desembolsos.",
+  texto: "La misión técnica del Fondo Monetario Internacional llega a Buenos Aires con una lista: bajar subsidios a la energía, reformar el régimen previsional y unificar el tipo de cambio. Sin eso, no hay más desembolsos.",
   opciones: [
     { t: "Aceptar el paquete completo", pista: "Vuelven los desembolsos; protestas y caída de imagen", ind: { deficit: -1, tension: 6, imagen: -4 }, act: { fmi: 20, mercados: 10, cgt: -15 } },
-    { t: "Negociar un programa más gradual", pista: "Depende del ministro y de la Federación del Norte", ind: { deficit: -0.4, tension: 2 }, act: { fmi: 6 } },
+    { t: "Negociar un programa más gradual", pista: "Depende del ministro y de Estados Unidos", ind: { deficit: -0.4, tension: 2 }, act: { fmi: 6 } },
     { t: "Romper con el Fondo", pista: "Épica soberana; sin crédito y con el riesgo país por las nubes", ind: { imagen: 4, reservas: -1500 }, act: { fmi: -30, mercados: -20 } },
   ] });
 // la revisión vieja del Fondo queda reemplazada por la de este módulo
@@ -239,7 +241,7 @@ function pisoReservas() { const K = S.escalaRes || 1; return Math.max(eco().regi
 function crisisCambiaria(eventos, origen) {
   const E = eco(), ant = E.regimen;
   const salto = Math.round(R.clamp(40 + (E.atraso || 0) * 0.7 + E.brecha * 0.6, 40, 250));
-  E.tc *= 1 + salto / 100; E.ptPendiente += salto * (S.ind.desempleo > 12 ? 0.25 : 0.4); E.brecha = 10; E.crisisMes = S.mes || 1; E.crisis = (E.crisis || 0) + 1; // con recesión profunda el traslado a precios es menor (2002)
+  E.tc *= 1 + salto / 100; E.ptPendiente += salto * (S.ind.desempleo > 12 ? 0.15 : 0.35); E.brecha = 10; E.crisisMes = S.mes || 1; E.crisis = (E.crisis || 0) + 1; // con recesión profunda el traslado a precios es menor (2002)
   if (ant === "cepo") E.crawl = Math.max(E.crawl, Math.round(S.ind.inflacion * 2) / 2);
   else { E.regimen = "flotacion"; E.regimenDesde = S.mes || 1; }
   aplicarEfectos({ imagen: -10, legitimidad: -5, tension: 12, crecimiento: -3, desempleo: 1.5, pobreza: 4 });
@@ -305,7 +307,7 @@ function pasoEconomia(eventos) {
     const q = E.reestructura.quita, p = R.clamp(0.95 - q / 85 + (fondoOk ? 0.15 : 0) + (typeof relPais === "function" ? relPais("norte") / 400 : 0), 0.1, 0.95);
     if (R.rand() < p) {
       I.deuda *= 1 - (q / 100) * deudaPctUSD() * 0.8; E.default = false; E.riesgo = Math.max(700, E.riesgo * (0.55 - q / 400));
-      eventos.push({ titulo: "Acuerdo con los acreedores", texto: `El ${Math.round(70 + R.rand() * 25)}% de los bonistas acepta la quita del ${q}%. Baja la deuda y vuelve, de a poco, el crédito. Algunos fondos litigan en tribunales del Norte.`, tipo: "bueno" });
+      eventos.push({ titulo: "Acuerdo con los acreedores", texto: `El ${Math.round(70 + R.rand() * 25)}% de los bonistas acepta la quita del ${q}%. Baja la deuda y vuelve, de a poco, el crédito. Algunos fondos litigan en tribunales de Nueva York.`, tipo: "bueno" });
       if (typeof moverActor === "function") moverActor("mercados", 15);
     } else {
       E.riesgo += 300;
@@ -340,9 +342,13 @@ function pasoEconomia(eventos) {
   if (E.regimen === "fijo") { ef.desempleo = Math.max(0, -comp) * 1.2; ef.crecimiento -= Math.max(0, -comp) * 0.8; }
   // atesoramiento: con más reservas y dólar barato, más importaciones, turismo y compra de dólares
   if (E.res0 != null) ef.reservas -= Math.max(0, I.reservas - E.res0) / K * (0.06 + Math.max(0, 1 - rer) * 0.12);
+  // déficit estructural de cada era: el país no arranca siempre con 3% de déficit (hoy arranca casi en equilibrio).
+  // Para déficits mayores a 3 se toma la mitad: parte del desequilibrio de las crisis se corrige solo.
+  if (E.def0 == null) E.def0 = I.deficit;
+  ef.deficit += (Math.min(E.def0 + 0.8, 3) - 3) * 0.4; // las eras con más de 3% siguen yendo hacia 3 (parte de la crisis se corrige sola) // +0,8: sin decisiones, el gasto siempre empuja
   // la bola de nieve de los intereses: más deuda o más riesgo país, más déficit financiero
   if (E.int0 == null) E.int0 = interesesDeuda();
-  ef.deficit += R.clamp(interesesDeuda() - E.int0, -1.5, 3);
+  ef.deficit += R.clamp(interesesDeuda() - E.int0, -1.5, 3) * 0.4; // en puntos del PBI reales (el motor amplifica 2,5 veces)
   ef.pobreza = -(E.salarioReal - 100) * 0.06;
   E.efMes = ef; E.dev = dev;
   E.intervencion = 0; E.emisionMes = 0;

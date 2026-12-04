@@ -57,6 +57,20 @@ Diagnóstico hecho con `node tests/economia.js <era> 48`, que juega 4 años de g
 
 Cada paso publica titulares de medios distintos según su afinidad (Narrativa puede sumar más voces con los campos `tit`/`med` y `tit2`/`med2`).
 
+## Etapa 3: más jugabilidad económica (pedido de Federico)
+
+**Por qué el superávit era tan difícil.** El motor llevaba el déficit de todas las eras hacia 3% del PBI si no se hacía nada, aunque "hoy" arranca casi en equilibrio. Ahora cada era tiende a su propio déficit de arranque más 0,8 puntos (el gasto siempre empuja), y el tablero muestra el déficit de equilibrio real (antes mostraba un objetivo que el motor después multiplicaba por 2,5).
+
+**Empresas del Estado** (`js/empresas.js`): Energía Valdora (la petrolera, 51% estatal), Aerolíneas, Trenes, Aguas, Banco de la Nación, Correo, Carbón y Medios públicos, cada una con su resultado (aporta o le cuesta al Tesoro) y empleados. Acciones: sanear (tarifas y personal, en 6 meses), capitalizar (cuesta un año de déficit; en la petrolera sube 25% la producción y trae un plan de inversión propio), sumar un socio privado (entran dólares por el 49%) o privatizar (ley de las dos cámaras). La petrolera gana más con más producción y con el barril caro.
+
+**Inversiones:** llegan ofertas (cuenca no convencional, GNL, litio, cobre, eólicos, oleoducto, centro de datos, agroindustria, automotriz) según el clima de inversión (riesgo país, cepo, brecha, inflación, tensión, rumbo y régimen de incentivo). Aprobadas, desembolsan dólares, crecimiento y empleo mientras se construyen; terminadas, exportan y dejan impuestos y regalías (menos con el régimen de incentivo). Con mal clima se frenan. Régimen de incentivo a las grandes inversiones por ley: más y más grandes, pagan menos.
+
+**Más Hacienda:** subsidios a la energía y el transporte (eliminar −0,8 pp con tarifazo que pasa a precios, reducir, mantener, ampliar), movilidad jubilatoria (debajo de la inflación −0,6 pp, por inflación, recuperar +0,5), moratoria y blanqueo (por seis meses; la segunda acostumbra a no pagar), plan antievasión (controles y multas, incluida la pesca ilegal: hasta −0,5 pp en un año) y eliminar exenciones (ley, −0,4 pp, gobernadores enojados).
+
+**Rumbo y congruencia:** cada decisión económica (y los programas de los ministerios de Innovación) suma una señal pro mercado o estatista. Si van para el mismo lado varios meses, la congruencia sube: con rumbo de mercado baja el riesgo país, llegan inversiones y mejora la imagen; con rumbo estatista respaldan sindicatos y movimientos y baja la tensión. Los volantazos suben el riesgo país y restan imagen.
+
+**Superávit medido** (`npm run superavit`, 15 mandatos, era hoy): pasivo termina con déficit de 1,2% y casi nunca está en superávit; ajuste moderado llega siempre; más gasto casi nunca. En 2001 y 1983 sólo la motosierra llega al superávit, y no alcanza para terminar el mandato.
+
 ## Próximas propuestas
 
 1. Extender la cadena a la CGT (pauta general), jubilados y fuerzas de seguridad.
@@ -64,3 +78,16 @@ Cada paso publica titulares de medios distintos según su afinidad (Narrativa pu
 3. Corrida post-PASO y dólar paralelo en las encuestas de la campaña.
 
 Fuentes de calibración: cotizaciones y riesgo país del 2 de diciembre de 2026 (canal26.com, totalnewsagency.com); intervención del INDEC 2007-2015 (chequeado.com); estudios de traslado a precios y salario real en Argentina (repositorio UCA, UCEMA).
+
+## Etapa 4: finanzas de municipio y gobernación (diciembre 2026)
+
+Pedido de Federico: manejar más los impuestos municipales, la plata que hay, el superávit y el dinero que entra de la provincia.
+
+Nueva pestaña **Finanzas** en el gobierno local (`js/finanzas_locales.js` + `js/ui_finanzas_locales.js`; en el celular cae en el grupo "Caja"):
+
+- **La plata que entra y sale**: caja, fondo anticíclico, resultado del mes (superávit o déficit) y deuda; tabla con coparticipación (dependencia, licuación por inflación nacional, relación con el superior), recursos propios, tus cambios en tasas, gastos y fondos extraordinarios (ATN, adelantos, expedientes).
+- **Tasas e impuestos propios con niveles** (rebajada, vigente, suba moderada, fuerte, muy alta). Intendente: ABL, seguridad e higiene, fiscalización. Gobernador: ingresos brutos, inmobiliario, sellos y automotor, Rentas. Subir o bajar ocupa un casillero y pasa por el Concejo o la Legislatura (subir cuesta votos; bajar se aprueba fácil). Cada nivel suma caja todos los meses y resta imagen; ingresos brutos y seguridad e higiene además frenan el empleo, y bajarlos lo empuja. Opción de atar las tasas a la inflación.
+- **Qué hacer con lo que sobra**: todo lo que pasa el colchón de caja (40, 60 o 90) va, de a mitades por mes, al destino elegido: dejarlo en la caja (la inflación lo licúa), fondo anticíclico (conserva valor y paga los sueldos solo si la caja baja de 10), plan de obras (servicios, empleo, inauguraciones), cancelar deuda o devolverlo a los contribuyentes. Botones para guardar o sacar del fondo y cancelar deuda.
+- **La plata de la provincia o la Nación**: acceso directo a las gestiones de fondos y una demanda judicial por la coparticipación (Corte Suprema o Suprema Corte provincial, como las provincias contra la Nación): baja 20 la relación, el fallo llega en 6 a 12 meses y, si se gana, devuelve lo retenido y sube la coparticipación para siempre.
+
+Pruebas nuevas en `tests/economia.js` (bloque 14). El jugador pasivo no cambia: los niveles arrancan en "vigente" y el destino en "caja" (`npm run mandatos` con 40 partidas por estilo queda dentro del ruido).

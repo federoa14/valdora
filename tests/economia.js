@@ -78,6 +78,33 @@ if (require.main === module && process.argv[2] === "--test") {
     const j = S.expedientes.findIndex(e => e.id === "retrocesoSalarial" && !e.resuelto); if (j >= 0) { ctx.resolverExpediente(j, 0); ok(S.titulares.some(t => /cadena nacional/i.test(t.txt)) && S.titulares.some(t => /culpa a los gremios/.test(t.txt)), "cadena nacional: dos miradas de la prensa"); } }
   // 9) Hacienda: impuestos y gasto mueven el déficit estimado en la dirección correcta
   { const { ctx, S } = gobierno("hoy"); const d0 = ctx.deficitTendencia(); ctx.moverImpuestos(4); const d1 = ctx.deficitTendencia(); ctx.moverGasto(-5); const d2 = ctx.deficitTendencia(); ok(d1 < d0 && d2 < d1, `Hacienda: subir impuestos y recortar bajan el déficit (${d0.toFixed(2)} → ${d1.toFixed(2)} → ${d2.toFixed(2)})`); }
+  // 10) empresas del Estado: sanear achica la pérdida
+  { const { ctx, S } = gobierno("hoy"); S.agenda = 9; const r0 = S.empresas ? S.empresas.trenes.resultado : -0.22; const r = ctx.accionEmpresa("trenes", "sanear"); for (let m = 0; m < 7; m++) mes(ctx, S);
+    ok(r.ok && S.empresas.trenes.resultado > r0 * 0.6 && ctx.deficitHaciendaExtra() < -0.1, `empresas: el saneamiento de los trenes baja la pérdida (${r0} → ${S.empresas.trenes.resultado.toFixed(3)})`); }
+  // 11) inversiones: una obra aprobada trae dólares y crecimiento
+  { const { ctx, S } = gobierno("hoy"); const o = ctx.nuevaOferta(ctx.PLANTILLAS_INV ? ctx.PLANTILLAS_INV[0] : vm.runInContext("PLANTILLAS_INV[0]", ctx)); ctx.aceptarInversion(o.id); mes(ctx, S);
+    ok(S.inversiones.proyectos[0].desembolsado > 0 && S.inversiones.efMes.reservas > 0 && S.inversiones.efMes.crecimiento > 0, "inversiones: la obra aprobada desembolsa dólares y suma crecimiento"); }
+  // 12) subsidios: eliminarlos ahorra 0,8 pp y sube las tarifas
+  { const { ctx, S } = gobierno("hoy"); const pt = S.eco.ptPendiente; ctx.fijarSubsidios("eliminar"); ok(Math.abs(ctx.deficitHaciendaExtra() + 0.8) < 0.01 && S.eco.ptPendiente > pt, "subsidios: eliminarlos ahorra 0,8 pp y el tarifazo pasa a precios"); }
+  // 13) rumbo: decisiones en la misma dirección dan congruencia; los volantazos la bajan
+  { const { ctx, S } = gobierno("hoy"); for (let m = 0; m < 6; m++) { ctx.registrarRumbo(1, 1, "a"); mes(ctx, S); } const alta = ctx.rumbo().congruencia;
+    for (let m = 0; m < 6; m++) { ctx.registrarRumbo(m % 2 ? 1 : -1, 1, "b"); mes(ctx, S); } const baja = ctx.rumbo().congruencia;
+    ok(alta >= 65 && baja < alta - 15, `rumbo: congruencia ${alta} con rumbo firme y ${baja} con volantazos`); }
+  // 14) finanzas locales: tasas, superávit, fondo anticíclico y coparticipación
+  { const local = (obj) => { const ctx = nuevo(); ctx.iniciarPartida({ nombre: "L", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: obj, camaraLeg: "dip", camino: "sumarse", partido: "MNJ", tipoInterna: null, era: "hoy" });
+      const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobiernoLocal(); return { ctx, S }; };
+    const corre = (ctx, S, n, antes) => { for (let m = 0; m < n && !S.perdio && !S.terminoMandato; m++) { S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); if (antes) antes(); ctx.finTrimestreLocal(); } };
+    // la misma partida con y sin suba de la tasa: la caja termina más alta con la tasa
+    const cajaCon = (subir) => { let c = 0; for (let k = 0; k < 6; k++) { const { ctx, S } = local("intendente"); S.agenda = 9; vm.runInContext("S.finLoc.colchon = 999;" + (subir ? "S.finLoc.niveles.abl = 2; S.finLoc.niveles.higiene = 1;" : ""), ctx); corre(ctx, S, 6); c += S.ind.caja; } return c / 6; };
+    const sin = cajaCon(false), con = cajaCon(true);
+    ok(con > sin + 8, `intendente: subir ABL y seguridad e higiene engorda la caja (${sin.toFixed(0)} → ${con.toFixed(0)})`);
+    { const { ctx, S } = local("gobernador"); S.agenda = 9; const r = ctx.cambiarTributo("iibb", -1); ok(r.ok && r.pasos.length === 1, "gobernador: bajar ingresos brutos pasa por la Legislatura"); }
+    { const { ctx, S } = local("intendente"); S.ind.caja = 160; ctx.fijarDestino("fondo"); corre(ctx, S, 3, () => { S.ind.caja = Math.max(S.ind.caja, 120); });
+      ok(S.finLoc.fondo > 20 && S.finLoc.ultimo && S.finLoc.ultimo.destino > 0, `superávit al fondo anticíclico (${S.finLoc.fondo.toFixed(0)})`);
+      const f0 = S.finLoc.fondo; corre(ctx, S, 1, () => { S.ind.caja = -5; }); ok(S.finLoc.fondo < f0 && S.ind.caja >= 0, "el fondo anticíclico paga los sueldos cuando la caja se vacía"); }
+    { const { ctx, S } = local("intendente"); S.ind.caja = 160; S.ind.deuda = 30; ctx.fijarDestino("deuda"); corre(ctx, S, 3, () => { S.ind.caja = Math.max(S.ind.caja, 120); }); ok(S.ind.deuda < 20, `superávit a cancelar deuda (${S.ind.deuda.toFixed(0)})`); }
+    { const { ctx, S } = local("gobernador"); S.agenda = 9; const rel = S.presidente.relacion; const r = ctx.demandarCoparticipacion(); const D = S.finLoc.demanda; ok(r.ok && S.presidente.relacion < rel && D.estado === "tramite", "demanda por la coparticipación: baja la relación con la Nación");
+      corre(ctx, S, D.resuelve + 1); ok(D.estado !== "tramite", `la Corte falla (${D.estado})`); } }
   if (fallas) { console.error(`${fallas} pruebas de economía fallaron`); process.exit(1); }
   console.log("OK: economía");
 }

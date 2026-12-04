@@ -397,7 +397,7 @@ function renderGobierno() {
   renderEstado();
   const I = S.ind, yo = S.jugador;
   const pendExp = (S.expedientes || []).filter(e => !e.resuelto).length;
-  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${(S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
+  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${(S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
   const indicadores = [
     ["inflacion", "Inflación mensual", fmt(I.inflacion) + "%", true],
     ["desempleo", "Desempleo", fmt(I.desempleo) + "%", true],
@@ -519,9 +519,9 @@ function renderGobierno() {
       </table>`;
   } else if (UI.tabGob === "cancilleria") {
     const acc = [
-      ["brasil", "Cumbre con Brasilia del Sur", "Renovar el acuerdo automotriz del Mercado Común del Sur."],
-      ["alinearNorte", "Alinearse con la Federación del Norte", "Inversiones y apoyo en el Fondo."],
-      ["alinearEste", "Swap con la República Popular del Este", "Reservas frescas, recelo del Norte."],
+      ["brasil", "Cumbre con Brasil", "Renovar el acuerdo automotriz del Mercosur."],
+      ["alinearNorte", "Alinearse con Estados Unidos", "Inversiones y apoyo en el Fondo."],
+      ["alinearEste", "Swap con China", "Reservas frescas, recelo de Washington."],
       ["aviones", "Comprar aviones de combate", "1.500 millones de reservas."],
       ["islas", "Reclamo por las islas en la Asamblea General", "Soberanía y unidad nacional."],
     ];
@@ -532,6 +532,7 @@ function renderGobierno() {
   if (UI.tabGob === "boletin") cuerpo = htmlBoletin();
   if (UI.tabGob === "gabinete") cuerpo = htmlGabinete();
   if (UI.tabGob === "economia") cuerpo = htmlEconomia();
+  if (UI.tabGob === "empresas") cuerpo = typeof htmlTabEmpresas === "function" ? htmlTabEmpresas() : "";
   if (UI.tabGob === "conflictos") cuerpo = htmlConflictos();
   app.innerHTML = `
     <div class="grid gobierno">
