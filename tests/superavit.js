@@ -14,6 +14,18 @@ const POLITICAS = {
     if (plan[S.mes]) plan[S.mes]();
     const I = ctx.inversiones(); for (const o of [...I.ofertas]) ctx.aceptarInversion(o.id);
   },
+  // promoción industrial: bajar impuestos, promover sectores y crear polos (no debería pagarse sola)
+  "promoción industrial": (ctx, S) => {
+    const plan = { 1: () => { ctx.cambiarImpuesto("ganancias", -1); ctx.promoverSector("conocimiento"); }, 2: () => ctx.promoverSector("agroindustria"),
+      3: () => ctx.crearPolo("litio"), 4: () => ctx.crearPolo("vaca") };
+    if (plan[S.mes]) plan[S.mes]();
+    const I = ctx.inversiones(); for (const o of [...I.ofertas]) ctx.aceptarInversion(o.id);
+  },
+  // suba selectiva de impuestos (patrimonio, apuestas, sociedades) en vez de recorte
+  "impuestos selectivos": (ctx, S) => {
+    const plan = { 1: () => ctx.cambiarImpuesto("bienes", 1), 2: () => ctx.cambiarImpuesto("apuestas", 1), 3: () => ctx.cambiarImpuesto("sociedades", 1), 4: () => ctx.aporteFortunas() };
+    if (plan[S.mes]) plan[S.mes]();
+  },
   "más gasto": (ctx, S) => { if (S.mes === 1) ctx.moverGasto(15); },
 };
 const N = +process.argv[2] || 20, ERAS = (process.env.ERA || "hoy,2001,1983").split(",");
