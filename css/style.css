@@ -611,3 +611,7 @@ body.daltonismo .mapa .prov.sel { stroke: #fff; stroke-width: 2.4; }
   body.con-barra-movil .glos-pop { max-height: calc(100vh - 120px); overflow: auto; }
   abbr.glos { padding: 2px 0; }
 }
+
+/* opción vigente en decisiones económicas: se ve elegida, no "apagada" */
+.eco-control button.actual, .eco-control button[aria-pressed="true"] { opacity: 1; background: transparent; color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); cursor: default; font-weight: 700; }
+.eco-control button.actual::before, .eco-control button[aria-pressed="true"]::before { content: "✓ "; }
