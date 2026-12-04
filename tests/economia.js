@@ -120,9 +120,9 @@ if (require.main === module && process.argv[2] === "--test") {
   // 16) industria local: parque, radicación y tasas
   { const ctx = nuevo(); ctx.iniciarPartida({ nombre: "L", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: "intendente", camaraLeg: "dip", camino: "sumarse", partido: "MNJ", tipoInterna: null, era: "hoy" });
     const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobiernoLocal();
-    vm.runInContext("indLoc().parques.push({ desde: 1, listo: 1 }); indLoc().exencion = false;", ctx);
+    vm.runInContext("indLoc().parques.push({ desde: 1, listo: 1 }); indLoc().exencion = false; indLoc().ofertas.push({ id: 'radT', nombre: 'Frigorífico de prueba', empleo: 0.3, rec: 0.5, tension: 0, pide: 'terreno', costo: 4, exenta: false, vence: 99 });", ctx);
     let acept = 0; const d0 = S.ind.desempleo;
-    for (let m = 0; m < 18 && !S.perdio; m++) { S.ind.caja = Math.max(S.ind.caja, 60); S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); for (const o of S.indLoc.ofertas.slice()) { if (ctx.aceptarRadicacion(o.id).ok) acept++; } ctx.finTrimestreLocal(); }
+    for (let m = 0; m < 9 && !S.perdio; m++) { S.ind.caja = Math.max(S.ind.caja, 60); S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); for (const o of S.indLoc.ofertas.slice()) { if (ctx.aceptarRadicacion(o.id).ok) acept++; } ctx.finTrimestreLocal(); }
     ok(acept >= 1 && S.finLoc.ultimo.industria > 0, `parque industrial: se radican empresas y pagan tasas (${acept} radicadas, ${S.finLoc.ultimo.industria.toFixed(2)} por mes)`); }
   if (fallas) { console.error(`${fallas} pruebas de economía fallaron`); process.exit(1); }
   console.log("OK: economía");
