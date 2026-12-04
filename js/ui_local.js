@@ -27,7 +27,7 @@ renderEstado = function () {
   const etM = etiquetaMes(S.mes || 1);
   $("#estado").innerHTML = `
     <span class="pill">${conFecha(`${etM} de 48`, fechaMandato(S.mes || 1))}</span>
-    <span class="pill">Caja <b>${Math.round(S.ind.caja)}</b></span>
+    <span class="pill">Caja <b>${Math.round(S.ind.caja)}</b>${S.finLoc && S.finLoc.fondo >= 1 ? ` · fondo ${Math.round(S.finLoc.fondo)}` : ""}</span>
     <span class="pill">Imagen <b>≈${Math.round(imagenPublicada())}%</b></span>
     <span class="pill">Tensión <b>${Math.round(S.ind.tension)}</b></span>
     <span class="pill" title="Casilleros de agenda del mes">Agenda <b>${agendaDisponible()}</b>/${agendaMax()}</span>`;
@@ -59,7 +59,7 @@ function renderGobiernoLocal() {
   const I = S.ind, yo = S.jugador, gob = S.cfg.objetivo === "gobernador";
   UI.tabLoc = UI.tabLoc || "despacho";
   const pend = S.expedientesLocal.filter(e => !e.resuelto).length;
-  const tabs = [["despacho", `Despacho${pend ? " (" + pend + ")" : ""}`], ["resumen", "Estadísticas"], ["presupuesto", "Presupuesto"], ["leg", gob ? "Legislatura" : "Concejo Deliberante"], ["leyes", gob ? "Leyes" : "Ordenanzas"], ["boletin", "Boletín Oficial"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["nacion", `${gob ? "Gestiones ante la Nación" : "Gestiones ante la provincia"}${typeof pendientesRelLocal === "function" && pendientesRelLocal() ? " (" + pendientesRelLocal() + ")" : ""}`], ["territorio", gob ? "Ficha de la provincia" : "Ficha del municipio"]];
+  const tabs = [["despacho", `Despacho${pend ? " (" + pend + ")" : ""}`], ["resumen", "Estadísticas"], ["finanzas", "Finanzas"], ["presupuesto", "Presupuesto"], ["leg", gob ? "Legislatura" : "Concejo Deliberante"], ["leyes", gob ? "Leyes" : "Ordenanzas"], ["boletin", "Boletín Oficial"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["nacion", `${gob ? "Gestiones ante la Nación" : "Gestiones ante la provincia"}${typeof pendientesRelLocal === "function" && pendientesRelLocal() ? " (" + pendientesRelLocal() + ")" : ""}`], ["territorio", gob ? "Ficha de la provincia" : "Ficha del municipio"]];
   const P = S.presidente;
   let cuerpo = "";
   if (UI.tabLoc === "despacho") {
@@ -84,7 +84,7 @@ function renderGobiernoLocal() {
   } else if (UI.tabLoc === "presupuesto") {
     cuerpo = `<p class="small muted">Subí o bajá cada partida respecto del presupuesto heredado. Gastar más mejora servicios y baja la tensión, pero vacía la caja; si la caja queda en rojo, no pagás sueldos. ${gob ? "Nueve meses sin pagar sueldos pueden terminar en intervención federal." : ""}</p>
       ${AREAS_LOCAL[S.cfg.objetivo].map(([id, n]) => `<div class="slider-row"><span>${n}</span><input type="range" min="-40" max="40" step="5" value="${S.presLocal[id]}" data-larea="${id}"><b>${S.presLocal[id] > 0 ? "+" : ""}${S.presLocal[id]}%</b></div>`).join("")}
-      <p class="small muted">Recursos: coparticipación (cae con la inflación nacional y con una mala relación con el presidente), ${gob ? "ingresos brutos e inmobiliario" : "tasas municipales"} (nivel actual: +${S.tasa * 50}%) y deuda.</p>`;
+      <p class="small muted">Recursos: coparticipación (cae con la inflación nacional y con una mala relación con el presidente), ${gob ? "ingresos brutos e inmobiliario" : "tasas municipales"} (nivel actual: +${S.tasa * 50}%) y deuda. Las tasas, el superávit y la coparticipación se manejan en la pestaña Finanzas.</p>`;
   } else if (UI.tabLoc === "leg") {
     const filas = Object.entries(S.leg).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
     cuerpo = `<p class="small muted">${gob ? "La Legislatura provincial" : "El Concejo Deliberante"} aprueba adhesiones, tasas y reformas. ${S.terr && S.terr.ren === "total" ? "Se eligió completa junto con vos: no hay renovación legislativa en el mes 24." : "La mitad se renovó con tu elección; la otra mitad viene del turno anterior. Medio término en el mes 24."}${S.legSen ? " Es bicameral: cada ley pasa por Diputados y por el Senado provincial." : ""} Mayoría simple: ${Math.floor(S.legTotal / 2) + 1}; dos tercios: ${Math.ceil(S.legTotal * 2 / 3)}${S.legSen ? ` (Senado: ${Math.floor(S.legSenTotal / 2) + 1} y ${Math.ceil(S.legSenTotal * 2 / 3)})` : ""}.</p>
@@ -97,6 +97,7 @@ function renderGobiernoLocal() {
   } else if (UI.tabLoc === "nacion") {
     cuerpo = htmlRelacionesLocal();
   }
+  if (UI.tabLoc === "finanzas" && typeof htmlFinanzasLocales === "function") cuerpo = htmlFinanzasLocales();
   if (UI.tabLoc === "territorio") cuerpo = htmlFichaEnJuego();
   if (UI.tabLoc === "leyes") cuerpo = htmlLeyes();
   if (UI.tabLoc === "boletin") cuerpo = htmlBoletin();
@@ -113,6 +114,7 @@ function renderGobiernoLocal() {
   bindGestion(renderGobiernoLocal);
   bindLeyes(renderGobiernoLocal);
   if (UI.tabLoc === "nacion") bindRelacionesLocal(renderGobiernoLocal);
+  if (UI.tabLoc === "finanzas" && typeof bindFinanzasLocales === "function") bindFinanzasLocales(renderGobiernoLocal);
   document.querySelectorAll("[data-lexp]").forEach(b => b.onclick = () => {
     const r = resolverExpLocal(+b.dataset.lexp, +b.dataset.lop);
     if (r.msg || (r.pasos && r.pasos.length)) colaEventos([{ titulo: "Resultado", texto: r.msg || "Hecho.", pasos: r.pasos, tipo: r.tipo || "info" }], renderGobiernoLocal);
