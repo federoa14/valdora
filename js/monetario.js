@@ -43,6 +43,13 @@ function pasoMonetario(eventos) {
   const g = gastoPresupuesto(); if (M.gastoEMA == null) M.gastoEMA = g;
   const dG = g - M.gastoEMA; M.gastoEMA = M.gastoEMA * 0.9 + g * 0.1;
   const ef = { inflacion: inflacionPorEmision() + Math.max(0, dG) * 0.15, crecimiento: dG * 0.6, reservas: 0 };
+  // déficit persistente: los mercados descuentan que tarde o temprano se va a emitir (expectativas)
+  M.defMeses = I.deficit > Math.max(2, (E.def0 != null ? E.def0 : 0) + 0.5) ? (M.defMeses || 0) + 1 : Math.max(0, (M.defMeses || 0) - 2);
+  ef.inflacion += Math.min(2.5, Math.max(0, M.defMeses - 6) * 0.08);
+  M.defHist = (M.defHist || []).concat(I.deficit).slice(-7);
+  const subida = I.deficit - M.defHist[0];
+  if (subida > 0.3) E.riesgo += subida * 25;
+  if (M.defMeses > 12) E.riesgo += 5;
   // cobertura: con emisión fuerte la gente compra dólares (paralelo y reservas)
   const exceso = Math.max(0, M.monet - (M.ref || 0) - 0.2);
   if (exceso) { ef.reservas -= exceso * 150; if (E.regimen !== "flotacion") E.brecha = R.clamp(E.brecha + exceso * 1.5 * f, 0, 250); }
