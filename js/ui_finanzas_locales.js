@@ -41,11 +41,11 @@ function htmlFinanzasLocales() {
     <div class="eco-grid">${trib}
     <div class="campo eco-control"><label>Actualización por inflación <span class="tag">${L.indexada ? "vigente" : "no"}</span></label><div class="row"><button class="sec" id="fIndexar">${L.indexada ? "Dejar de indexar" : "Atar las tasas a la inflación"}</button></div><p class="small muted">Con la inflación nacional en ${fmt(S.inflNacional)}% mensual, lo que cobrás pierde valor cada mes. Indexar lo evita, pero la boleta sube siempre.</p></div></div>`);
   // 3. superávit
-  const dest = Object.entries(DESTINOS_SUPERAVIT).map(([k, d]) => `<button class="sec ${k === L.destino ? "on" : ""}" data-fdest="${k}" ${k === L.destino ? "disabled" : ""} title="${esc(d.desc)}">${d.nombre}</button>`).join("");
+  const dest = Object.entries(DESTINOS_SUPERAVIT).map(([k, d]) => `<button class="sec ${k === L.destino ? "actual" : ""}" data-fdest="${k}" ${k === L.destino ? "disabled aria-pressed=\"true\"" : ""} title="${esc(d.desc)}">${d.nombre}</button>`).join("");
   const superavit = bloque("Qué hacer con lo que sobra", `<p class="small muted">Todo lo que pase el colchón de caja se manda, de a mitades por mes, al destino que elijas. No ocupa agenda.</p>
     <div class="eco-grid">
       <div class="campo eco-control"><label>Destino del superávit</label><div class="row">${dest}</div><p class="small muted">${esc(DESTINOS_SUPERAVIT[L.destino].desc)}</p></div>
-      <div class="campo eco-control"><label>Colchón de caja</label><div class="row">${COLCHONES.map(c => `<button class="sec" data-fcol="${c}" ${c === L.colchon ? "disabled" : ""}>${c}</button>`).join("")}</div><p class="small muted">Lo que querés tener siempre a mano para sueldos e imprevistos.</p></div>
+      <div class="campo eco-control"><label>Colchón de caja</label><div class="row">${COLCHONES.map(c => `<button class="sec ${c === L.colchon ? "actual" : ""}" data-fcol="${c}" ${c === L.colchon ? "disabled aria-pressed=\"true\"" : ""}>${c}</button>`).join("")}</div><p class="small muted">Lo que querés tener siempre a mano para sueldos e imprevistos.</p></div>
       <div class="campo eco-control"><label>Mover plata ahora</label><div class="row">
         <button class="sec" data-ffondo="20" ${I.caja < 30 ? "disabled" : ""}>Guardar 20 en el fondo</button>
         <button class="sec" data-ffondo="-20" ${L.fondo <= 0 ? "disabled" : ""}>Sacar 20 del fondo</button>
