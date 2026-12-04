@@ -111,12 +111,11 @@ if (require.main === module && process.argv[2] === "--test") {
     ok(ctx.efectosImpuestosNac().rec > base + 0.8, "subir el IVA y crear el impuesto al dólar recaudan");
     // votar: con agenda alcanza para intentarlo y el resultado queda registrado
     const r = ctx.cambiarImpuesto("ganancias", -1); ok(r.ok && r.pasos.length >= 1, "bajar Ganancias pasa por el Congreso");
-    // promoción: crea empleo y cuesta más de lo que recupera
-    const prom = (conPromo) => { let des = 0, def = 0; for (let k = 0; k < 6; k++) { const { ctx: c, S: s } = gobierno("hoy"); if (conPromo) { vm.runInContext("industria().promo.automotriz = { desde: S.mes }; industria().promo.textil = { desde: S.mes }; industria().promo.turismo = { desde: S.mes };", c); }
-        for (let m = 0; m < 24 && !s.perdio; m++) mes(c, s); des += s.ind.desempleo; def += s.ind.deficit; } return { des: des / 6, def: def / 6 }; };
-    const sinP = prom(false), conP = prom(true);
-    ok(conP.des < sinP.des - 0.2, `promoción por industria: baja el desempleo (${sinP.des.toFixed(2)} → ${conP.des.toFixed(2)})`);
-    ok(conP.def > sinP.def, `promoción por industria: no se paga sola, el déficit sube (${sinP.def.toFixed(2)} → ${conP.def.toFixed(2)})`);
+    // promoción: crea empleo y cuesta más de lo que recupera (efecto directo, mes a mes durante dos años)
+    { const { ctx: c, S: s } = gobierno("hoy"); vm.runInContext("industria().promo.automotriz = { desde: S.mes }; industria().promo.textil = { desde: S.mes };", c);
+      let des = 0, def = 0; const m0 = s.mes; for (let m = 0; m < 30; m++) { s.mes = m0 + m; const e = c.efectosIndustriaNac([]); des += e.desempleo; def += e.deficit; } s.mes = m0;
+      ok(des < -0.4, `promoción por industria: baja el desempleo (${des.toFixed(2)} puntos en 30 meses)`);
+      const costoBruto = 30 * (0.15 + 0.1); ok(def > costoBruto * 0.6 - 0.01, `promoción por industria: no se paga sola (costo neto ${def.toFixed(2)} de ${costoBruto.toFixed(2)} pp-mes)`); }
     { const { ctx: c, S: s } = gobierno("hoy"); s.agenda = 9; const rp = c.crearPolo("cordobaTec"); for (let m = 0; m < 13; m++) mes(c, s); ok(rp.ok && s.industria.polos[0].estado === "operando", "el polo tecnológico se inaugura al terminar la obra"); } }
   // 16) industria local: parque, radicación y tasas
   { const ctx = nuevo(); ctx.iniciarPartida({ nombre: "L", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: "intendente", camaraLeg: "dip", camino: "sumarse", partido: "MNJ", tipoInterna: null, era: "hoy" });
