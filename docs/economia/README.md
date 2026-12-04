@@ -105,3 +105,31 @@ Pedido de Federico: poder crear impuestos nuevos, subir, bajar y revertir; acept
 **Provincia y municipio** (pestaña Finanzas, bloque Industria): parque industrial municipal o polo provincial (caja, votación, seis meses de obra), exención de seguridad e higiene o ingresos brutos para industrias nuevas, y empresas que piden radicarse (frigorífico, autopartista, software, bodega, planta automotriz…) con lo que piden a cambio (terreno, exención). Aceptarlas baja el desempleo en seis meses y después pagan tasas que se ven en la tabla de la plata.
 
 Funciones para el bot de Balance: `cambiarImpuesto(id, ±1)`, `aporteFortunas()`, `promoverSector(id)`, `quitarPromo(id)`, `crearPolo(id)`; local: `crearParqueLocal()`, `toggleExencionLocal()`, `aceptarRadicacion(id)`, `rechazarRadicacion(id)`, y de la etapa 4 `cambiarTributo(id, ±1)`, `fijarDestino(d)`, `moverFondo(m)`.
+
+## Etapa 6: que el presupuesto se sienta (dinero, deuda y corridas)
+
+Pedido de Federico: investigar cómo se mueve de verdad la economía argentina (emisión, cepo, corridas, préstamos del Fondo) y que las decisiones de presupuesto se sientan. Motor en `js/monetario.js`.
+
+**Qué se midió antes del cambio** (12 partidas por caso, jugador pasivo salvo el presupuesto): en la era actual subir todas las partidas 20% llevaba el déficit de 0,8 a 2,7% del PBI en dos años y la inflación apenas pasaba de 2,0 a 2,4% mensual. Financiarlo con emisión o con deuda casi no cambiaba nada (2,4 contra 2,0), y las reservas seguían subiendo igual. Gastar de más era casi gratis.
+
+**Cómo funciona en la Argentina real** (resumen):
+- La emisión para financiar al Tesoro se traslada a precios con unos 6 a 12 meses de rezago. Cuando la inflación es alta la gente se saca los pesos de encima, así que cada punto emitido pesa más (2020-2023: emisión récord e inflación de dos dígitos mensuales a fines de 2023).
+- Con superávit el Tesoro deja de pedirle pesos al Banco Central y la inflación baja más rápido. En 2024 pasó de 25% mensual en diciembre de 2023 a menos de 3%, con recesión al principio (multiplicador fiscal).
+- Financiar con deuda no da inflación, pero sube el riesgo país.
+- En la corrida de 2018 el Banco Central perdió más de US$ 15.000 M en pocos meses y el peso se devaluó fuerte, aun con el préstamo del Fondo (Stand-By de US$ 50.000 M, ampliado a 57.000 M, con metas de déficit y revisiones trimestrales). El Fondo amortigua, pero no evita.
+
+**Qué cambió en el juego:**
+- *Emisión para el Tesoro*: la parte del déficit que financia el Banco Central (emisión 100%, mixto 50%, deuda 10%; con programa del Fondo vigente, 40% menos) se acumula con un rezago de unos seis meses. Lo que pasa de una emisión "normal" (la mitad del déficit, que el motor ya contaba) suma 0,4 puntos de inflación mensual por punto del PBI. Con inflación mayor a 5% mensual pesa hasta 60% más (huida del peso). Con superávit resta hasta 1 punto y el riesgo país baja 6 por mes.
+- La emisión de más presiona el paralelo (sube la brecha si el dólar no flota) y las reservas (la gente compra dólares).
+- *Deuda*: con déficit mayor a 1%, financiarlo con bonos sube el riesgo país 10 puntos por mes por cada punto de déficit.
+- *Multiplicador fiscal*: subir o bajar el gasto mueve el crecimiento 0,6 puntos por punto del PBI de cambio, y el efecto se diluye en un año. Subir el gasto, además, presiona algo los precios.
+- *Corrida cambiaria*: si el Banco Central defiende el dólar (bandas, crawling o paridad fija) y el riesgo país está alto o la emisión es fuerte, hay chance cada mes (hasta 20%) de una corrida. El Banco Central pierde 22% de las reservas (12% con el Fondo), el dólar salta entre 18 y 40%, sube la tasa, cae la imagen y sube la tensión. Puede haber una cada dos años como máximo. Con cepo la corrida no pasa por las reservas: se va al paralelo.
+- En Hacienda (pestaña Economía) hay un renglón "Emisión y precios" que explica cuánto emite el Tesoro, cuánto suma a la inflación y, si corresponde, el riesgo de corrida del mes.
+
+**Resultado** (12 partidas, gasto +20% en todas las áreas, inflación mensual a los 24 meses):
+| Era | Pasivo | Gasto +20% mixto | +20% con emisión | +20% con deuda |
+|---|---|---|---|---|
+| Actual | 1,8 | 2,4 | 3,0 | 1,5 |
+| 2015 | 4,8 (antes 4,6) | 7,9 | 13,1 (antes 10,8) | 5,5 |
+
+El jugador pasivo queda igual que antes (las derrotas del pasivo en 2015 y 1983 no cambian). Lo que cambia es la diferencia entre financiar con emisión y con deuda, y cuánto se siente un presupuesto expansivo. Pruebas en `tests/economia.js` (bloque 17).

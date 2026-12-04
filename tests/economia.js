@@ -127,6 +127,13 @@ if (require.main === module && process.argv[2] === "--test") {
     let acept = 0; const d0 = S.ind.desempleo;
     for (let m = 0; m < 9 && !S.perdio; m++) { S.ind.caja = Math.max(S.ind.caja, 60); S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); for (const o of S.indLoc.ofertas.slice()) { if (ctx.aceptarRadicacion(o.id).ok) acept++; } ctx.finTrimestreLocal(); }
     ok(acept >= 1 && S.finLoc.ultimo.industria > 0, `parque industrial: se radican empresas y pagan tasas (${acept} radicadas, ${S.finLoc.ultimo.industria.toFixed(2)} por mes)`); }
+  // 17) dinero: financiar el déficit con emisión da más inflación que con deuda; corrida con riesgo alto
+  { const infl = fin => { let x = 0; for (let k = 0; k < 4; k++) { const { filas } = trayectoria("2015", 18, (c, s) => { for (const a in s.presupuesto) s.presupuesto[a] = 20; s.eco.financiamiento = fin; }); x += filas[filas.length - 1].infl / 4; } return x; };
+    const ie = infl("emision"), id = infl("deuda");
+    ok(ie > id + 1, `financiar con emisión da más inflación que con deuda (${ie.toFixed(1)} contra ${id.toFixed(1)} mensual)`);
+    const { ctx, S } = gobierno("hoy"); let hubo = false, r0 = 0;
+    for (let m = 0; m < 24 && !hubo && !S.perdio; m++) { S.eco.regimen = "bandas"; S.eco.riesgo = 3000; r0 = S.ind.reservas; mes(ctx, S); hubo = S.mon.corridas > 0; }
+    ok(hubo && S.ind.reservas < r0, "con riesgo país altísimo y el dólar defendido llega la corrida y se van reservas"); }
   if (fallas) { console.error(`${fallas} pruebas de economía fallaron`); process.exit(1); }
   console.log("OK: economía");
 }
