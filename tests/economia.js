@@ -5,7 +5,10 @@ const J = path.join(__dirname, "..", "js");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const motor = [...html.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !f.startsWith("ui"));
 const codigo = motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;";
-function nuevo() { const ctx = { console: { log() {}, warn() {}, error: console.error }, Math, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} } }; vm.createContext(ctx); vm.runInContext(codigo, ctx); return ctx; }
+// en las pruebas (--test) cada partida usa una semilla fija: el resultado no depende del azar
+let semilla = 20261204;
+function mathSemilla() { let t = semilla++ >>> 0; const M = Object.create(Math); M.random = () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; return M; }
+function nuevo() { const ctx = { console: { log() {}, warn() {}, error: console.error }, Math: process.argv[2] === "--test" ? mathSemilla() : Math, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} } }; vm.createContext(ctx); vm.runInContext(codigo, ctx); return ctx; }
 function gobierno(era, setup) {
   const ctx = nuevo();
   ctx.iniciarPartida({ nombre: "E", ideo: 50, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, camino: "sumarse", partido: "UR", era });

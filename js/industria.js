@@ -27,12 +27,12 @@ const IMPUESTOS_NAC = [
   { id: "ganancias", nombre: "Ganancias de los asalariados", niveles: { "-2": "Eliminada para salarios", "-1": "Piso más alto", "0": "Vigente", "1": "Piso más bajo" }, min: -2, max: 1, rec: 0.35, imagen: -1.2, grp: { media: -0.2 }, actor: ["cgt", -4], desc: "La pagan los sueldos más altos. Los gremios de camioneros y bancarios la odian." },
   { id: "sociedades", nombre: "Ganancias de las empresas", niveles: { "-2": "25%", "-1": "30%", "0": "35%", "1": "40%" }, min: -2, max: 1, rec: 0.25, crec: -0.08, clima: -3, actor: ["industria", -3], desc: "Más alta espanta inversiones; más baja las atrae pero recauda menos." },
   { id: "cheque", nombre: "Impuesto al cheque", niveles: { "-2": "Eliminado", "-1": "Mitad a cuenta de Ganancias", "0": "0,6% por movimiento", "1": "1,2%" }, min: -2, max: 1, rec: 0.4, crec: -0.07, des: 0.01, desc: "Recauda fácil pero empuja a la gente a usar efectivo y frena la actividad." },
-  { id: "bienes", nombre: "Bienes personales", niveles: { "-2": "Eliminado", "-1": "Alícuota baja", "0": "Vigente", "1": "Alícuota alta" }, min: -2, max: 1, rec: 0.12, imagen: 0.3, crec: -0.02, actor: ["mercados", -2], desc: "Lo pagan los que tienen patrimonio. Recauda poco y es popular subirlo." },
+  { id: "bienes", nombre: "Bienes personales", niveles: { "-2": "Eliminado", "-1": "Alícuota baja", "0": "Vigente", "1": "Alícuota alta" }, min: -2, max: 1, rec: 0.2, imagen: 0.3, crec: -0.02, actor: ["mercados", -2], desc: "Lo pagan los que tienen patrimonio. Recauda poco y es popular subirlo." },
   { id: "aportes", nombre: "Contribuciones patronales", niveles: { "-2": "Mitad para pymes que contraten", "-1": "Rebaja para empleos nuevos", "0": "Vigente", "1": "Suba" }, min: -2, max: 1, rec: 0.45, des: 0.025, actor: ["industria", -3], desc: "Lo que paga el empleador por cada trabajador. Bajarlas abarata contratar en blanco; las paga la caja jubilatoria." },
   // impuestos que se pueden crear (arrancan en 0 = no existe)
   { id: "dolar", nuevo: true, nombre: "Impuesto al dólar (ahorro y turismo)", niveles: { "0": "No existe", "1": "30%", "2": "60%" }, min: 0, max: 2, rec: 0.22, infl: 1, imagen: -0.6, grp: { media: -0.25 }, desc: "Encarece comprar dólares y viajar. Recauda y frena la salida de divisas; la clase media lo sufre." },
-  { id: "digital", nuevo: true, nombre: "Tasa a servicios digitales y plataformas", niveles: { "0": "No existe", "1": "3% de lo facturado" }, min: 0, max: 1, rec: 0.08, imagen: 0.2, desc: "Lo pagan las plataformas extranjeras de streaming, publicidad y viajes." },
-  { id: "apuestas", nuevo: true, nombre: "Impuesto a las apuestas en línea", niveles: { "0": "No existe", "1": "5% de lo apostado" }, min: 0, max: 1, rec: 0.05, imagen: 0.5, desc: "Popular: casi nadie defiende a los casinos virtuales." },
+  { id: "digital", nuevo: true, nombre: "Tasa a servicios digitales y plataformas", niveles: { "0": "No existe", "1": "3% de lo facturado" }, min: 0, max: 1, rec: 0.12, imagen: 0.2, desc: "Lo pagan las plataformas extranjeras de streaming, publicidad y viajes." },
+  { id: "apuestas", nuevo: true, nombre: "Impuesto a las apuestas en línea", niveles: { "0": "No existe", "1": "5% de lo apostado" }, min: 0, max: 1, rec: 0.08, imagen: 0.5, desc: "Popular: casi nadie defiende a los casinos virtuales." },
   { id: "carbono", nuevo: true, nombre: "Impuesto al carbono", niveles: { "0": "No existe", "1": "Moderado", "2": "Alto" }, min: 0, max: 2, rec: 0.15, infl: 0.6, imagen: -0.3, crec: -0.02, desc: "Grava los combustibles fósiles. Sube un poco los precios y el transporte." },
 ];
 function impuestosNac() { if (!S.impNac) { S.impNac = { niveles: {}, historial: [], fortunas: false }; for (const t of IMPUESTOS_NAC) S.impNac.niveles[t.id] = 0; } return S.impNac; }
@@ -41,7 +41,16 @@ function previewImpuesto(id, d) {
   const t = IMPUESTOS_NAC.find(x => x.id === id); if (!t) return null;
   const n = nivelImp(id) + d;
   return { deficit: -t.rec * d, crecimiento: (t.crec || 0) * d, desempleo: (t.des || 0) * d * 12, inflacion: (t.infl || 0) * Math.max(0, d) / 4,
-    texto: `${t.nombre}: ${t.niveles[n] || n}. ${d > 0 ? "Recaudás" : "Resignás"} ${fmt(t.rec, 2)} puntos del PBI por año${t.crec ? `; el crecimiento ${t.crec * d < 0 ? "se frena" : "se acelera"} ${fmt(Math.abs(t.crec * d), 2)} puntos` : ""}${t.des ? `; el empleo en blanco ${d > 0 ? "cae" : "sube"}` : ""}${t.infl && d > 0 ? "; sube un poco los precios" : ""}. Necesita ley del Congreso.` };
+    texto: `${t.nombre}: ${t.niveles[n] || n}. ${d > 0 ? "Recaudás" : "Resignás"} ${fmt(t.rec, 2)} puntos del PBI por año${t.crec ? `; el crecimiento ${t.crec * d < 0 ? "se frena" : "se acelera"} ${fmt(Math.abs(t.crec * d), 2)} puntos` : ""}${t.des ? `; el empleo en blanco ${d > 0 ? "cae" : "sube"}` : ""}${t.infl && d > 0 ? "; sube un poco los precios" : ""}. Necesita ley de las dos cámaras: chance de aprobarse ≈ ${chanceLey({ ideo: d > 0 ? 35 : 65 }, extraImpuesto(d))}%.` };
+}
+// los impuestos chicos y las bajas pasan más fácil; las subas de los grandes cuestan
+function extraImpuesto(d) { return d < 0 ? 15 : 5; }
+// estimación de la chance de que una ley pase las dos cámaras (sin tocar el estado)
+function chanceLey(medida, extra) {
+  if (typeof votarCamara !== "function" || !S.dip) return 50;
+  let ok = 0; const n = 30;
+  for (let i = 0; i < n; i++) { const vd = votarCamara("dip", medida, { extra }); if (vd.aprobado && votarCamara("sen", medida, { extra }).aprobado) ok++; }
+  return Math.round(ok / n * 100);
 }
 function cambiarImpuesto(id, d) {
   const t = IMPUESTOS_NAC.find(x => x.id === id); if (!t) return { ok: false, msg: "Impuesto desconocido." };
@@ -49,9 +58,9 @@ function cambiarImpuesto(id, d) {
   if (n < t.min || n > t.max) return { ok: false, msg: d > 0 ? "Ya está en el máximo." : t.nuevo && act === 0 ? "Ese impuesto no existe." : "Ya está en el mínimo." };
   return conCasillero(1, () => {
     const crear = t.nuevo && act === 0 && d > 0, derogar = t.nuevo && n === 0;
-    const medida = { ideo: d > 0 ? 35 : 65 };
-    const vd = votarCamara("dip", medida, { extra: d < 0 ? 15 : 0 });
-    const vs = vd.aprobado ? votarCamara("sen", medida, { extra: d < 0 ? 15 : 0 }) : null;
+    const medida = { ideo: d > 0 ? 35 : 65 }, ex = extraImpuesto(d);
+    const vd = votarCamara("dip", medida, { extra: ex });
+    const vs = vd.aprobado ? votarCamara("sen", medida, { extra: ex }) : null;
     const pasos = vs ? [vd, vs] : [vd];
     if (!vd.aprobado || (vs && !vs.aprobado)) { const msg = `${vd.aprobado ? "El Senado" : "Diputados"} rechazó ${crear ? "crear" : derogar ? "derogar" : d > 0 ? "subir" : "bajar"} ${t.nombre.toLowerCase().startsWith("impuesto") ? "el " + t.nombre.toLowerCase() : t.nombre}.`; log(msg, "malo"); return { ok: true, msg, pasos, tipo: "malo" }; }
     N.niveles[id] = n; N.historial.push({ mes: S.mes || 1, id, d });
