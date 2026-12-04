@@ -27,6 +27,11 @@ pandemia, Mundial, sequía, saqueos, cacerolazo, eras 1983/1989/2001/2015/hoy.
 
 ---
 
+> **Estado (dic-2026)**: implementados en `js/historia_elec.js` (voto bronca, coalición,
+> entrega anticipada, PASO de medio término con corrida, pacto y bajarse del balotaje) y
+> `js/historia_elec2.js` (corrida tras las PASO presidenciales y rival de la IA que se baja
+> del balotaje).
+
 ## 1. Sistemas nuevos (reglas)
 
 ### 1.1 Luna de miel del plan de estabilización — **A**

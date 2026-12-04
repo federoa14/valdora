@@ -145,6 +145,9 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Las decisiones de los ministerios suman señales al rumbo del gobierno (`registrarRumbo` de Economía); las partidas guardadas suman los ministerios nuevos solas
 - [x] `js/ui_empresas_tab.js`: pestaña propia "Empresas e inversiones" con el medidor del rumbo (dirección y congruencia) y vista previa del impacto (déficit, reservas, crecimiento, empleo) antes de confirmar cada acción sobre una empresa o cada inversión, sobre el motor de `js/empresas.js`
 
+## Etapa 21: v0.22 — Vista previa del impacto (Que se entienda, segunda vuelta)
+- [x] `js/ui_preview.js`: cada medida de gobierno muestra qué mueve (inmediato y por trimestre) y a qué grupos les gusta o no; cada acción de campaña muestra qué sube y si tiene riesgo, antes de elegirla
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
 

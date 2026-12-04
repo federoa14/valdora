@@ -592,6 +592,12 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
   .eco-tarjeta.eco-plegada .eco-toggle ~ .row, .eco-tarjeta.eco-plegada .row:has(> button + button) { display: none; }
 }
 
+/* ===== Vista previa del impacto en medidas y acciones ===== */
+.impacto-prev.chico { margin: 4px 0 0; gap: 4px; }
+.pista-acc { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.pista-acc .chip-imp { font-size: .62rem; padding: 1px 5px; white-space: normal; text-align: left; }
+.chip-imp.riesgo { color: var(--warn); border-color: rgba(227,166,59,.5); }
+
 /* contraste (WCAG AA): texto blanco sobre botones y rojo legible sobre los chips */
 :root { --accent: #2f6fd0; --bad: #f2766a; }
 button.peligro, .noche-vivo, .cable-escandalo .cable-ico, .cable-crisis .cable-ico { background: #c0392f; }
