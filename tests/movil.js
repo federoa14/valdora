@@ -30,10 +30,10 @@ async function sinDesborde(p, donde) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const p = await ctx.newPage();
     const errores = [];
-    p.on("pageerror", e => errores.push(e.message));
+    p.on("pageerror", e => errores.push(e.message + " @ " + (e.stack || "").split("\n").slice(1, 4).join(" < ")));
     await p.goto(URL);
     // sin tutorial para la prueba
-    await p.evaluate(() => { try { localStorage.setItem(PREF_K, JSON.stringify({ tutorialVisto: true })); } catch (e) { /* */ } });
+    await p.evaluate(gob => { try { localStorage.setItem(PREF_K, JSON.stringify({ tutorialVisto: true, tutorialGobVisto: gob })); } catch (e) { /* */ } }, C.obj !== "presidente");
     await p.click("#bNueva");
     await sinDesborde(p, `${C.obj} creación`);
     await p.click(`[data-obj="${C.obj}"]`);
@@ -127,6 +127,32 @@ async function sinDesborde(p, donde) {
     await p.evaluate(`S.resultadoGeneral = resultadosNacionales(); ${C.inicio}; renderJuego();`);
     await p.waitForTimeout(150);
     for (let i = 0; i < 6; i++) { const ok = await p.$("#modal:not(.oculto) button"); if (!ok) break; await ok.click(); await p.waitForTimeout(60); }
+    // tutorial del gobierno: aparece una vez al asumir (sólo se prueba con presidente)
+    if (C.obj === "presidente") {
+      await p.waitForTimeout(700);
+      check(await p.isVisible(".tuto-globo"), "presidente: no aparece el tutorial del gobierno al asumir");
+      for (let i = 0; i < 10 && await p.$("#tSig"); i++) { if (process.env.DBG) console.log(await p.textContent(".tuto-globo h3"), await p.evaluate(() => pasosTutorialGob().map(x => x.sel).join(" | "))); await p.click("#tSig"); await p.waitForTimeout(60); }
+      check(!(await p.$("#tuto")), "presidente: el tutorial del gobierno no termina");
+      check(await p.evaluate(() => JSON.parse(localStorage.getItem("valdora_prefs")).tutorialGobVisto === true), "presidente: el tutorial del gobierno no queda marcado como visto");
+      // daltonismo desde el Menú
+      await p.click("#btnMenu"); await p.waitForTimeout(80);
+      check(await p.isVisible("#mDalton"), "presidente: falta la opción de daltonismo en el Menú");
+      check(await p.isVisible("#mTutoGob"), "presidente: falta el tutorial del gobierno en el Menú");
+      await p.click("#mDalton"); await p.waitForTimeout(80);
+      check(await p.evaluate(() => PARTIDOS.LY.color === "#CC79A7" && document.body.classList.contains("daltonismo")), "presidente: los colores para daltonismo no se aplican");
+      await p.click("#mDalton"); await p.waitForTimeout(80);
+      check(await p.evaluate(() => PARTIDOS.LY.color !== "#CC79A7"), "presidente: los colores originales no vuelven");
+      await p.keyboard.press("Escape");
+      // contraste del botón principal (AA: 4,5)
+      const cr = await p.evaluate(() => {
+        const rgb = s => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+        const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const b = document.querySelector("#bTrim") || document.querySelector("button:not(.sec)");
+        const cs = getComputedStyle(b), a = lum(rgb(cs.color)), f = lum(rgb(cs.backgroundColor));
+        return (Math.max(a, f) + 0.05) / (Math.min(a, f) + 0.05);
+      });
+      check(cr >= 4.5, `presidente: contraste del botón principal ${cr.toFixed(2)} < 4,5`);
+    }
     await sinDesborde(p, `${C.obj} gobierno`);
     check(await p.isVisible("#barraMovil .bm-fin"), `${C.obj} gobierno: falta la barra inferior`);
     // todas las pestañas (incluidas las nuevas de Economía) entran en el ancho del celular

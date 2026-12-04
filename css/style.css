@@ -597,3 +597,17 @@ body.tension-estallido #app { box-shadow: inset 0 0 0 3px rgba(239,100,87,.5), i
 .pista-acc { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
 .pista-acc .chip-imp { font-size: .62rem; padding: 1px 5px; white-space: normal; text-align: left; }
 .chip-imp.riesgo { color: var(--warn); border-color: rgba(227,166,59,.5); }
+
+/* contraste (WCAG AA): texto blanco sobre botones y rojo legible sobre los chips */
+:root { --accent: #2f6fd0; --bad: #f2766a; }
+button.peligro, .noche-vivo, .cable-escandalo .cable-ico, .cable-crisis .cable-ico { background: #c0392f; }
+.track .fill, .barra .fill { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+/* daltonismo: el amarillo y el celeste llevan texto oscuro encima */
+body.daltonismo .mapa .prov { stroke: #000; stroke-width: .9; }
+body.daltonismo .mapa .prov.sel { stroke: #fff; stroke-width: 2.4; }
+/* glosario en el celular: el globo queda sobre la barra inferior y se lee entero */
+@media (max-width: 760px) {
+  .glos-pop { max-width: calc(100vw - 24px); font-size: .92rem; z-index: 95; }
+  body.con-barra-movil .glos-pop { max-height: calc(100vh - 120px); overflow: auto; }
+  abbr.glos { padding: 2px 0; }
+}

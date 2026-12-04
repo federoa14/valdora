@@ -121,6 +121,33 @@ va que se lean y se usen bien en el celular y en la computadora:
   (también las que se agreguen) y falla si alguna se sale del ancho del
   celular; además prueba que el botón + cambie la partida.
 
+## Que se entienda (parte de Interfaz, junto con Innovación)
+
+Innovación hizo el glosario, el tutorial de campaña, el tamaño de letra y el alto
+contraste (`js/ui_entender.js`). Lo de Interfaz:
+
+- **Contraste AA.** Auditoría de los colores base: el texto blanco sobre el botón
+  azul daba 3,9:1 y ahora da 4,9:1 (`--accent` #2f6fd0); el rojo de alertas
+  sobre los chips daba 4,2:1 y ahora 4,8:1 (`--bad` #f2766a); los botones
+  rojos con texto blanco (Privatizar, "en vivo") usan un rojo más oscuro (5,4:1).
+  Los colores de partido que casi no se veían sobre la pista oscura de las
+  barras (Libertad Ya 2,1:1, Unión Republicana 2,9:1) se aclararon para pasar
+  3:1, el mínimo para gráficos.
+- **Colores para daltonismo** (Menú): los partidos pasan a la paleta Okabe-Ito,
+  que se distingue con cualquier tipo de daltonismo, y el mapa marca los bordes
+  en negro. Se guarda en las preferencias.
+- **Tutorial al asumir.** La primera vez que llegás al gobierno (presidente,
+  gobernador, intendente o legislador) un tutorial corto muestra el tablero, las
+  secciones, el despacho, la economía o la caja y el fin de mes. Se puede volver
+  a ver desde el Menú.
+- **Glosario en el celular.** El globo ocupa el ancho de la pantalla, queda sobre
+  la barra inferior y se desplaza si es largo.
+- **Pantallas de caja e impuestos locales.** Las pestañas nuevas de municipio y
+  provincia que tengan que ver con plata (caja, impuestos, tasas, hacienda,
+  deuda, coparticipación) se agrupan solas en el grupo "Caja" del celular.
+- **`npm run movil`** prueba el tutorial al asumir, la opción de daltonismo y el
+  contraste del botón principal.
+
 ## Próximas propuestas
 
 1. **Modo un pulgar** en el despacho: las opciones de cada expediente como

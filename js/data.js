@@ -32,11 +32,11 @@ let MAPA_META = { w: GEO_AR.nacion.w, h: GEO_AR.nacion.h, nivel: "nacion" };
 
 // Partidos nacionales. "fuerza" = bonus territorial por perfil.
 const PARTIDOS = {
-  MNJ: { id: "MNJ", nombre: "Movimiento Nacional Justicialista", corto: "MNJ", color: "#2f7fd6", ideo: 35,
+  MNJ: { id: "MNJ", nombre: "Movimiento Nacional Justicialista", corto: "MNJ", color: "#3a8ae6", ideo: 35,
          fuerza: { conurbano: 0.6, norte: 0.55, patagonia: 0.3, capital: -0.4, agro: -0.1, cuyo: 0 },
          interna: "PASO", lider: "Doña Estela Arancibia", candidato: "Ramiro Echeverry",
          desc: "Movimiento popular con sindicatos, intendentes y gobernadores." },
-  UR:  { id: "UR", nombre: "Unión Republicana", corto: "UR", color: "#d93a3a", ideo: 50,
+  UR:  { id: "UR", nombre: "Unión Republicana", corto: "UR", color: "#e5484d", ideo: 50,
          fuerza: { conurbano: -0.1, norte: 0, patagonia: 0, capital: 0.2, agro: 0.35, cuyo: 0.3 },
          interna: "cerrada", lider: "Convención Nacional", candidato: "Aníbal Ferreyra",
          desc: "Partido centenario de clase media, comités en todo el país." },
@@ -44,7 +44,7 @@ const PARTIDOS = {
          fuerza: { conurbano: -0.1, norte: -0.3, patagonia: -0.1, capital: 0.6, agro: 0.35, cuyo: 0.25 },
          interna: "dedo", lider: "El Ingeniero Bruno Castell", candidato: "Lucía Barrientos",
          desc: "Coalición de centroderecha nacida en la Capital." },
-  LY:  { id: "LY", nombre: "Libertad Ya", corto: "LY", color: "#7b3fb8", ideo: 82,
+  LY:  { id: "LY", nombre: "Libertad Ya", corto: "LY", color: "#9a5fe0", ideo: 82,
          fuerza: { conurbano: 0, norte: 0.1, patagonia: 0, capital: 0.15, agro: 0.1, cuyo: 0.2 },
          interna: "dedo", lider: "El Profesor Gaspar Vilches", candidato: "Tomás Iriarte",
          desc: "Partido nuevo antisistema, liberal en economía, fuerte en redes." },
