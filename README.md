@@ -29,6 +29,8 @@ Juego web por turnos, en español, sobre el mapa real de la República Argentina
 
 18. **Noche electoral en vivo (v0.14)**: al votar, el escrutinio provisorio avanza mesa por mesa desde las 21. El mapa se pinta zona por zona con el color de quien gana, los resultados parciales cambian (las primeras actas llegan de los distritos chicos y no son representativas), y van saliendo titulares: boca de urna, "se da vuelta", tendencia y balotaje. Al final elegís el tono del discurso en el búnker, que tiene efecto en tu imagen. Se puede pausar, acelerar o saltar al resultado.
 
+19. **Ciclo político y realismo argentino (v0.23)**: el mandato tiene etapas que se ven arriba de la pantalla. En la *luna de miel* (primeros 6 meses) el Congreso acompaña más y los jueces federales esperan; en el *año electoral* de las legislativas el Congreso entra en modo campaña; en el *último año* llega el "pato rengo": gobernadores, legisladores y jueces negocian con quien viene, salvo que vayas por la reelección con buena imagen. El calendario pesa: diciembre (fin de año y aguinaldo) calienta la calle y puede traer un acuartelamiento policial con saqueos, el verano la enfría y marzo trae paritarias y comienzo de clases. En el Senado, un empate lo desempata el vicepresidente (art. 57): si está enfrentado con vos, puede votar contra su propio gobierno. Con un gobierno fuerte aparecen los *borocotazos* (diputados electos por otros que se pasan a tu bloque) y con uno débil, las *rupturas* del bloque oficialista. Seis expedientes nuevos: candidaturas testimoniales, retenciones móviles y conflicto con el campo (por resolución o por ley, con desempate en el Senado), acuartelamiento policial, la decisión de ir por la reelección o ungir un delfín, los servicios de inteligencia y, en la época de 1983, el juicio a los ex comandantes.
+
 ## Guardar la partida
 
 El juego se guarda solo al terminar cada mes (autoguardado). Desde el botón **Partidas** podés guardar en 3 ranuras, cargar, y **exportar la partida a un archivo `.json`** para llevarla a otra computadora o al celular e importarla allá. Todo queda en el navegador (localStorage): no hay cuentas ni servidor. Sincronizar en la nube exigiría cuentas de usuario y un servidor, que este proyecto estático no tiene.
@@ -91,6 +93,7 @@ El repositorio ya trae el flujo `.github/workflows/pages.yml`: cada vez que se s
 | `js/leyes_catalogo.js` | Catálogo de proyectos de ley nacionales, leyes provinciales y ordenanzas municipales |
 | `js/leyes.js` | Motor legislativo: voto de cada bloque, mayorías especiales, cámara de origen y revisora, comisiones, veto, insistencia, Corte y proyectos de la oposición |
 | `js/relaciones.js` | Gestiones del intendente ante la provincia y del gobernador ante la Nación (expedientes, condiciones, facturas y represalias) y peso político del legislador (rangos, comisiones, mesa de negociación por proyecto y promesas de voto) |
+| `js/ciclo.js` | Ciclo político: etapas del mandato (luna de miel, año electoral, pato rengo), calendario social, desempate del vicepresidente, borocotazos y rupturas de bloque, clima político en la Justicia y expedientes nuevos |
 | `js/agenda.js` | Agenda mensual limitada en todos los cargos |
 | `js/portal.js` | Boletín Oficial, estadísticas oficiales y ejecución presupuestaria |
 | `js/guardado.js` | Autoguardado, ranuras y exportar/importar |
