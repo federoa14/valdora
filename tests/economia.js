@@ -95,7 +95,7 @@ if (require.main === module && process.argv[2] === "--test") {
       const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobiernoLocal(); return { ctx, S }; };
     const corre = (ctx, S, n, antes) => { for (let m = 0; m < n && !S.perdio && !S.terminoMandato; m++) { S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); if (antes) antes(); ctx.finTrimestreLocal(); } };
     // la misma partida con y sin suba de la tasa: la caja termina más alta con la tasa
-    const cajaCon = (subir) => { let c = 0; for (let k = 0; k < 6; k++) { const { ctx, S } = local("intendente"); S.agenda = 9; if (subir) vm.runInContext("S.finLoc.niveles.abl = 2; S.finLoc.niveles.higiene = 1;", ctx); corre(ctx, S, 6); c += S.ind.caja; } return c / 6; };
+    const cajaCon = (subir) => { let c = 0; for (let k = 0; k < 6; k++) { const { ctx, S } = local("intendente"); S.agenda = 9; vm.runInContext("S.finLoc.colchon = 999;" + (subir ? "S.finLoc.niveles.abl = 2; S.finLoc.niveles.higiene = 1;" : ""), ctx); corre(ctx, S, 6); c += S.ind.caja; } return c / 6; };
     const sin = cajaCon(false), con = cajaCon(true);
     ok(con > sin + 8, `intendente: subir ABL y seguridad e higiene engorda la caja (${sin.toFixed(0)} → ${con.toFixed(0)})`);
     { const { ctx, S } = local("gobernador"); S.agenda = 9; const r = ctx.cambiarTributo("iibb", -1); ok(r.ok && r.pasos.length === 1, "gobernador: bajar ingresos brutos pasa por la Legislatura"); }

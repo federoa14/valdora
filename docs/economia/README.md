@@ -78,3 +78,16 @@ Cada paso publica titulares de medios distintos según su afinidad (Narrativa pu
 3. Corrida post-PASO y dólar paralelo en las encuestas de la campaña.
 
 Fuentes de calibración: cotizaciones y riesgo país del 2 de diciembre de 2026 (canal26.com, totalnewsagency.com); intervención del INDEC 2007-2015 (chequeado.com); estudios de traslado a precios y salario real en Argentina (repositorio UCA, UCEMA).
+
+## Etapa 4: finanzas de municipio y gobernación (diciembre 2026)
+
+Pedido de Federico: manejar más los impuestos municipales, la plata que hay, el superávit y el dinero que entra de la provincia.
+
+Nueva pestaña **Finanzas** en el gobierno local (`js/finanzas_locales.js` + `js/ui_finanzas_locales.js`; en el celular cae en el grupo "Caja"):
+
+- **La plata que entra y sale**: caja, fondo anticíclico, resultado del mes (superávit o déficit) y deuda; tabla con coparticipación (dependencia, licuación por inflación nacional, relación con el superior), recursos propios, tus cambios en tasas, gastos y fondos extraordinarios (ATN, adelantos, expedientes).
+- **Tasas e impuestos propios con niveles** (rebajada, vigente, suba moderada, fuerte, muy alta). Intendente: ABL, seguridad e higiene, fiscalización. Gobernador: ingresos brutos, inmobiliario, sellos y automotor, Rentas. Subir o bajar ocupa un casillero y pasa por el Concejo o la Legislatura (subir cuesta votos; bajar se aprueba fácil). Cada nivel suma caja todos los meses y resta imagen; ingresos brutos y seguridad e higiene además frenan el empleo, y bajarlos lo empuja. Opción de atar las tasas a la inflación.
+- **Qué hacer con lo que sobra**: todo lo que pasa el colchón de caja (40, 60 o 90) va, de a mitades por mes, al destino elegido: dejarlo en la caja (la inflación lo licúa), fondo anticíclico (conserva valor y paga los sueldos solo si la caja baja de 10), plan de obras (servicios, empleo, inauguraciones), cancelar deuda o devolverlo a los contribuyentes. Botones para guardar o sacar del fondo y cancelar deuda.
+- **La plata de la provincia o la Nación**: acceso directo a las gestiones de fondos y una demanda judicial por la coparticipación (Corte Suprema o Suprema Corte provincial, como las provincias contra la Nación): baja 20 la relación, el fallo llega en 6 a 12 meses y, si se gana, devuelve lo retenido y sube la coparticipación para siempre.
+
+Pruebas nuevas en `tests/economia.js` (bloque 14). El jugador pasivo no cambia: los niveles arrancan en "vigente" y el destino en "caja" (`npm run mandatos` con 40 partidas por estilo queda dentro del ruido).
