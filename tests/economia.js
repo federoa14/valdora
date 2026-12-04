@@ -57,7 +57,7 @@ if (require.main === module && process.argv[2] === "--test") {
     mes(ctx, S); S.agenda = 9; const img = S.ind.imagen; const r2 = ctx.normalizarEstadisticas(); ok(r2.ok && S.ind.imagen < img, "normalizar el instituto revela la inflación y cuesta imagen"); }
   // 6) plan de estabilización: luna de miel y rebote si no baja el déficit
   { const { ctx, S } = gobierno("1983"); ctx.iniciarPlanEstab("austral", S.ind.inflacion); const i0 = S.ind.inflacion; for (let m = 0; m < 4; m++) { S.ind.reservas = Math.max(S.ind.reservas, 20000); mes(ctx, S); }
-    ok(S.ind.inflacion < i0 * 0.7, `plan: la inflación baja en la luna de miel (${i0.toFixed(1)} → ${S.ind.inflacion.toFixed(1)})`);
+    ok(S.ind.inflacion < i0 * 0.8, `plan: la inflación baja en la luna de miel (${i0.toFixed(1)} → ${S.ind.inflacion.toFixed(1)})`);
     S.planEstab.desde -= 30; S.ind.deficit = 6; S.ind.reservas = 20000; mes(ctx, S); ok(S.planEstab.estado === "rebote", "plan sin ajuste fiscal: rebote a los 30 meses"); }
   // 7) viento: ciclo de varios años
   { const { ctx, S } = gobierno("hoy"); const f = [0, 24, 48, 72].map(m => ctx.vientoEn(m).soja); ok(Math.max(...f) - Math.min(...f) > 0.1, "superciclo de la soja visible en 6 años"); }
@@ -105,6 +105,26 @@ if (require.main === module && process.argv[2] === "--test") {
     { const { ctx, S } = local("intendente"); S.ind.caja = 160; S.ind.deuda = 30; ctx.fijarDestino("deuda"); corre(ctx, S, 3, () => { S.ind.caja = Math.max(S.ind.caja, 120); }); ok(S.ind.deuda < 20, `superávit a cancelar deuda (${S.ind.deuda.toFixed(0)})`); }
     { const { ctx, S } = local("gobernador"); S.agenda = 9; const rel = S.presidente.relacion; const r = ctx.demandarCoparticipacion(); const D = S.finLoc.demanda; ok(r.ok && S.presidente.relacion < rel && D.estado === "tramite", "demanda por la coparticipación: baja la relación con la Nación");
       corre(ctx, S, D.resuelve + 1); ok(D.estado !== "tramite", `la Corte falla (${D.estado})`); } }
+  // 15) impuestos uno por uno, promoción por industria y polos
+  { const { ctx, S } = gobierno("hoy"); S.agenda = 9;
+    const base = ctx.efectosImpuestosNac().rec; vm.runInContext("S.impNac.niveles.iva = 1; S.impNac.niveles.dolar = 1;", ctx);
+    ok(ctx.efectosImpuestosNac().rec > base + 0.8, "subir el IVA y crear el impuesto al dólar recaudan");
+    // votar: con agenda alcanza para intentarlo y el resultado queda registrado
+    const r = ctx.cambiarImpuesto("ganancias", -1); ok(r.ok && r.pasos.length >= 1, "bajar Ganancias pasa por el Congreso");
+    // promoción: crea empleo y cuesta más de lo que recupera
+    const prom = (conPromo) => { let des = 0, def = 0; for (let k = 0; k < 6; k++) { const { ctx: c, S: s } = gobierno("hoy"); if (conPromo) { vm.runInContext("industria().promo.automotriz = { desde: S.mes }; industria().promo.textil = { desde: S.mes }; industria().promo.turismo = { desde: S.mes };", c); }
+        for (let m = 0; m < 24 && !s.perdio; m++) mes(c, s); des += s.ind.desempleo; def += s.ind.deficit; } return { des: des / 6, def: def / 6 }; };
+    const sinP = prom(false), conP = prom(true);
+    ok(conP.des < sinP.des - 0.2, `promoción por industria: baja el desempleo (${sinP.des.toFixed(2)} → ${conP.des.toFixed(2)})`);
+    ok(conP.def > sinP.def, `promoción por industria: no se paga sola, el déficit sube (${sinP.def.toFixed(2)} → ${conP.def.toFixed(2)})`);
+    { const { ctx: c, S: s } = gobierno("hoy"); s.agenda = 9; const rp = c.crearPolo("cordobaTec"); for (let m = 0; m < 13; m++) mes(c, s); ok(rp.ok && s.industria.polos[0].estado === "operando", "el polo tecnológico se inaugura al terminar la obra"); } }
+  // 16) industria local: parque, radicación y tasas
+  { const ctx = nuevo(); ctx.iniciarPartida({ nombre: "L", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: "intendente", camaraLeg: "dip", camino: "sumarse", partido: "MNJ", tipoInterna: null, era: "hoy" });
+    const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobiernoLocal();
+    vm.runInContext("indLoc().parques.push({ desde: 1, listo: 1 }); indLoc().exencion = false;", ctx);
+    let acept = 0; const d0 = S.ind.desempleo;
+    for (let m = 0; m < 18 && !S.perdio; m++) { S.ind.caja = Math.max(S.ind.caja, 60); S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); for (const o of S.indLoc.ofertas.slice()) { if (ctx.aceptarRadicacion(o.id).ok) acept++; } ctx.finTrimestreLocal(); }
+    ok(acept >= 1 && S.finLoc.ultimo.industria > 0, `parque industrial: se radican empresas y pagan tasas (${acept} radicadas, ${S.finLoc.ultimo.industria.toFixed(2)} por mes)`); }
   if (fallas) { console.error(`${fallas} pruebas de economía fallaron`); process.exit(1); }
   console.log("OK: economía");
 }

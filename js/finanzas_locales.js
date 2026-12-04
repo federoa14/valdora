@@ -158,9 +158,10 @@ function finanzasLocalesMes(a) {
   const indexa = L.indexada ? a.ingresos * (1 - a.ff.dep) * 0.015 * S.inflNacional : 0;
   const gastoFiscal = sumaTributos("gasto");
   const copa = a.copa + (L.copaExtra || 0);
-  const propios = a.propios + tribRec + indexa;
-  const gastos = a.gastos + gastoFiscal;
-  L.ultimo = { mes: S.mes || 1, copa: copa * a.f, propios: (a.propios) * a.f, tributos: (tribRec + indexa) * a.f, gastos: gastos * a.f, extraord, saldo: (copa + propios - gastos) * a.f,
+  const IL = typeof industriaLocalFlujo === "function" ? industriaLocalFlujo() : { propios: 0, gastos: 0 };
+  const propios = a.propios + tribRec + indexa + IL.propios;
+  const gastos = a.gastos + gastoFiscal + IL.gastos;
+  L.ultimo = { mes: S.mes || 1, copa: copa * a.f, propios: (a.propios) * a.f, tributos: (tribRec + indexa) * a.f, industria: IL.propios * a.f, gastos: gastos * a.f, extraord, saldo: (copa + propios - gastos) * a.f,
     dep: a.ff.dep, erosion: a.ff.erosion * S.inflNacional, relacion: P_rel(), infl: S.inflNacional };
   return { copa, propios, gastos, imagen: sumaTributos("imagen") * 2.5 + (L.indexada ? -1 : 0), tension: sumaTributos("tension") * 2 };
 }
@@ -169,6 +170,7 @@ function finanzasLocalesDespues(ev) {
   if (!esGobLocal()) return;
   const L = finLoc(), I = S.ind, f = S.paso || 1 / 3;
   const mov = { erosion: 0, destino: 0, cubre: 0 };
+  if (typeof industriaLocalMes === "function") industriaLocalMes(ev);
   // los negocios sienten ingresos brutos y seguridad e higiene
   const dDes = sumaTributos("desempleo"); if (dDes) I.desempleo = R.clamp(I.desempleo + dDes * f * 3, 2, 30);
   // la plata ociosa por encima del colchón pierde contra la inflación

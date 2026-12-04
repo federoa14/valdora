@@ -53,7 +53,7 @@ bindGestion = (orig => function (rerender) { orig(rerender); bindEmpresas(rerend
 htmlEconomia = (orig => function () {
   const h = orig();
   // las empresas y las inversiones tienen su pestaña propia (js/ui_empresas_tab.js)
-  const extra = htmlHaciendaExtra(), emp = typeof htmlTabEmpresas === "function" ? `<div class="row" style="margin:8px 0"><button class="sec" data-irtab="empresas">Empresas del Estado e inversiones ▸</button></div>` : htmlEmpresasInversiones();
+  const extra = htmlHaciendaExtra(), emp = typeof htmlTabEmpresas === "function" ? `<div class="row" style="margin:8px 0"><button class="sec" data-irtab="empresas">Empresas, industria e inversiones ▸</button></div>` : htmlEmpresasInversiones();
   // después del tablero de Hacienda (o al principio si no está)
   const i = h.indexOf("Hacienda: tablero rápido");
   if (i < 0) return extra + emp + h;

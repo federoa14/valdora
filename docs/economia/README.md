@@ -91,3 +91,17 @@ Nueva pestaña **Finanzas** en el gobierno local (`js/finanzas_locales.js` + `js
 - **La plata de la provincia o la Nación**: acceso directo a las gestiones de fondos y una demanda judicial por la coparticipación (Corte Suprema o Suprema Corte provincial, como las provincias contra la Nación): baja 20 la relación, el fallo llega en 6 a 12 meses y, si se gana, devuelve lo retenido y sube la coparticipación para siempre.
 
 Pruebas nuevas en `tests/economia.js` (bloque 14). El jugador pasivo no cambia: los niveles arrancan en "vigente" y el destino en "caja" (`npm run mandatos` con 40 partidas por estilo queda dentro del ruido).
+
+## Etapa 5: impuestos uno por uno, industria y polos (diciembre 2026)
+
+Pedido de Federico: poder crear impuestos nuevos, subir, bajar y revertir; aceptar inversiones en industrias, bajarle impuestos a ciertas industrias para crear empleo, y tener polos industriales, también a nivel regional. Motor en `js/industria.js`, pantallas en `js/ui_industria.js`.
+
+**Nación** (pestaña Economía, bloque "Impuestos uno por uno"; pestaña Empresas, industria e inversiones):
+- Impuestos existentes con niveles: IVA (17 a 23%), Ganancias de los asalariados, Ganancias de las empresas (sube o baja el clima de inversión), impuesto al cheque, bienes personales y contribuciones patronales (bajarlas crea empleo en blanco). Cada cambio es ley de las dos cámaras y un casillero. Revertir un cambio de menos de un año se marca como marcha atrás (titular y −1 de legitimidad).
+- Impuestos que se crean y se derogan: impuesto al dólar (como el PAIS), servicios digitales, apuestas en línea, carbono. Aporte de las grandes fortunas por única vez (como en 2020).
+- Promoción por industria (8 sectores: conocimiento, automotriz, textil, agroindustria, minería, energía, turismo, electrónica fueguina): cuesta recaudación desde el primer día, baja el desempleo durante dos años, suma crecimiento y trae ofertas de inversión del sector. **Nunca se paga sola**: la actividad recupera como mucho el 40% del costo (prueba: con tres sectores el desempleo baja ~0,3 puntos y el déficit sube). Derogarla devuelve la mitad del empleo creado en un año y enoja a las provincias del sector.
+- Polos industriales (9, en provincias reales: Bahía Blanca, Córdoba, Gran Rosario, Puna, Vaca Muerta, Río de la Plata, noroeste, Tierra del Fuego): obra de 12 a 18 meses que cuesta, después empleo, crecimiento, algo de recaudación y ofertas del sector; el gobernador lo agradece. Máximo dos en obra.
+
+**Provincia y municipio** (pestaña Finanzas, bloque Industria): parque industrial municipal o polo provincial (caja, votación, seis meses de obra), exención de seguridad e higiene o ingresos brutos para industrias nuevas, y empresas que piden radicarse (frigorífico, autopartista, software, bodega, planta automotriz…) con lo que piden a cambio (terreno, exención). Aceptarlas baja el desempleo en seis meses y después pagan tasas que se ven en la tabla de la plata.
+
+Funciones para el bot de Balance: `cambiarImpuesto(id, ±1)`, `aporteFortunas()`, `promoverSector(id)`, `quitarPromo(id)`, `crearPolo(id)`; local: `crearParqueLocal()`, `toggleExencionLocal()`, `aceptarRadicacion(id)`, `rechazarRadicacion(id)`, y de la etapa 4 `cambiarTributo(id, ±1)`, `fijarDestino(d)`, `moverFondo(m)`.
