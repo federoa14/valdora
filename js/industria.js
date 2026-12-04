@@ -24,7 +24,7 @@ const FISC_I = x => x * 0.4;
 // ---------- Impuestos nacionales con nombre ----------
 const IMPUESTOS_NAC = [
   { id: "iva", nombre: "IVA", niveles: { "-2": "17%", "-1": "19%", "0": "21%", "1": "23%" }, min: -2, max: 1, rec: 0.7, crec: -0.05, infl: 1.2, imagen: -0.8, pobreza: 0.3, grp: { informales: -0.1, jubilados: -0.05 }, desc: "El que más recauda y el que más pagan los pobres: está en el precio de todo." },
-  { id: "ganancias", nombre: "Ganancias de los asalariados", niveles: { "-2": "Eliminada para salarios", "-1": "Piso más alto", "0": "Vigente", "1": "Piso más bajo" }, min: -2, max: 1, rec: 0.35, imagen: -1.2, grp: { media: -0.2 }, actor: ["cgt", -4], desc: "La pagan los sueldos más altos. Los gremios de camioneros y bancarios la odian." },
+  { id: "ganancias", nombre: "Ganancias de los asalariados", niveles: { "-2": "Eliminada para salarios", "-1": "Piso más alto", "0": "Vigente", "1": "Piso más bajo" }, min: -2, max: 1, rec: 0.45, imagen: -0.8, grp: { media: -0.2 }, actor: ["cgt", -4], desc: "La pagan los sueldos más altos. Los gremios de camioneros y bancarios la odian." },
   { id: "sociedades", nombre: "Ganancias de las empresas", niveles: { "-2": "25%", "-1": "30%", "0": "35%", "1": "40%" }, min: -2, max: 1, rec: 0.25, crec: -0.08, clima: -3, actor: ["industria", -3], desc: "Más alta espanta inversiones; más baja las atrae pero recauda menos." },
   { id: "cheque", nombre: "Impuesto al cheque", niveles: { "-2": "Eliminado", "-1": "Mitad a cuenta de Ganancias", "0": "0,6% por movimiento", "1": "1,2%" }, min: -2, max: 1, rec: 0.4, crec: -0.07, des: 0.01, desc: "Recauda fácil pero empuja a la gente a usar efectivo y frena la actividad." },
   { id: "bienes", nombre: "Bienes personales", niveles: { "-2": "Eliminado", "-1": "Alícuota baja", "0": "Vigente", "1": "Alícuota alta" }, min: -2, max: 1, rec: 0.2, imagen: 0.3, crec: -0.02, actor: ["mercados", -2], desc: "Lo pagan los que tienen patrimonio. Recauda poco y es popular subirlo." },
@@ -124,7 +124,7 @@ function industria() { if (!S.industria) S.industria = { promo: {}, polos: [], r
 function previewPromo(id, quitar) {
   const P = SECTORES_PROMO.find(x => x.id === id); if (!P) return null;
   const s = quitar ? -1 : 1;
-  return { deficit: s * P.costo, desempleo: -s * P.empleo, crecimiento: s * P.costo * 0.5,
+  return { deficit: s * P.costo, desempleo: -s * P.empleo, crecimiento: s * P.costo * 0.3,
     texto: quitar ? `Ahorrás ${fmt(P.costo * 0.6, 2)} puntos del PBI netos por año, pero en un año se pierde la mitad del empleo que creó (${fmt(P.empleo * 0.5, 2)} puntos de desempleo) y se enojan ${P.provs.length > 1 ? "las provincias del sector" : "en la provincia del sector"}.`
       : `Cuesta ${fmt(P.costo, 2)} puntos del PBI por año en impuestos que no se cobran; con más actividad se recupera hasta el 40%, así que el costo neto queda en ${fmt(P.costo * 0.6, 2)}. Baja el desempleo ${fmt(P.empleo, 2)} puntos en dos años y atrae inversiones de ${P.inv.toLowerCase()}. Necesita ley.` };
 }
@@ -175,7 +175,7 @@ const POLOS_NAC = [
 ];
 function previewPolo(id) {
   const P = POLOS_NAC.find(x => x.id === id); if (!P) return null;
-  return { deficit: P.costo, desempleo: -P.empleo, crecimiento: 0.1,
+  return { deficit: P.costo, desempleo: -P.empleo, crecimiento: 0.06,
     texto: `Obra de ${P.meses} meses que cuesta ${fmt(P.costo, 2)} puntos del PBI por año mientras se construye. Después atrae empresas: baja el desempleo ${fmt(P.empleo, 2)} puntos en dos años, suma crecimiento y recupera algo de recaudación. ${P.sector && industria().promo[P.sector] ? "Con la promoción del sector vigente, rinde el doble de ofertas." : "Rinde más si el sector tiene régimen de promoción."}` };
 }
 function crearPolo(id) {
@@ -198,7 +198,7 @@ function efectosIndustriaNac(eventos) {
   for (const id in In.promo) {
     const P = SECTORES_PROMO.find(x => x.id === id), t = mes - In.promo[id].desde, r = Math.min(1, t / RAMPA_PROMO);
     out.deficit += P.costo * (1 - 0.4 * r); // el costo es entero desde el día uno; la actividad recupera hasta el 40%
-    out.crecimiento += P.costo * 0.5 * r;
+    out.crecimiento += P.costo * 0.3 * r;
     if (t < RAMPA_PROMO) out.desempleo -= P.empleo / RAMPA_PROMO;
   }
   In.retiros = In.retiros.filter(x => mes - x.desde < 12);
@@ -206,10 +206,10 @@ function efectosIndustriaNac(eventos) {
   for (const pl of In.polos) {
     const P = POLOS_NAC.find(x => x.id === pl.id), t = mes - pl.desde;
     if (pl.estado === "obra") {
-      out.deficit += P.costo; out.crecimiento += 0.05; out.desempleo -= P.empleo * 0.1 / P.meses;
+      out.deficit += P.costo; out.crecimiento += 0.03; out.desempleo -= P.empleo * 0.1 / P.meses;
       if (t >= P.meses) { pl.estado = "operando"; pl.op = mes; if (eventos) eventos.push({ titulo: "Inauguración", texto: `Se inaugura el ${P.nombre.toLowerCase()}: llegan las primeras empresas.`, tipo: "bueno" }); aplicarEfectos({ imagen: 1.5 }); if (typeof registrarHito === "function") registrarHito({ tipo: "obra", txt: `Inauguró el ${P.nombre.toLowerCase()}`, peso: 1.5, valor: 2, mult: "obras" }); }
     } else {
-      const t2 = mes - pl.op; out.deficit -= P.costo * 0.25; out.crecimiento += 0.1;
+      const t2 = mes - pl.op; out.deficit -= P.costo * 0.2; out.crecimiento += 0.06;
       if (t2 < 24) out.desempleo -= P.empleo * 0.9 / 24;
     }
   }
