@@ -18,7 +18,7 @@ function plataNac(pct) {
 }
 function fmtPlataGrande(v, mon) {
   const a = Math.abs(v), s = v < 0 ? "−" : "";
-  if (a >= 1e12) return `${s}${mon} ${fmt(a / 1e12, a >= 1e13 ? 0 : 1)} billones`;
+  if (a >= 1e12) return `${s}${mon} ${fmt(a / 1e12, a >= 1e14 ? 0 : a >= 1e13 ? 1 : 2)} billones`;
   if (a >= 1e9) return `${s}${mon} ${fmt(a / 1e9, a >= 1e10 ? 0 : 1)} mil millones`;
   if (a >= 1e6) return `${s}${mon} ${fmt(a / 1e6, 0)} millones`;
   return `${s}${mon} ${fmt(a, 0)}`;
