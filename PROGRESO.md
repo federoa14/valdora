@@ -181,3 +181,9 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Mi gente: equipo propio (armador, vocero, tesorero, estratega digital, abogado, analista de datos) con capacidad, rasgo, lealtad y sueldo que mejora acciones de campaña, imagen, caja y riesgo; referentes y aliados (intendentes, gremios, movimientos, rurales, pastores, streamers...) que se suman, se atienden o se van; el equipo y los referentes siguen en la próxima partida de la carrera
 - [x] Encuestadora: cuatro consultoras con costo, método, margen de error, sesgo hacia el cliente y riesgo de filtración; mide conocimiento, imagen, intención, techo y chance en concejal, intendente, diputado y senador provincial, gobernador, diputado y senador nacional y presidente; apertura por grupo social y grupos focales; filtrar el estudio a la prensa
 - [x] Pruebas en `tests/personal.js` y en la prueba del celular
+
+## Realismo y variedad (órdenes libres, leyes propias, expedientes que no se repiten)
+- [x] `js/interprete.js`: el Jefe de Gabinete entiende órdenes en lenguaje libre (área, acción, magnitud, plazo, destinatarios y provincia) y arma propuestas con efectos calculados de esas partes; si no entiende, pregunta
+- [x] `js/redactor.js` + `js/ui_redactor.js`: "Escribir desde cero" en Leyes: proyectos y decretos por componentes (qué hace, área, para quién, cuánto, sanción, financiamiento, alcance, vigencia), con articulado, reglas constitucionales del DNU y derogación de leyes vigentes
+- [x] `js/eventos_gen.js`: expedientes generados por plantillas con personas, empresas, provincias y montos, y memoria para no repetir
+- [x] `tests/realismo.js` en npm test

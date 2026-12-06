@@ -135,6 +135,8 @@ for (const [obj, id] of [["intendente", "parana"], ["gobernador", "entrerios"]])
   ok(l.ofertas.length >= 3 && l.ofertas.some(o => o.nombre.includes("Consorcio")) || l.ofertas.length >= 3, `presidente: se presentaron ${l.ofertas.length} empresas`);
   const tend0 = ctx.deficitTendencia();
   const a = ctx.adjudicarObra(l.uid, 0, "tesoro");
+  // si otra oferente la impugna, la obra arranca uno o dos meses después
+  for (let k = 0; k < 3 && a.ok && S.obrasPub.obras.some(o => o.fin === "tesoro" && o.estado === "impugnada"); k++) mesPres(ctx, S);
   ok(a.ok && ctx.obrasTesoroAnual() > 0, `presidente: con el Tesoro la obra cuesta ${ctx.obrasTesoroAnual().toFixed(2)} pp del PBI por año`);
   mesPres(ctx, S);
   ok(ctx.deficitTendencia() > tend0, `presidente: el déficit tiende a subir con la obra (${tend0.toFixed(2)} → ${ctx.deficitTendencia().toFixed(2)})`);

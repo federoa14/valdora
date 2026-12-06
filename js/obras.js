@@ -306,7 +306,8 @@ function avanzarObrasMes(ev) {
     let pago = 0;
     if (o.fin === "caja") pago = o.pagoMes || 0;
     else pago = cuotaObra(o);
-    const frenada = o.fin === "caja" && pago <= 0;
+    // si ya se pagó todo (por atrasos el pago se adelanta al avance), la empresa termina sin cobrar más
+    const frenada = o.fin === "caja" && pago <= 0 && o.costo - o.pagado > 1e-6;
     if (frenada) {
       o.frenos = (o.frenos || 0) + 1;
       if (o.frenos === 1 || o.frenos % 3 === 0) ev.push({ titulo: "Obra frenada", texto: `${o.empresa} paró ${o.nombre.toLowerCase()}: no hay caja para pagar el certificado del mes.`, tipo: "malo" });

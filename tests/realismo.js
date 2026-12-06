@@ -8,7 +8,7 @@ const motor = [...html.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m 
 function nuevo() {
   const ctx = { console, Math, localStorage: { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = v; }, removeItem(k) { delete this._d[k]; } } };
   vm.createContext(ctx);
-  vm.runInContext(motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;this.D=()=>DILEMAS;this.DL=()=>DILEMAS_LOCAL;this.MED=()=>MEDIDAS;", ctx);
+  vm.runInContext(motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;this.D=()=>DILEMAS;this.DL=()=>DILEMAS_LOCAL;this.MED=()=>MEDIDAS;this.AREAS_LEY_=()=>AREAS_LEY;", ctx);
   return ctx;
 }
 const errores = []; const mal = m => errores.push(m);
@@ -64,6 +64,97 @@ if (P1.area.id !== "salud" || P1.mag.pct !== 20 || !P1.prov || P1.plazo.id !== "
 const P2 = c.interpretarOrden("bajá las tarifas de gas");
 if (P2.area.id !== "tarifas" || P2.accion !== "reducir") mal("tarifas: no detectó que bajar la tarifa es subsidiar");
 console.log(`Órdenes libres: ${entendidas}/${ORDENES.length} entendidas`);
+
+// ---------- 2. Redactor por componentes ----------
+c = nuevo(); S = presidente(c);
+const objs = ["programa", "recorte", "impuestoSube", "impuestoBaja", "regular", "desregular", "organismo", "penas", "derecho"];
+const areas = Object.keys(c.AREAS_LEY_()), grupos = ["todos", "jubilados", "empresarios", "campo", "jovenes"];
+let armadas = 0, nombres = new Set();
+for (const objetivo of objs) for (const area of areas) for (const destinatario of grupos) {
+  const ley = c.redactarCompuesta({ area, objetivo, destinatario, monto: "fuerte", sancion: objetivo === "regular" ? "penal" : "ninguna", fin: "rentas", alcance: "nacional", vigencia: "permanente" });
+  armadas++; nombres.add(ley.nombre);
+  for (const k in ley.ef) if (!IND.includes(k) || !isFinite(ley.ef[k])) mal(`ley ${objetivo}/${area}: efecto inválido ${k}`);
+  if (!isFinite(ley.costo) || !isFinite(ley.ideo) || !isFinite(ley.pop)) mal(`ley ${objetivo}/${area}: números inválidos`);
+  if (!ley.articulado || ley.articulado.length < 2) mal(`ley ${objetivo}/${area}: sin articulado`);
+  if ((objetivo === "impuestoSube" || (area === "tributaria" && objetivo !== "penas")) && ley.materia !== "tributaria") mal(`ley ${objetivo}/${area}: un impuesto debería ser materia tributaria`);
+  const insts = c.instrumentosPosibles(ley);
+  if (ley.materia === "tributaria" && insts.find(i => i.id === "dnu").ok) mal(`ley ${objetivo}/${area}: DNU tributario admitido`);
+  if (ley.materia === "penal" && insts.find(i => i.id === "dnu").ok) mal(`ley ${objetivo}/${area}: DNU penal admitido`);
+}
+// las piezas cambian el resultado
+const a1 = c.redactarCompuesta({ area: "social", objetivo: "programa", monto: "simbolico" }), a2 = c.redactarCompuesta({ area: "social", objetivo: "programa", monto: "masivo" });
+if (!(a2.ef.pobreza < a1.ef.pobreza && a2.costo > a1.costo)) mal("el monto no escala efectos y costo");
+const b1 = c.redactarCompuesta({ area: "economia", objetivo: "impuestoSube", destinatario: "empresarios" }), b2 = c.redactarCompuesta({ area: "economia", objetivo: "impuestoSube", destinatario: "trabajadores" });
+if (!(b1.pop > b2.pop)) mal("gravar a las empresas debería ser más popular que gravar a los trabajadores");
+// presentar al Congreso y firmar un DNU
+const r1 = c.presentarLey(c.redactarCompuesta({ area: "salud", objetivo: "programa", destinatario: "jubilados", monto: "moderado" }), {});
+if (!r1 || !r1.msg) mal("no se pudo presentar un proyecto compuesto");
+S.medidasEsteTrimestre = 0;
+const r2 = c.firmarCompuesta(c.redactarCompuesta({ area: "economia", objetivo: "desregular", monto: "moderado" }), "dnu");
+if (!r2.ok) mal("no se pudo firmar un DNU de desregulación: " + r2.msg);
+S.medidasEsteTrimestre = 0;
+const r3 = c.firmarCompuesta(c.redactarCompuesta({ area: "economia", objetivo: "impuestoSube" }), "dnu");
+if (r3.ok) mal("se firmó un DNU tributario");
+// derogar lo que se firmó
+const vig = c.vigentesDerogables();
+const ref = vig.length && vig[vig.length - 1].ref;
+if (ref) { S.medidasEsteTrimestre = 0; const der = c.redactarCompuesta({ objetivo: "derogar", deroga: ref }); const r4 = c.firmarCompuesta(der, "decreto"); if (r4.ok && r4.aprobada && c.vigentesDerogables().some(v => v.ref === ref)) mal("la derogación no sacó la medida de las vigentes"); }
+finitos(S, "redactor");
+console.log(`Redactor: ${armadas} combinaciones, ${nombres.size} títulos distintos`);
+
+// ---------- 3. Expedientes generados y memoria ----------
+let distintosTot = 0, gens = 0, repetidos = 0;
+for (let partida = 0; partida < 4; partida++) {
+  c = nuevo(); S = presidente(c);
+  const vistosMes = [];
+  for (let g = 0; g < 24 && !S.perdio && !S.terminoMandato; g++) {
+    if (S.decisionInicial) c.elegirMinistroEco("ortodoxo");
+    for (let j = 0; j < S.expedientes.length; j++) {
+      const e = S.expedientes[j]; if (e.resuelto) continue;
+      const d = c.D().find(x => x.id === e.id);
+      if (!d) { mal(`expediente ${e.id} sin definición`); continue; }
+      if (d.generado) {
+        gens++;
+        if (!d.titulo || !d.texto || d.opciones.length !== 3 || /\{|undefined|NaN/.test(d.titulo + d.texto + d.opciones.map(o => o.t + o.pista).join())) mal(`generado mal armado: ${d.id} ${d.titulo}`);
+        for (const o of d.opciones) for (const k in o.ind || {}) if (!IND.includes(k) || !isFinite(o.ind[k])) mal(`generado ${d.id}: efecto ${k}`);
+      }
+      vistosMes.push(d.generado ? d.plantilla : d.id);
+      c.resolverExpediente(j, Math.floor(Math.random() * d.opciones.length));
+    }
+    c.terminarTrimestre();
+    finitos(S, "mes " + g);
+  }
+  const ult = vistosMes.slice(-12);
+  repetidos += ult.length - new Set(ult).size;
+  distintosTot += new Set(vistosMes).size / Math.max(1, vistosMes.length);
+  // guardar y cargar con expedientes generados en el historial
+  if (partida === 0 && S.dilemasGen && S.dilemasGen.length) {
+    c.guardar(); const n = S.dilemasGen.length; const id = S.dilemasGen[n - 1].d.id;
+    const c2 = nuevo(); c2.localStorage._d = c.localStorage._d; if (!c2.cargar()) mal("no cargó la partida");
+    if (!c2.D().find(x => x.id === id)) mal("al cargar no volvió el expediente generado");
+  }
+}
+if (gens < 8) mal(`muy pocos expedientes generados: ${gens}`);
+if (repetidos > 4) mal(`demasiadas repeticiones en el último año: ${repetidos}`);
+console.log(`Expedientes: ${gens} generados en 4 mandatos, ${Math.round(distintosTot / 4 * 100)}% distintos, ${repetidos} repeticiones en los últimos 12`);
+
+// local: intendente y gobernador
+for (const obj of ["intendente", "gobernador"]) {
+  c = nuevo();
+  c.iniciarPartida({ nombre: "B", ideo: 50, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, camino: "sumarse", partido: "UR", era: "hoy", objetivo: obj });
+  S = c.get(); S.resultadoGeneral = c.resultadosNacionales(S.candidatos.filter(x => x.activo)); S.perdio = false;
+  try { c.iniciarGobiernoLocal(); } catch (e) { mal(`${obj}: no arrancó la gestión local: ${e.message}`); continue; }
+  let gl = 0;
+  for (let g = 0; g < 18; g++) {
+    for (const x of c.DL()[obj].filter(d => d.generado)) gl++;
+    for (let j = 0; j < (S.expedientesLocal || []).length; j++) if (!S.expedientesLocal[j].resuelto) c.resolverExpLocal(j, 0);
+    c.generarExpLocal();
+  }
+  if (!c.DL()[obj].some(d => d.generado)) mal(`${obj}: no salió ningún expediente generado`);
+  // redactor en escala local
+  const ley = c.redactarCompuesta({ area: "salud", objetivo: "programa", monto: "fuerte" });
+  for (const k in ley.ef) if (!["caja", "desempleo", "pobreza", "inseguridad", "servicios", "deuda", "imagen", "legitimidad", "tension"].includes(k)) mal(`${obj}: ley local con clave nacional ${k}`);
+}
 
 if (errores.length) { console.error(errores.slice(0, 30).join("\n")); console.error(`${errores.length} errores`); process.exit(1); }
 console.log("OK realismo");

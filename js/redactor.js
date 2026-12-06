@@ -48,7 +48,8 @@ const MONTOS_LEY = { simbolico: { f: 0.4, n: "Simbólico" }, moderado: { f: 1, n
 const SANCIONES_LEY = { ninguna: "Sin sanciones", multas: "Multas", clausura: "Multas, clausuras e inhabilitaciones", penal: "Penas de prisión" };
 const IND_LOCALES = ["caja", "desempleo", "pobreza", "inseguridad", "servicios", "deuda", "imagen", "legitimidad", "tension"];
 
-function nombreGrupoLey(g) { if (!g || g === "todos") return "toda la población"; const G = GRUPOS.find(x => x.id === g); return G ? G.nombre.toLowerCase() : g; }
+const GRUPO_LEY_TXT = { jovenes: "los jóvenes", jubilados: "los jubilados", trabajadores: "los trabajadores formales", informales: "los trabajadores informales", media: "la clase media", campo: "los productores del campo", empresarios: "las empresas", estatales: "los empleados estatales" };
+function nombreGrupoLey(g) { if (!g || g === "todos") return "toda la población"; if (GRUPO_LEY_TXT[g]) return GRUPO_LEY_TXT[g]; const G = GRUPOS.find(x => x.id === g); return G ? G.nombre.toLowerCase() : g; }
 function r2(v) { return Math.round(v * 100) / 100; }
 function areaFx(area) { return FX_AREA_LEY[area] || FX_AREA_LEY.economia; }
 
@@ -71,10 +72,12 @@ function componerLey(p) {
   const ley = { area, id: `cmp_${O.id}_${area}${dest ? "_" + dest : ""}`, nombre: "", ideo: O.ideo, pop: O.pop, ef: {}, grupos: {}, act: {}, costo: 0, judicial: O.judicial, materia: "comun", texto: "", escala: local ? "provincial" : "nacional", compuesta: true, piezas: { ...p } };
   const sumar = (dst, src, k = 1) => { for (const x in src || {}) dst[x] = r2((dst[x] || 0) + src[x] * k); };
   const sf = Math.sqrt(f);
-  if (area === "tributaria" || O.id === "impuestoSube" || O.id === "impuestoBaja") ley.materia = "tributaria";
-  if (area === "penal" || O.id === "penas") ley.materia = "penal";
-  if (area === "electoral") ley.materia = "electoral";
+  // materia (decide la mayoría, la cámara de origen y si admite DNU): la pieza "qué hace" pesa más que el área
   if (area === "constitucional") ley.materia = "constitucional";
+  if (area === "electoral") ley.materia = "electoral";
+  if (area === "tributaria") ley.materia = "tributaria";
+  if (area === "penal" || O.id === "penas") ley.materia = "penal";
+  if (O.id === "impuestoSube" || O.id === "impuestoBaja") ley.materia = "tributaria";
   const quien = nombreGrupoLey(dest), areaTxt = (typeof AREAS_LEY !== "undefined" && AREAS_LEY[area]) || area;
   let titulo = "", art1 = "";
   switch (O.id) {
