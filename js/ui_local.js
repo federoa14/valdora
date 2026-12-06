@@ -27,7 +27,7 @@ renderEstado = function () {
   const etM = etiquetaMes(mesDelMandato());
   $("#estado").innerHTML = `
     <span class="pill">${conFecha(`${etM} de 48${mandatoN() > 1 ? ` · ${mandatoN()}.º mandato` : ""}`, fechaMandato(S.mes || 1))}</span>
-    <span class="pill">Caja <b>${Math.round(S.ind.caja)}</b>${S.finLoc && S.finLoc.fondo >= 1 ? ` · fondo ${Math.round(S.finLoc.fondo)}` : ""}</span>
+    <span class="pill">Caja <b>${Math.round(S.ind.caja)}</b>${(() => { const P = typeof proyeccionMesLocal === "function" ? proyeccionMesLocal() : null; return P ? ` <span class="${P.saldo >= 0 ? "up-good" : "up-bad"}" title="${P.saldo >= 0 ? "Superávit" : "Déficit"} estimado del mes">${P.saldo >= 0 ? "+" : "−"}${fmt(Math.abs(P.saldo), 1)}/mes</span>` : ""; })()}${S.finLoc && S.finLoc.fondo >= 1 ? ` · fondo ${Math.round(S.finLoc.fondo)}` : ""}</span>
     <span class="pill">Imagen <b>≈${Math.round(imagenPublicada())}%</b></span>
     <span class="pill">Tensión <b>${Math.round(S.ind.tension)}</b></span>
     <span class="pill" title="Casilleros de agenda del mes">Agenda <b>${agendaDisponible()}</b>/${agendaMax()}</span>`;
@@ -59,7 +59,7 @@ function renderGobiernoLocal() {
   const I = S.ind, yo = S.jugador, gob = S.cfg.objetivo === "gobernador";
   UI.tabLoc = UI.tabLoc || "despacho";
   const pend = S.expedientesLocal.filter(e => !e.resuelto).length;
-  const tabs = [["despacho", `Despacho${pend ? " (" + pend + ")" : ""}`], ["resumen", "Estadísticas"], ["finanzas", "Finanzas"], ["presupuesto", "Presupuesto"], ["leg", gob ? "Legislatura" : "Concejo Deliberante"], ["leyes", gob ? "Leyes" : "Ordenanzas"], ["boletin", "Boletín Oficial"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["nacion", `${gob ? "Gestiones ante la Nación" : "Gestiones ante la provincia"}${typeof pendientesRelLocal === "function" && pendientesRelLocal() ? " (" + pendientesRelLocal() + ")" : ""}`], ["territorio", gob ? "Ficha de la provincia" : "Ficha del municipio"]];
+  const tabs = [["despacho", `Despacho${pend ? " (" + pend + ")" : ""}`], ["resumen", "Estadísticas"], ["finanzas", "Finanzas"], ["presupuesto", "Presupuesto"], ["obras", `Obras públicas${typeof obrasEst === "function" && S.obrasPub && S.obrasPub.lics.some(licAbierta) ? " (" + S.obrasPub.lics.filter(licAbierta).length + ")" : ""}`], ["leg", gob ? "Legislatura" : "Concejo Deliberante"], ["leyes", gob ? "Leyes" : "Ordenanzas"], ["boletin", "Boletín Oficial"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["nacion", `${gob ? "Gestiones ante la Nación" : "Gestiones ante la provincia"}${typeof pendientesRelLocal === "function" && pendientesRelLocal() ? " (" + pendientesRelLocal() + ")" : ""}`], ["territorio", gob ? "Ficha de la provincia" : "Ficha del municipio"]];
   const P = S.presidente;
   let cuerpo = "";
   if (UI.tabLoc === "despacho") {
@@ -98,6 +98,7 @@ function renderGobiernoLocal() {
     cuerpo = htmlRelacionesLocal();
   }
   if (UI.tabLoc === "finanzas" && typeof htmlFinanzasLocales === "function") cuerpo = htmlFinanzasLocales();
+  if (UI.tabLoc === "obras" && typeof htmlObras === "function") cuerpo = htmlObras();
   if (UI.tabLoc === "territorio") cuerpo = htmlFichaEnJuego();
   if (UI.tabLoc === "leyes") cuerpo = htmlLeyes();
   if (UI.tabLoc === "boletin") cuerpo = htmlBoletin();
@@ -115,6 +116,7 @@ function renderGobiernoLocal() {
   bindLeyes(renderGobiernoLocal);
   if (UI.tabLoc === "nacion") bindRelacionesLocal(renderGobiernoLocal);
   if (UI.tabLoc === "finanzas" && typeof bindFinanzasLocales === "function") bindFinanzasLocales(renderGobiernoLocal);
+  if (UI.tabLoc === "obras" && typeof bindObras === "function") bindObras(renderGobiernoLocal);
   document.querySelectorAll("[data-lexp]").forEach(b => b.onclick = () => {
     const r = resolverExpLocal(+b.dataset.lexp, +b.dataset.lop);
     if (r.msg || (r.pasos && r.pasos.length)) colaEventos([{ titulo: "Resultado", texto: r.msg || "Hecho.", pasos: r.pasos, tipo: r.tipo || "info" }], renderGobiernoLocal);

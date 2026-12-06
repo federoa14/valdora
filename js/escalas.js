@@ -329,6 +329,20 @@ function fxLocal(fx) {
   return {};
 }
 
+// flujos trimestrales de la caja con lo vigente (sin imprevistos). Los usa el cierre del mes
+// y el panel de Finanzas para la proyección del mes siguiente.
+function flujosBaseLocal() {
+  const I = S.ind;
+  const gasto = Object.values(S.presLocal).reduce((a, v) => a + v, 0) / 6; // promedio de % de cambio
+  // cada territorio tiene su dependencia de la Nación, su holgura fiscal y sus regalías (ver territorios.js)
+  const ff = typeof factoresFiscales === "function" ? factoresFiscales() : { dep: 0.77, fisc: 0, reg: 0, tension: 0, erosion: 0.06 };
+  const ingresos = 26 + ff.fisc;
+  const copa = ingresos * ff.dep * (1 - ff.erosion * S.inflNacional) + (P_rel() > 30 ? 4 : P_rel() < -30 ? -4 : 0) * ff.dep / 0.77;
+  const propios = ingresos * (1 - ff.dep) * (1 - 0.015 * S.inflNacional) + S.tasa * 2;
+  const funcionamiento = 26, partidas = gasto * 0.3, intereses = I.deuda * 0.05;
+  const gastos = funcionamiento + partidas + intereses;
+  return { copa, propios, gastos, ingresos, ff, funcionamiento, partidas, intereses, gastoProm: gasto };
+}
 function finTrimestreLocal() {
   const I = S.ind, yo = S.jugador, gob = S.cfg.objetivo === "gobernador";
   const ev = [];
@@ -341,16 +355,11 @@ function finTrimestreLocal() {
   S.inflNacional = Math.max(0.5, suav(S.inflNacional, 2.5, 0.85) + ruido(0.6));
   const crisisNac = R.rand() < 0.08 * f;
   if (crisisNac) { S.inflNacional += 3; ev.push({ titulo: "Crisis en la economía nacional", texto: "Una devaluación nacional golpea la recaudación y los precios.", tipo: "malo" }); }
-  // caja: coparticipación + recursos propios + transferencias - gastos
-  const gasto = Object.values(S.presLocal).reduce((a, v) => a + v, 0) / 6; // promedio de % de cambio
-  // cada territorio tiene su dependencia de la Nación, su holgura fiscal y sus regalías (ver territorios.js)
-  const ff = typeof factoresFiscales === "function" ? factoresFiscales() : { dep: 0.77, fisc: 0, reg: 0, tension: 0, erosion: 0.06 };
-  const ingresos = 26 + ff.fisc;
-  const copa = ingresos * ff.dep * (1 - ff.erosion * S.inflNacional) + (P_rel() > 30 ? 4 : P_rel() < -30 ? -4 : 0) * ff.dep / 0.77;
-  const propios = ingresos * (1 - ff.dep) * (1 - 0.015 * S.inflNacional) + S.tasa * 2;
-  const gastos = 26 + gasto * 0.3 + I.deuda * 0.05;
-  // finanzas locales (js/finanzas_locales.js): tasas e impuestos propios, fondo anticíclico, destino del superávit
-  const FL = typeof finanzasLocalesMes === "function" ? finanzasLocalesMes({ copa, propios, gastos, ingresos, ff, f }) : { copa, propios, gastos, imagen: 0, tension: 0 };
+  // caja: coparticipación + recursos propios + transferencias - gastos (ver flujosBaseLocal)
+  const B = flujosBaseLocal();
+  // finanzas locales (js/finanzas_locales.js): tasas e impuestos propios, obras, fondo anticíclico, destino del superávit
+  const FL = typeof finanzasLocalesMes === "function" ? finanzasLocalesMes({ ...B, f, fijar: true }) : { copa: B.copa, propios: B.propios, gastos: B.gastos, imagen: 0, tension: 0 };
+  const ff = B.ff;
   I.caja = R.clamp(I.caja + (FL.copa + FL.propios - FL.gastos) * f, -50, 200);
   if (typeof finanzasLocalesDespues === "function") finanzasLocalesDespues(ev);
   // indicadores

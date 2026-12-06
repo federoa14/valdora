@@ -161,3 +161,8 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 ## v0.14: Más fácil ganar las elecciones
 - [x] Medición con `npm run balance` (jugador razonable, 10 escenarios): antes ganaba el 13% de las campañas, ahora el 63%
 - [x] Perillas reunidas en `BAL` (js/engine.js): conocimiento inicial, acciones de los rivales, operaciones de prensa, partido nuevo, PASO, territorio local, escándalos
+
+## Etapa 22: v0.23 — La caja del mes y obras públicas con licitación (pedido de Federico)
+- [x] `js/caja.js` y `js/ui_caja.js`: panel "La caja del mes" con lo que entra, lo que sale y lo que queda (superávit o déficit bien visible), detalle por concepto, cómo se movió la caja, cuántos meses aguanta y los últimos 12 meses; en Finanzas (provincia y municipio) y arriba de Economía (Nación, en pesos y dólares por mes); la barra superior local muestra el resultado del mes
+- [x] `js/obras.js` y `js/ui_obras.js`: pestaña Obras públicas en los tres cargos ejecutivos; licitación pública (ofertas el mes siguiente) o contratación directa; empresas con precio, plazo, calidad y riesgo, vinculadas a aportantes; pago con caja o con deuda (crédito con cuotas e intereses; el presidente con el Tesoro o con deuda); impugnaciones, atrasos, redeterminaciones, escándalos, inauguración, mantenimiento y roturas
+- [x] Prueba `tests/obras.js` dentro de `npm test`

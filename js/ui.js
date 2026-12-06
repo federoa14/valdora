@@ -396,7 +396,7 @@ function renderGobierno() {
   renderEstado();
   const I = S.ind, yo = S.jugador;
   const pendExp = (S.expedientes || []).filter(e => !e.resuelto).length;
-  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${(S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
+  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["obras", `Obras públicas${typeof obrasEst === "function" && S.obrasPub && S.obrasPub.lics.some(licAbierta) ? " (" + S.obrasPub.lics.filter(licAbierta).length + ")" : ""}`], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${(S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
   const indicadores = [
     ["inflacion", "Inflación mensual", fmt(I.inflacion) + "%", true],
     ["desempleo", "Desempleo", fmt(I.desempleo) + "%", true],
@@ -529,7 +529,8 @@ function renderGobierno() {
   if (UI.tabGob === "leyes") cuerpo = htmlLeyes();
   if (UI.tabGob === "boletin") cuerpo = htmlBoletin();
   if (UI.tabGob === "gabinete") cuerpo = htmlGabinete();
-  if (UI.tabGob === "economia") cuerpo = htmlEconomia();
+  if (UI.tabGob === "economia") cuerpo = (typeof htmlCajaNacional === "function" ? htmlCajaNacional() : "") + htmlEconomia();
+  if (UI.tabGob === "obras" && typeof htmlObras === "function") cuerpo = htmlObras();
   if (UI.tabGob === "empresas") cuerpo = typeof htmlTabEmpresas === "function" ? htmlTabEmpresas() : "";
   if (UI.tabGob === "conflictos") cuerpo = htmlConflictos();
   app.innerHTML = `
@@ -549,6 +550,7 @@ function renderGobierno() {
   bindLeyes(renderGobierno);
   bindBoletin(renderGobierno);
   bindGestion(renderGobierno);
+  if (UI.tabGob === "obras" && typeof bindObras === "function") bindObras(renderGobierno);
   document.querySelectorAll("[data-exp]").forEach(b => b.onclick = () => {
     const r = resolverExpediente(+b.dataset.exp, +b.dataset.op);
     if (r.msg || (r.pasos && r.pasos.length)) {

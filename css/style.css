@@ -622,3 +622,81 @@ body.daltonismo .mapa .prov.sel { stroke: #fff; stroke-width: 2.4; }
   .eco-recorte { display: -webkit-box !important; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .eco-vermas { display: inline-block; background: none; border: 0; padding: 6px 0; min-height: 0 !important; color: var(--sel); font-size: .8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 }
+
+/* ===== La caja del mes: entra, sale y queda (js/ui_caja.js) ===== */
+.caja-mes h4 { margin: 0 0 6px; font-size: .92rem; }
+.caja-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 10px; }
+.caja-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.02); min-width: 0; }
+.caja-tile .ct-l { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.caja-tile .ct-v { font-size: 1.45rem; font-variant-numeric: tabular-nums; line-height: 1.15; overflow-wrap: anywhere; }
+.caja-tile .ct-s { font-size: .76rem; color: var(--muted); }
+.caja-tile.entra { border-left: 4px solid var(--good); } .caja-tile.entra .ct-v { color: var(--good); }
+.caja-tile.sale { border-left: 4px solid var(--bad); } .caja-tile.sale .ct-v { color: var(--bad); }
+.caja-tile.queda.sup { background: rgba(63,191,127,.12); border-color: rgba(63,191,127,.55); } .caja-tile.queda.sup .ct-v { color: var(--good); }
+.caja-tile.queda.def { background: rgba(239,100,87,.13); border-color: rgba(239,100,87,.6); } .caja-tile.queda.def .ct-v { color: var(--bad); }
+.caja-barras { display: grid; gap: 5px; margin-bottom: 10px; }
+.cb-fila { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); }
+.cb-pista { position: relative; height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.cb-pista i, .cl-barra i { display: block; height: 100%; border-radius: 999px; transition: width .4s ease; }
+.cb-entra { background: var(--good); } .cb-sale { background: var(--bad); }
+.cb-hueco { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.55) 0 3px, transparent 3px 6px); border-radius: 0 999px 999px 0; }
+.caja-aviso { padding: 8px 12px; border-radius: 8px; background: rgba(63,191,127,.1); border: 1px solid rgba(63,191,127,.35); font-size: .88rem; }
+.caja-aviso.aviso { background: rgba(227,166,59,.1); border-color: rgba(227,166,59,.45); }
+.caja-aviso.malo { background: rgba(239,100,87,.12); border-color: rgba(239,100,87,.5); }
+.caja-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+.caja-lista { list-style: none; margin: 0; padding: 0; }
+.caja-lista li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.cl-fila { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.cl-n { min-width: 0; }
+.cl-v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cl-v.neg { color: var(--warn); }
+.cl-barra { height: 4px; border-radius: 999px; background: var(--chip); margin-top: 4px; overflow: hidden; }
+.cl-q { margin-top: 2px; }
+.cl-total { border-bottom: 0 !important; } .cl-total .cl-fila { font-weight: 700; }
+.caja-pie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 12px; align-items: start; }
+.caja-mov tr.base td, .caja-mov tr.total td { font-weight: 700; }
+.caja-mov tr.total td { border-top: 2px solid var(--line); }
+.caja-mov td:first-child { text-align: left; }
+.hist-saldo svg { width: 100%; height: 80px; display: block; margin-top: 4px; }
+.hist-saldo .hs-eje { stroke: currentColor; opacity: .3; }
+.hs-sup { fill: var(--good); } .hs-def { fill: var(--bad); }
+.hs-ref { display: flex; justify-content: space-between; }
+button.linkish { background: none; color: var(--accent); padding: 0; font-weight: 600; text-decoration: underline; }
+@media (max-width: 760px) {
+  .caja-tiles { grid-template-columns: 1fr; gap: 6px; }
+  .caja-tile { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; padding: 9px 12px; }
+  .caja-tile .ct-v { grid-row: 1; grid-column: 2; text-align: right; font-size: 1.2rem; }
+  .caja-tile .ct-s { grid-column: 1 / -1; text-align: right; }
+  .caja-cols, .caja-pie { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .cb-pista i, .cl-barra i { transition: none; } }
+
+/* ===== Obras públicas y licitaciones (js/ui_obras.js) ===== */
+.ob-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.ob-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,.02); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ob-card.ocupada { opacity: .6; }
+.ob-card .row { gap: 6px; flex-wrap: wrap; }
+.ob-cab { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; justify-content: space-between; }
+.ob-cab b { font-family: var(--serif); font-size: 1rem; margin-right: auto; }
+.ob-chip { display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); white-space: nowrap; }
+.ob-chip.bueno { color: var(--good); border-color: rgba(63,191,127,.5); }
+.ob-chip.aviso { color: var(--warn); border-color: rgba(227,166,59,.5); }
+.ob-chip.malo { color: var(--bad); border-color: rgba(239,100,87,.55); }
+.ob-avance { position: relative; height: 18px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.ob-avance i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--good)); }
+.ob-avance span { position: absolute; inset: 0; text-align: center; font-size: .72rem; line-height: 18px; font-weight: 700; }
+.ob-datos { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); align-items: center; }
+.ob-medidor { display: inline-block; width: 60px; height: 7px; border-radius: 999px; background: var(--chip); overflow: hidden; vertical-align: middle; }
+.ob-medidor i { display: block; height: 100%; }
+.ob-medidor i.ok { background: var(--good); } .ob-medidor i.med { background: var(--warn); } .ob-medidor i.mal { background: var(--bad); }
+.ob-lic { margin-bottom: 10px; }
+.ob-ofertas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ob-oferta { border: 1px dashed var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ob-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 0; }
+.ob-dl dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ob-dl dd { margin: 0; font-size: .86rem; }
+.ob-pagar { display: grid; gap: 8px; }
+.ob-pagar button { width: 100%; }
+.ob-pagar p { margin: 3px 0 0; }
+.ob-term { margin: 0; padding-left: 18px; }
+@media (max-width: 760px) { .ob-grid, .ob-ofertas { grid-template-columns: 1fr; } }
