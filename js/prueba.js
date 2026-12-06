@@ -9,8 +9,8 @@
 //  el panel de Partidas.
 // =============================================================
 
-const CFG_PRUEBA = { nombre: "Julia Montenegro", ideo: 58, carisma: 7, oratoria: 6, gestion: 6, negociacion: 5,
-  objetivo: "presidente", camino: "sumarse", partido: "FC", nombrePartido: "", tipoInterna: null, era: "hoy", precampana: 0, legajoId: null };
+const CFG_PRUEBA = { nombre: "Julia Montenegro", ideo: 45, carisma: 7, oratoria: 6, gestion: 6, negociacion: 5,
+  objetivo: "presidente", camino: "sumarse", partido: "MNJ", nombrePartido: "", tipoInterna: null, era: "hoy", precampana: 0, legajoId: null };
 
 // una semana de campaña con criterio razonable: inscribirse o ganar la interna, plata, y recorrer las provincias grandes
 function _semanaPrueba() {

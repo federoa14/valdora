@@ -367,7 +367,7 @@ terminarTrimestre = function () {
   const seg = S.gabinete.find(m => m.cargo === "Seguridad"); if (seg) S.ind.inseguridad -= (seg.comp - 5) * 0.4 * f;
   const des = S.gabinete.find(m => m.cargo === "Desarrollo Social"); if (des) S.ind.tension -= (des.comp - 5) * 0.4 * f;
   const int = S.gabinete.find(m => m.cargo === "Interior"); if (int) moverGobernadores((int.comp - 5) * 1.2 * f);
-  const trimActual = S.trimestre;
+  const trimActual = trimestreDelMandato();
   const ev = _terminarTrimestre();
   if (S.perdio) return ev;
   derivaActores();

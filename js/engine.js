@@ -42,6 +42,13 @@ const BAL = {
 function mesDeSemana(s) { return Math.ceil(s / 2); }
 const TRIMESTRES_MANDATO = 16;
 const MESES_MANDATO = 48;
+// Mandatos consecutivos (reelección, js/reeleccion.js): el contador de meses sigue corriendo
+// y el mandato en curso arranca en S.inicioMandato (1 en el primero, 49 en el segundo...)
+function inicioMandato() { return (S && S.inicioMandato) || 1; }
+function mesDelMandato() { return ((S && S.mes) || 1) - inicioMandato() + 1; }
+function trimestreDelMandato() { return Math.ceil(mesDelMandato() / 3); }
+function finDelMandato() { return inicioMandato() + MESES_MANDATO - 1; }
+function mandatoN() { return (S && S.mandatoN) || 1; }
 // paso de tiempo: el modelo está calibrado por trimestre; un turno mensual es un tercio
 function pasoT() { return (S && S.paso) || 1; }
 function suav(x, obj, a) { const k = Math.pow(a, pasoT()); return x * k + obj * (1 - k); }
@@ -981,7 +988,7 @@ function terminarTrimestre() {
     }
   }
   // Elecciones de medio término (trimestre 8)
-  if (cierre && S.trimestre === 8) eventos.push(medioTermino());
+  if (cierre && trimestreDelMandato() === 8) eventos.push(medioTermino());
   // Tensión social extrema (se evalúa al cierre de cada trimestre; avisa antes)
   if (!cierre && I.tension >= 85 && S.tensionAlta >= 1) eventos.push({ titulo: "La calle hierve", texto: "La tensión social sigue arriba de 85. Si no baja antes del cierre del trimestre, tu gobierno cae.", tipo: "malo" });
   if (!cierre) { /* nada */ } else if (I.tension >= 85) {
@@ -1016,7 +1023,7 @@ function terminarTrimestre() {
   S.mes++;
   S.trimestre = Math.ceil(S.mes / 3);
   S.medidasEsteTrimestre = 0;
-  if (S.mes > MESES_MANDATO) { S.terminoMandato = true; S.trimestre = TRIMESTRES_MANDATO + 1; }
+  if (S.mes > finDelMandato()) { S.terminoMandato = true; S.trimestre = Math.ceil(S.mes / 3); }
   return eventos;
 }
 
