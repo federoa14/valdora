@@ -41,7 +41,7 @@ function renderLegislador() {
   const L = S.leg2, yo = S.jugador;
   UI.tabLeg = UI.tabLeg || "recinto";
   const pend = S.proyLeg.filter(p => !p.resuelto).length + S.expLeg.filter(e => !e.resuelto).length;
-  const tabs = [["recinto", `Recinto y bloque${pend ? " (" + pend + ")" : ""}`], ["acciones", "Acciones del jefe de bloque"], ["leyes", "Leyes propias"], ["peso", `Peso y negociación${S.pl && S.pl.cobros.some(c => !c.resuelto) ? " (!)" : ""}`], ["camara", "La Cámara"], ["resumen", "Tu carrera"]];
+  const tabs = [["recinto", `Recinto y bloque${pend ? " (" + pend + ")" : ""}`], ["acciones", "Acciones del jefe de bloque"], ["leyes", `Leyes propias${typeof pendientesTramite === "function" && pendientesTramite() ? " (!)" : ""}`], ["peso", `Peso y negociación${S.pl && S.pl.cobros.some(c => !c.resuelto) ? " (!)" : ""}`], ["camara", "La Cámara"], ["resumen", "Tu carrera"]];
   let cuerpo = "";
   if (UI.tabLeg === "recinto") {
     cuerpo = `<p class="small muted">Este mes se vota este proyecto. Vos fijás la línea del bloque: cuanto más baja la disciplina y más lejos está el proyecto de la identidad del partido, más diputados tuyos se dan vuelta o se ausentan. ${S.oficialismo ? "Sos oficialismo: el presidente espera tus votos." : "Sos oposición: el Ejecutivo necesita negociar con vos."}</p>
@@ -75,6 +75,8 @@ function renderLegislador() {
         <button class="opcion" data-al="gobernadores" ${sin}><b>Repartir obras con los gobernadores</b><span class="small muted">Gasta un favor: disciplina e influencia</span></button>
         <button class="opcion" data-al="medios" ${sin}><b>Entrevista en televisión</b><span class="small muted">Imagen, según tu oratoria</span></button>
         <button class="opcion" data-al="sesionEsp" ${sin}><b>Pedir sesión especial</b><span class="small muted">Tu proyecto más viejo, sin dictamen: dos tercios</span></button>
+        <button class="opcion" data-al="informes" ${sin}><b>Pedido de informes al Ejecutivo</b><span class="small muted">Proyecto de resolución: mayoría simple. El oficialismo suele bloquearlo</span></button>
+        <button class="opcion" data-al="declaracion" ${sin}><b>Proyecto de declaración</b><span class="small muted">Beneplácito, repudio o interés: barato, suma imagen en tu provincia</span></button>
         <button class="opcion" data-al="interpelar" ${sin}><b>Interpelar al Jefe de Gabinete</b><span class="small muted">Art. 101: mayoría absoluta. Solo desde la oposición</span></button>
         <button class="opcion" data-al="juicio" ${sin}><b>${camLeg().sen ? "Votar la destitución del presidente" : "Pedir juicio político al presidente"}</b><span class="small muted">${camLeg().sen ? "Art. 59: el Senado juzga y destituye con dos tercios" : "Art. 53: dos tercios"}. Arma de doble filo</span></button>
       </div>

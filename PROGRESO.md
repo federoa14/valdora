@@ -159,3 +159,11 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/caja.js` y `js/ui_caja.js`: panel "La caja del mes" con lo que entra, lo que sale y lo que queda (superávit o déficit bien visible), detalle por concepto, cómo se movió la caja, cuántos meses aguanta y los últimos 12 meses; en Finanzas (provincia y municipio) y arriba de Economía (Nación, en pesos y dólares por mes); la barra superior local muestra el resultado del mes
 - [x] `js/obras.js` y `js/ui_obras.js`: pestaña Obras públicas en los tres cargos ejecutivos; licitación pública (ofertas el mes siguiente) o contratación directa; empresas con precio, plazo, calidad y riesgo, vinculadas a aportantes; pago con caja o con deuda (crédito con cuotas e intereses; el presidente con el Tesoro o con deuda); impugnaciones, atrasos, redeterminaciones, escándalos, inauguración, mantenimiento y roturas
 - [x] Prueba `tests/obras.js` dentro de `npm test`
+
+## Etapa 23: v0.24 — Trámite parlamentario realista (pedido de Federico)
+- [x] `js/tramite.js`: cada ordenanza o ley propia es un expediente con número, giro a una, dos o tres comisiones (Hacienda si cuesta plata, Asuntos Constitucionales si toca instituciones), presidentes de comisión por bloque y vocales por D'Hondt
+- [x] Dictamen de mayoría con firmas; la comisión puede cajonearlo, pedir cambios o dictaminar con modificaciones; orden del día y votación en la sesión siguiente, en general y en particular (los artículos polémicos se pueden caer)
+- [x] Congreso: media sanción, comisiones de la revisora y vuelta a la cámara de origen por art. 81 (aceptar cambios o insistir con la misma mayoría)
+- [x] Pedidos sobre el expediente: funcionario en la comisión (o exponer, como jefe de bloque), negociar con un bloque (obras, cargos o cambios al texto), moción de preferencia, emplazamiento a comisiones, sobre tablas y retirar
+- [x] Pedidos de informes del Concejo, la Legislatura o Diputados al Ejecutivo cuando la oposición tiene mayoría (contestar, mandar al funcionario, evasivas; ignorarlos termina en llamado a sala o interpelación); el jefe de bloque presenta pedidos de informes y proyectos de declaración
+- [x] `js/ui_tramite.js`: ficha del expediente con etapas, comisiones, firmas probables y decisiones pendientes; prueba en `tests/tramite.js`
