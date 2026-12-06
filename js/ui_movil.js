@@ -246,8 +246,8 @@ function renderMapaMovil() {
 // 14 pestañas en una fila con desplazamiento lateral son difíciles de encontrar:
 // en el celular se muestran 4 grupos y, debajo, sólo las pestañas del grupo activo.
 const GRUPOS_PESTANAS = {
-  tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
-  ltab: [["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["presupuesto", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
+  tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "obras", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
+  ltab: [["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["finanzas", "presupuesto", "obras", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
 };
 function agruparPestanas() {
   app.querySelectorAll(".grupos-nav").forEach(g => g.remove());
