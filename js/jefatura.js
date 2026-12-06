@@ -96,32 +96,48 @@ function nombreMinistroJG(cargo) {
   return `la cartera de ${cargo}`;
 }
 
-// interpreta la orden y arma las propuestas
-function ordenJefatura(texto) {
+// piensa la orden (pensamiento.js) y arma las propuestas
+function ordenJefatura(texto, opts = {}) {
   if (!S || S.fase !== "gobierno") return { ok: false, msg: "Solo el presidente da órdenes a la Jefatura de Gabinete." };
   const t = String(texto || "").trim();
   if (t.length < 4) return { ok: false, msg: "Escribí la orden con tus palabras. Por ejemplo: «" + EJEMPLOS_ORDEN[0] + "»." };
   if (S.ordenesMes == null || S.ordenesMesId !== S.mes) { S.ordenesMes = 0; S.ordenesMesId = S.mes; }
   if (S.ordenesMes >= 2) return { ok: false, msg: "El Jefe de Gabinete ya está trabajando en dos órdenes este mes. Esperá al mes que viene." };
-  // el intérprete separa la orden en partes (área, acción, magnitud, plazo, destinatarios, provincia)
-  const P = typeof interpretarOrden === "function" ? interpretarOrden(t) : null;
-  if (!P || !P.area) return { ok: false, pregunta: P ? preguntaJG(P, t) : null, msg: "El Jefe de Gabinete necesita saber sobre qué tema." };
-  if (!P.accion) P.accion = P.area.tipo === "precio" ? "reducir" : "aumentar";
-  S.ordenesMes++;
+  const Z = typeof pensarOrden === "function" ? pensarOrden(t, opts) : { tipo: "orden", P: interpretarOrden(t), E: { paises: [], orgs: [] }, notas: [] };
+  // no entendió: lo dice y pregunta; no gasta la orden
+  if (Z.tipo === "noEntendi") return { ok: false, noEntendi: true, pregunta: Z.pregunta, msg: "El Jefe de Gabinete no entendió la orden." };
   const jg = typeof titularDe === "function" ? titularDe("Jefe de Gabinete") : null;
-  const consultados = P.area.consulta.map(c => ({ cargo: c, nombre: nombreMinistroJG(c) }));
-  // un jefe de gabinete capaz trae tres opciones; uno flojo, dos
   const comp = jg ? jg.comp : 6;
   const cuantas = comp >= 5 ? 3 : 2;
-  // memoria: insistir con lo mismo rinde menos
   S.ordenesHist = S.ordenesHist || [];
+  // lo imposible, lo inviable o lo que no le toca al presidente: explica y ofrece las vías posibles
+  if (Z.tipo === "caso") {
+    S.ordenesMes++;
+    const C = Z.caso;
+    const consultados = C.consulta.map(c => ({ cargo: c, nombre: nombreMinistroJG(c) }));
+    const n = Z.veredicto === "riesgoso" ? Math.max(cuantas, 3) : cuantas + 1;
+    const props = Z.alternativas.slice(0, n).map((p, i) => ({ i, t: p.t, d: p.d, op: p.op || {}, fn: p.fn || null, ver: p.ver || null, accion: p.accion || null, texto: p.texto || null, sinCasillero: !!p.sinCasillero }));
+    S.ordenesHist.push({ mes: S.mes, area: "caso:" + C.id, accion: Z.veredicto });
+    if (S.ordenesHist.length > 30) S.ordenesHist.shift();
+    S.ordenJG = { texto: t, objetivo: "caso:" + C.id, nombre: Z.entendido, entendido: Z.entendido, veredicto: Z.veredicto, razones: Z.razones, nota: "", jg: jg ? jg.nombre : "Tu jefe de gabinete", consultados, propuestas: props, mes: S.mes, ejecutada: null };
+    log(`Le ordenaste a la Jefatura de Gabinete: «${t}». Respuesta: ${VEREDICTOS[Z.veredicto].nombre.toLowerCase()}. Propone ${props.length} alternativas.`, Z.veredicto === "viable" ? "info" : "aviso");
+    return { ok: true, orden: S.ordenJG };
+  }
+  const P = Z.P;
+  if (!P.accion) P.accion = P.area.tipo === "precio" ? "reducir" : "aumentar";
+  S.ordenesMes++;
+  const consultados = P.area.consulta.map(c => ({ cargo: c, nombre: nombreMinistroJG(c) }));
+  // memoria: insistir con lo mismo rinde menos
   const previa = S.ordenesHist.filter(o => o.area === P.area.id && S.mes - o.mes <= 6);
   const desgaste = previa.length ? Math.pow(0.75, previa.length) : 1;
-  const props = armarPropuestasOrden(P, cuantas).map((p, i) => ({ i, t: p.t, d: p.d, op: desgaste < 1 ? escalarOp(p.op, desgaste, true) : p.op, fn: p.fn || null, ver: p.ver || null }));
+  let props = armarPropuestasOrden(P, cuantas);
+  if (typeof ajustarPorEntidades === "function") props = ajustarPorEntidades(props, Z.E, P);
+  props = props.map((p, i) => ({ i, t: p.t, d: p.d, op: desgaste < 1 ? escalarOp(p.op, desgaste, true) : p.op, fn: p.fn || null, ver: p.ver || null }));
   S.ordenesHist.push({ mes: S.mes, area: P.area.id, accion: P.accion });
   if (S.ordenesHist.length > 30) S.ordenesHist.shift();
-  const nota = previa.length ? `Ya trabajamos esto en el mes ${previa[previa.length - 1].mes}: lo que queda por hacer rinde menos.` : "";
-  S.ordenJG = { texto: t, objetivo: P.area.id, nombre: P.area.nombre, entendido: entendidoTxt(P), nota, jg: jg ? jg.nombre : "Tu jefe de gabinete", consultados, propuestas: props, mes: S.mes, ejecutada: null };
+  const notas = [...(Z.notas || [])];
+  if (previa.length) notas.push(`Ya trabajamos esto en el mes ${previa[previa.length - 1].mes}: lo que queda por hacer rinde menos.`);
+  S.ordenJG = { texto: t, objetivo: P.area.id, nombre: P.area.nombre, entendido: entendidoTxt(P) + (Z.E && Z.E.paises.length && ["exterior", "defensa", "deuda", "reservas"].includes(P.area.id) ? `, con ${listaY(Z.E.paises.map(nombrePais))}` : "") + (Z.E && Z.E.monto && ["deuda", "reservas"].includes(P.area.id) ? `, por ${Z.E.monto.millones.toLocaleString("es-AR")} millones de dólares` : ""), nota: notas.join(" "), jg: jg ? jg.nombre : "Tu jefe de gabinete", consultados, propuestas: props, mes: S.mes, ejecutada: null, veredicto: "viable" };
   log(`Le ordenaste a la Jefatura de Gabinete: «${t}». Entendió: ${S.ordenJG.entendido}. Consultó a ${consultados.map(c => c.nombre).join(", ")} y trae ${props.length} propuestas.`, "info");
   return { ok: true, orden: S.ordenJG };
 }
@@ -130,6 +146,8 @@ function ejecutarPropuestaJG(i) {
   const O = S.ordenJG;
   if (!O || O.ejecutada != null) return { ok: false, msg: "No hay propuestas pendientes." };
   const p = O.propuestas[i]; if (!p) return { ok: false, msg: "Propuesta desconocida." };
+  // "llevar al redactor": no se ejecuta acá, se abre el redactor de leyes con el pedido escrito
+  if (p.accion === "redactor" && p.sinCasillero) { O.ejecutada = i; return { ok: true, redactor: p.texto || O.texto, msg: "Te llevo al redactor de leyes con tu pedido escrito." }; }
   const hacer = () => {
     const jg = typeof titularDe === "function" ? titularDe("Jefe de Gabinete") : null;
     const f = jg && typeof factorMinistro === "function" ? factorMinistro(jg) : 1;
@@ -145,7 +163,7 @@ function ejecutarPropuestaJG(i) {
     if (typeof publicarBoletin === "function") publicarBoletin("resolucion", p.t, p.d, { organismo: "Jefatura de Gabinete de Ministros" });
     const msg = `Se pone en marcha: ${p.t}. ${r.msg || ""}`.trim();
     log(msg, "bueno");
-    return { ok: true, msg, pasos: r.pasos || [] };
+    return { ok: true, msg, pasos: r.pasos || [], redactor: p.accion === "redactor" ? p.texto : null };
   };
   return typeof conCasillero === "function" ? conCasillero(1, hacer) : hacer();
 }

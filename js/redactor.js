@@ -79,19 +79,21 @@ function componerLey(p) {
   if (area === "penal" || O.id === "penas") ley.materia = "penal";
   if (O.id === "impuestoSube" || O.id === "impuestoBaja") ley.materia = "tributaria";
   const quien = nombreGrupoLey(dest), areaTxt = (typeof AREAS_LEY !== "undefined" && AREAS_LEY[area]) || area;
+  // el tema escrito por el jugador ("boleto gratis", "los supermercados") reemplaza al nombre genérico del área en el título
+  const tema = p.tema && String(p.tema).trim().length >= 4 ? String(p.tema).trim().slice(0, 50) : "";
   let titulo = "", art1 = "";
   switch (O.id) {
     case "programa":
       sumar(ley.ef, A.ben, f); sumar(ley.grupos, A.grp, sf); sumar(ley.act, A.act, sf); ley.costo = r2(A.costo * f);
       if (dest) { ley.grupos[dest] = r2((ley.grupos[dest] || 0) + 0.12 * sf); ley.costo = r2(ley.costo * 0.7); }
       if (A.gob) ley.gob = Math.round(A.gob * sf);
-      titulo = `Programa ${local ? "provincial" : "nacional"} de ${areaTxt.toLowerCase()}${dest ? " para " + quien : ""}`;
+      titulo = `Programa ${local ? "provincial" : "nacional"} de ${tema || areaTxt.toLowerCase()}${dest ? " para " + quien : ""}`;
       art1 = `Créase el ${titulo}, destinado a ${quien}, con el objeto de mejorar ${areaTxt.toLowerCase()}.`;
       break;
     case "recorte":
       sumar(ley.ef, A.ben, -0.7 * f); sumar(ley.grupos, A.grp, -sf); sumar(ley.act, A.act, -sf); ley.costo = r2(-A.costo * f * 0.9); ley.ef.tension = r2((ley.ef.tension || 0) + 1 * f);
       if (dest) ley.grupos[dest] = r2((ley.grupos[dest] || 0) - 0.12 * sf);
-      titulo = `Racionalización del gasto en ${areaTxt.toLowerCase()}`;
+      titulo = `Racionalización del gasto en ${tema || areaTxt.toLowerCase()}`;
       art1 = `Redúcense las partidas destinadas a ${areaTxt.toLowerCase()}${dest ? " que benefician a " + quien : ""}, y suprímense los programas superpuestos.`;
       break;
     case "impuestoSube": {
@@ -114,19 +116,19 @@ function componerLey(p) {
     case "regular": {
       const reg = dest || A.regulado;
       sumar(ley.ef, A.reg, f); sumar(ley.act, A.regAct, sf); ley.grupos[reg] = r2(-0.12 * sf); ley.grupos.media = r2((ley.grupos.media || 0) + 0.04 * sf);
-      titulo = `Régimen de control de ${areaTxt.toLowerCase()}`;
+      titulo = `Régimen de ${tema || "control de " + areaTxt.toLowerCase()}`;
       art1 = `Establécense requisitos, límites y controles para ${quien} en materia de ${areaTxt.toLowerCase()}.`;
       break; }
     case "desregular": {
       sumar(ley.ef, A.reg, -0.8 * f); ley.ef.crecimiento = r2((ley.ef.crecimiento || 0) + 0.2 * f); sumar(ley.act, A.regAct, -sf);
       ley.grupos.empresarios = r2((ley.grupos.empresarios || 0) + 0.12 * sf); ley.grupos.trabajadores = r2((ley.grupos.trabajadores || 0) - 0.06 * sf);
       ley.act.mercados = (ley.act.mercados || 0) + Math.round(4 * sf);
-      titulo = `Libertad de ${areaTxt.toLowerCase()}`;
+      titulo = `Libertad de ${tema || areaTxt.toLowerCase()}`;
       art1 = `Deróganse los registros, permisos y cupos que restringen ${areaTxt.toLowerCase()}, salvo los de seguridad y salud.`;
       break; }
     case "organismo":
       sumar(ley.ef, A.reg, 0.6 * f); ley.ef.legitimidad = r2((ley.ef.legitimidad || 0) + 0.8 * sf); ley.costo = r2(0.04 * f); ley.grupos.media = r2(0.06 * sf);
-      titulo = `Agencia ${local ? "provincial" : "nacional"} de control de ${areaTxt.toLowerCase()}`;
+      titulo = `Agencia ${local ? "provincial" : "nacional"} de ${tema ? tema : "control de " + areaTxt.toLowerCase()}`;
       art1 = `Créase la ${titulo} como ente autárquico, con un directorio elegido por concurso público.`;
       break;
     case "penas":
@@ -138,7 +140,7 @@ function componerLey(p) {
     case "derecho":
       sumar(ley.ef, A.ben, 0.5 * f); ley.ef.legitimidad = r2((ley.ef.legitimidad || 0) + 0.8 * sf); sumar(ley.grupos, A.grp, sf); ley.costo = r2(A.costo * 0.3 * f);
       if (dest) ley.grupos[dest] = r2((ley.grupos[dest] || 0) + 0.12 * sf);
-      titulo = `Ley de derechos de ${quien} en ${areaTxt.toLowerCase()}`;
+      titulo = tema ? `Ley de ${tema}` : `Ley de derechos de ${quien} en ${areaTxt.toLowerCase()}`;
       art1 = `Reconócese a ${quien} el derecho de acceso pleno a ${areaTxt.toLowerCase()}, exigible ante el Estado.`;
       break;
     case "derogar": {
@@ -155,6 +157,8 @@ function componerLey(p) {
   }
   // sanciones por incumplimiento
   const san = p.sancion || "ninguna", arts = [art1];
+  // el objeto escrito por el jugador encabeza el articulado
+  if (p.objeto && String(p.objeto).trim().length >= 6 && O.id !== "derogar") { const ob = String(p.objeto).trim().slice(0, 220).replace(/[.\s]+$/, ""); arts.unshift(`Objeto: «${ob.charAt(0).toUpperCase() + ob.slice(1)}».`); }
   if (san !== "ninguna" && !["derogar", "recorte", "impuestoBaja"].includes(O.id)) {
     const efect = san === "penal" ? 1.25 : san === "clausura" ? 1.2 : 1.12;
     for (const k in ley.ef) if (O.id === "regular" || O.id === "organismo" || O.id === "penas") ley.ef[k] = r2(ley.ef[k] * efect);

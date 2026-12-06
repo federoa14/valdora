@@ -29,8 +29,23 @@ function htmlRedactorCero() {
   const firmar = u.inst !== "ley";
   const puede = firmar ? !(S.medidasEsteTrimestre >= 1) : chk.ok;
   const motivo = firmar ? "Ya tomaste la medida grande de este mes." : chk.msg;
+  const L = u.lectura;
+  const asesor = typeof sugerenciasLey === "function" ? sugerenciasLey(u) : null;
+  UI.lySug = asesor ? asesor.sugerencias : [];
+  const tipoNorma = local ? (ctx.cuerpo === "leg" ? "ley provincial" : "ordenanza") : "ley";
   return `<h3>Escribir un proyecto desde cero</h3>
-    <p class="small muted">Armalo pieza por pieza. Los efectos, quién gana y quién pierde, la mayoría que exige la Constitución y el riesgo de que la Justicia lo frene salen de lo que elijas.</p>
+    <div class="ley-libre">
+      <label class="small" for="lyTexto"><b>Contá qué ${tipoNorma} querés, con tus palabras</b></label>
+      <textarea id="lyTexto" rows="2" maxlength="300" placeholder="Por ejemplo: quiero una ley que obligue a los supermercados a donar la comida que no venden, con multas">${esc(u.texto || "")}</textarea>
+      <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><button id="lyInterpretar">Interpretar y sugerir</button>${u.texto ? `<button class="sec" id="lyLimpiar">Borrar</button>` : ""}</div>
+      ${L ? (L.noEntendi ? `<p class="small ley-noentendi"><b>${esc(L.mensaje)}</b></p>` : `<div class="ley-lectura small">
+        <p><b>Entendí:</b> ${L.entendido.map(e => `<span class="chip-ley">${esc(e)}</span>`).join(" ")}</p>
+        ${L.dudas.map(d => `<p class="muted">${esc(d)}</p>`).join("")}
+        ${L.avisos.map(a => `<p class="up-bad"><b>Ojo:</b> ${esc(a)}</p>`).join("")}
+        <p class="muted">Abajo quedaron las piezas armadas: cambiá lo que quieras o aplicá una sugerencia.</p>
+      </div>`) : ""}
+    </div>
+    <p class="small muted">También podés armarlo pieza por pieza. Los efectos, quién gana y quién pierde, la mayoría que exige la Constitución y el riesgo de que la Justicia lo frene salen de lo que elijas.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">
       <label class="small">Qué hace ${sel("lycObjetivo", u.objetivo, OBJETIVOS_LEY.filter(o => o.id !== "derogar" || vig.length).map(o => [o.id, o.nombre]))}</label>
       ${u.objetivo === "derogar" ? `<label class="small">Qué deroga ${sel("lycDeroga", u.deroga, vig.map(v => [v.ref, v.nombre]))}</label>` : `<label class="small">Área ${sel("lycArea", u.area, areas.map(a => [a, AREAS_LEY[a] || a]))}</label>
@@ -51,6 +66,7 @@ function htmlRedactorCero() {
       <h3>${esc(ley.nombre)}</h3>
       <div class="small" style="font-family:Georgia,serif;line-height:1.5">${(ley.articulado || []).map(a => `<p style="margin:2px 0">${esc(a)}</p>`).join("")}</div>
       ${ley.clausulas && ley.clausulas.length ? `<p class="small muted">Cláusulas: ${ley.clausulas.map(esc).join("; ")}.</p>` : ""}
+      ${(u.clausulas || []).length ? `<div class="row small" style="gap:6px;flex-wrap:wrap">${u.clausulas.map(c => `<button class="sec chip-ej" data-lycl="${esc(c)}">✕ ${esc({ compensacion: "Quitar la compensación", revision: "Quitar la revisión", fondosProv: "Quitar los fondos a provincias" }[c] || c)}</button>`).join("")}</div>` : ""}
       <p class="small"><b>Efectos esperados:</b> ${fmtEf(efMostrar)}</p>
       ${prev.ganadores.length ? `<p class="small"><b>Ganan:</b> <span class="up-good">${prev.ganadores.map(esc).join(", ")}</span></p>` : ""}
       ${prev.perdedores.length ? `<p class="small"><b>Pierden:</b> <span class="up-bad">${prev.perdedores.map(esc).join(", ")}</span></p>` : ""}
@@ -58,7 +74,13 @@ function htmlRedactorCero() {
       ${firmar ? `<p class="small"><b>Firma:</b> ${u.inst === "dnu" ? "rige desde mañana; si las dos cámaras lo rechazan, cae (ley 26.122), y la Justicia puede suspenderlo. Cuesta legitimidad." : u.inst === "decreto" ? "rige desde mañana, dentro de las facultades del Ejecutivo." : "rige desde mañana con un alcance menor (70% del efecto)."}</p>`
         : `<p class="small"><b>Trámite:</b> ${esc(prev.origen.txt || "")} Necesita ${esc(prev.mayoria.txt)}.</p>
       ${prev.porCamara.map(c => `<p class="small">${esc(c.nombre)}: ${c.esperados} votos esperados de ${c.total} · chance ${Math.round(c.chance * 100)}%</p>`).join("")}`}
-    </div>`;
+    </div>
+    ${asesor ? `<div class="ley-asesor">
+      <h3>Cómo mejorarla</h3>
+      ${asesor.notas.map(n => `<p class="small muted">${esc(n)}</p>`).join("")}
+      ${asesor.sugerencias.length ? `<div class="opciones">${asesor.sugerencias.map((x, i) => `<button class="opcion" data-lysug="${i}"><b>${esc(x.titulo)}</b><span class="small muted">${esc(x.porque)}</span>${x.dif.length ? `<span class="small">${esc(x.dif.join(" · "))}</span>` : ""}<span class="small"><u>Aplicar</u></span></button>`).join("")}</div>`
+        : `<p class="small">Así como está, el proyecto está bien armado: no encuentro cambios que lo mejoren sin desvirtuarlo.</p>`}
+    </div>` : ""}`;
 }
 
 function bindRedactorCero(rerender) {
@@ -78,15 +100,32 @@ function bindRedactorCero(rerender) {
     rerender();
   };
   document.querySelectorAll("[data-lyc]").forEach(x => x.onchange = leer);
+  const interpretar = () => { const v = ($("#lyTexto") || {}).value || ""; aplicarTextoLey(v); rerender(); const el = document.querySelector(".ley-lectura, .ley-noentendi"); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  if ($("#lyInterpretar")) $("#lyInterpretar").onclick = interpretar;
+  if ($("#lyTexto")) $("#lyTexto").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); interpretar(); } };
+  if ($("#lyLimpiar")) $("#lyLimpiar").onclick = () => { u.texto = ""; u.lectura = null; u.objeto = ""; u.tema = ""; rerender(); };
+  document.querySelectorAll("[data-lysug]").forEach(b => b.onclick = () => { const x = (UI.lySug || [])[+b.dataset.lysug]; if (!x) return; Object.assign(u, x.patch); rerender(); });
+  document.querySelectorAll("[data-lycl]").forEach(b => b.onclick = () => { u.clausulas = (u.clausulas || []).filter(c => c !== b.dataset.lycl); rerender(); });
   $("#lycNom").onchange = () => { u.nombre = $("#lycNom").value; };
   const mostrar = r => colaEventos([{ titulo: u.inst === "ley" ? "Trámite legislativo" : "Boletín Oficial", texto: r.msg, pasos: r.pasos, tipo: r.tipo || (r.aprobada === false ? "malo" : "info"), decision: r.decision }], rerender);
   $("#lycEnviar").onclick = () => {
     u.nombre = $("#lycNom").value;
     const ley = redactarCompuesta(u);
     const r = u.inst === "ley" ? presentarLey(ley, {}) : firmarCompuesta(ley, u.inst);
-    u.nombre = "";
+    u.nombre = ""; if (r.ok !== false) { u.texto = ""; u.lectura = null; u.objeto = ""; u.tema = ""; u.clausulas = []; }
     mostrar(r.msg ? r : { msg: "No se pudo.", tipo: "aviso" });
   };
+}
+
+// interpreta lo que el jugador escribió y arma las piezas
+function aplicarTextoLey(texto) {
+  const u = estadoUIRedactor();
+  u.texto = String(texto || "").trim();
+  if (!u.texto || typeof interpretarLey !== "function") { u.lectura = null; return null; }
+  const L = interpretarLey(u.texto, u);
+  u.lectura = L;
+  if (!L.noEntendi) { Object.assign(u, L.piezas); u.clausulas = []; }
+  return L;
 }
 
 // modo de la pestaña: catálogo o desde cero

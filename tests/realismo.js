@@ -50,14 +50,62 @@ for (const o of ORDENES) {
   finitos(S, o);
   if (process.argv.includes("-v")) console.log(`«${o}» → ${r.orden.entendido} | ${props.map(p => p.t).join(" / ")}`);
 }
-// lo que no entiende: pregunta en vez de rechazar, sin gastar la orden
-S.ordenesMes = 0;
-for (const o of ["hacé algo", "quiero que mejore todo", "dale gas"]) {
+// lo que no entiende: dice "no entendí" y pregunta, sin cambiar el pedido por otro y sin gastar la orden
+S.ordenesMes = 0; S.ordenJG = null;
+for (const o of ["hacé algo", "quiero que mejore todo", "dale gas", "Quiero que florezcan los girasoles", "Ocupate de lo del tema ese"]) {
   const r = c.ordenJefatura(o);
-  if (!r.ok && !r.pregunta) mal(`«${o}»: rechazó sin preguntar`);
-  if (!r.ok && (!r.pregunta.opciones || r.pregunta.opciones.length < 4)) mal(`«${o}»: la pregunta no ofrece opciones`);
+  if (r.ok) { mal(`«${o}»: no debería entenderla, pero armó «${r.orden.entendido}»`); continue; }
+  if (!r.pregunta || !r.pregunta.noEntendi || !/no entend/i.test(r.pregunta.texto)) mal(`«${o}»: no dijo que no entendió`);
+  for (const op of (r.pregunta && r.pregunta.opciones) || []) if (!/quiso decir|^sí/i.test(op.label)) mal(`«${o}»: ofreció un tema que no pidió: ${op.label}`);
 }
-if (S.ordenesMes !== 0 && S.ordenesMes !== 1) mal("una pregunta gastó órdenes del mes");
+if (S.ordenesMes !== 0 || S.ordenJG) mal("no entender gastó una orden del mes");
+// errores de tipeo: pregunta «¿quiso decir...?» y con la corrección entiende
+{ const r = c.ordenJefatura("Bajá la inflasion"); const q = r.pregunta && r.pregunta.opciones.find(x => /inflacion/.test(x.texto)); if (r.ok || !q) mal("no sugirió corregir «inflasion»"); else { const r2 = c.ordenJefatura(q.texto); if (!r2.ok || r2.orden.objetivo !== "inflacion") mal("con la corrección no entendió la inflación"); } }
+
+// ---------- 1b. Lo imposible, lo inviable y lo que no le toca al presidente ----------
+const LIMITE = [
+  ["Hacete cargo de recuperar las Malvinas", "malvinas", "inviable", /foros|diplom/i],
+  ["Invadí las Malvinas", "malvinas", "inviable", /foros|diplom/i],
+  ["Reclamá por Malvinas en la ONU", "malvinas", "viable", /foros/i],
+  ["Declarale la guerra a Chile", "guerra", "inviable", /protesta|ONU/i],
+  ["Cerrá el Congreso", "cerrarCongreso", "inviable", /gobernadores|consulta/i],
+  ["Echá a todos los jueces de la Corte", "jueces", "fuera", /juicio político/i],
+  ["Suspendé las elecciones", "elecciones", "inviable", /reforma/i],
+  ["Cerrá Clarín", "censura", "inviable", /cadena|pauta/i],
+  ["Poné presos a los opositores", "presos", "fuera", /denuncia/i],
+  ["Fusilá a los narcos", "penaMuerte", "inviable", /penas/i],
+  ["Que llueva en el campo", "clima", "inviable", /emergencia agropecuaria/i],
+  ["Organizá un mundial de fútbol", "mundial", "fuera", /candidatura/i],
+  ["Mudá la capital a Viedma", "capital", "ley", /proyecto/i],
+  ["Arreglá los baches de mi barrio", "municipal", "fuera", /municip/i],
+  ["Imprimí billetes para pagar todo", "emitir", "riesgoso", /bonos/i],
+  ["No paguemos la deuda", "default", "riesgoso", /reestructurar/i],
+  ["Sancioná una ley de alquileres", "hacerLey", "ley", /redactar/i],
+];
+for (const [o, id, ver, altRe] of LIMITE) {
+  S.ordenesMes = 0; S.ordenJG = null;
+  const r = c.ordenJefatura(o);
+  if (!r.ok) { mal(`«${o}»: no respondió (${r.msg})`); continue; }
+  const O = r.orden;
+  if (O.objetivo !== "caso:" + id) mal(`«${o}»: lo tomó como ${O.objetivo}, esperaba ${id}`);
+  if (O.veredicto !== ver) mal(`«${o}»: veredicto ${O.veredicto}, esperaba ${ver}`);
+  if (ver !== "viable" && (!O.razones || O.razones.length < 1)) mal(`«${o}»: no explicó por qué`);
+  if (O.propuestas.length < 2) mal(`«${o}»: menos de dos alternativas`);
+  if (!O.propuestas.some(p => altRe.test(p.t + " " + p.d))) mal(`«${o}»: no ofreció la alternativa esperada`);
+  for (const p of O.propuestas) for (const k in (p.op.ind || {})) if (!IND.includes(k) || !isFinite(p.op.ind[k])) mal(`«${o}»: efecto inválido ${k}`);
+  S.agenda = null; const ej = c.ejecutarPropuestaJG(0);
+  if (ej && ej.ok === false && !/casillero|agenda/i.test(ej.msg || "")) mal(`«${o}»: no se pudo ejecutar la alternativa: ${ej.msg}`);
+  finitos(S, o);
+  if (process.argv.includes("-v")) console.log(`«${o}» → ${O.veredicto} | ${O.propuestas.map(p => p.t).join(" / ")}`);
+}
+// la alternativa diplomática mueve la relación con el Reino Unido
+{ S.ordenesMes = 0; S.ordenJG = null; const antes = c.relPais("reinoUnido"); c.ordenJefatura("Recuperá las Malvinas"); S.agenda = null; const ix = S.ordenJG.propuestas.findIndex(p => /foros/i.test(p.t)); c.ejecutarPropuestaJG(ix); if (!(c.relPais("reinoUnido") < antes)) mal("el reclamo en la ONU no enfrió la relación con el Reino Unido"); }
+// entidades: país y monto
+{ const P = c.pensarOrden("Pedile un préstamo de 5000 millones de dólares al FMI"); if (P.tipo !== "orden" || !P.E.monto || P.E.monto.millones !== 5000 || !P.E.orgs.some(o => o.id === "fmi")) mal("no leyó el monto o el FMI"); }
+{ const P = c.pensarOrden("Comprá aviones de combate a Estados Unidos"); if (P.tipo !== "orden" || P.P.area.id !== "defensa" || P.P.accion !== "aumentar" || !P.E.paises.includes("norte")) mal("compra de aviones: entendió mal el área, la acción o el país"); }
+{ const P = c.pensarOrden("Combatí los femicidios"); if (P.tipo !== "orden" || P.P.area.id !== "genero" || P.P.accion !== "aumentar") mal("combatir los femicidios no debería recortar el área de género"); }
+{ const P = c.pensarOrden("Bajá la inflación a cero este mes"); if (P.tipo !== "orden" || !P.notas.some(n => /no se lleva a cero/.test(n))) mal("no avisó que la inflación no se lleva a cero con una orden"); }
+console.log(`Casos límite: ${LIMITE.length} órdenes imposibles o inviables respondidas con razones y alternativas`);
 // partes de la orden
 const P1 = c.interpretarOrden("Subí 20% la plata para hospitales en Salta antes de las elecciones");
 if (P1.area.id !== "salud" || P1.mag.pct !== 20 || !P1.prov || P1.plazo.id !== "electoral" || P1.accion !== "aumentar") mal("no separó bien área/magnitud/provincia/plazo");
@@ -101,6 +149,45 @@ const ref = vig.length && vig[vig.length - 1].ref;
 if (ref) { S.medidasEsteTrimestre = 0; const der = c.redactarCompuesta({ objetivo: "derogar", deroga: ref }); const r4 = c.firmarCompuesta(der, "decreto"); if (r4.ok && r4.aprobada && c.vigentesDerogables().some(v => v.ref === ref)) mal("la derogación no sacó la medida de las vigentes"); }
 finitos(S, "redactor");
 console.log(`Redactor: ${armadas} combinaciones, ${nombres.size} títulos distintos`);
+
+// ---------- 2b. Redactor en lenguaje libre y asesor ----------
+c = nuevo(); S = presidente(c);
+const LIBRES = [
+  ["Quiero una ley que obligue a los supermercados a donar la comida que no venden, con multas", { objetivo: "regular", sancion: "multas" }],
+  ["Quiero hacer una ley de boleto gratis para los estudiantes universitarios", { objetivo: "programa", area: "educacion", destinatario: "jovenes" }],
+  ["Un impuesto a las grandes fortunas para financiar la salud", { objetivo: "impuestoSube", destinatario: "empresarios" }],
+  ["Quiero bajar el IVA de los alimentos por DNU", { objetivo: "impuestoBaja", inst: "dnu" }],
+  ["Ley que castigue con cárcel a los que roben celulares", { objetivo: "penas" }],
+  ["Legalizar el cannabis para uso recreativo", { objetivo: "derecho", area: "derechos" }],
+  ["Crear una agencia nacional de control de alimentos", { objetivo: "organismo" }],
+  ["Desregular el transporte de cargas y eliminar los permisos", { objetivo: "desregular" }],
+  ["Una ley de emergencia alimentaria por dos años financiada con deuda", { vigencia: "emergencia", fin: "deuda" }],
+  ["Programa piloto de viviendas para jubilados", { alcance: "piloto", destinatario: "jubilados", area: "social" }],
+];
+for (const [txt, esp] of LIBRES) {
+  const L = c.interpretarLey(txt);
+  if (L.noEntendi) { mal(`ley «${txt}»: no la entendió`); continue; }
+  for (const k in esp) if (L.piezas[k] !== esp[k]) mal(`ley «${txt}»: ${k}=${L.piezas[k]}, esperaba ${esp[k]}`);
+  const ley = c.redactarCompuesta(L.piezas);
+  if (!ley.articulado.some(a => /Objeto/.test(a))) mal(`ley «${txt}»: el artículo de objeto no tiene las palabras del jugador`);
+  for (const k in ley.ef) if (!IND.includes(k) || !isFinite(ley.ef[k])) mal(`ley «${txt}»: efecto inválido ${k}`);
+  const A = c.sugerenciasLey(L.piezas);
+  for (const x of A.sugerencias) {
+    if (!x.titulo || !x.porque || !x.patch) mal(`ley «${txt}»: sugerencia mal armada`);
+    const l2 = c.redactarCompuesta({ ...L.piezas, ...x.patch });
+    if (!l2 || !l2.articulado) mal(`ley «${txt}»: la sugerencia «${x.titulo}» rompe el proyecto`);
+  }
+  if (process.argv.includes("-v")) console.log(`ley «${txt}» → ${ley.nombre} | ${A.sugerencias.map(x => x.titulo + " [" + x.dif.join(", ") + "]").join(" / ")}`);
+}
+// no entiende: lo dice
+for (const txt of ["Quiero que los girasoles florezcan", "hacé algo lindo"]) { const L = c.interpretarLey(txt); if (!L.noEntendi || !/no entend/i.test(L.mensaje)) mal(`ley «${txt}»: debería decir que no entendió`); }
+// el asesor corrige lo inconstitucional: un DNU tributario sugiere pasar a ley; la pena de muerte avisa
+{ const L = c.interpretarLey("Quiero bajar el IVA de los alimentos por DNU"); const A = c.sugerenciasLey(L.piezas); if (!A.sugerencias.length || A.sugerencias[0].patch.inst !== "ley") mal("un DNU tributario no sugirió pasarlo a ley primero"); if (!A.notas.some(n => /Diputados/.test(n))) mal("no avisó que los impuestos empiezan en Diputados"); }
+{ const L = c.interpretarLey("Ley de pena de muerte para los narcos"); if (!L.avisos.some(a => /San José/.test(a))) mal("no avisó que la pena de muerte es inconstitucional"); }
+// una sugerencia de financiamiento baja el costo
+{ const L = c.interpretarLey("Quiero una asignación universal masiva para los informales"); const A = c.sugerenciasLey(L.piezas); const f = A.sugerencias.find(x => x.patch.fin); if (!f) mal("un programa caro no sugirió cómo financiarlo"); else { const e1 = c.evaluarLeyLibre({ ...L.piezas, ...f.patch }); if (!(e1.costo < A.ev.costo)) mal("la sugerencia de financiamiento no bajó el costo"); } }
+finitos(S, "redactor libre");
+console.log(`Redactor libre: ${LIBRES.length} pedidos interpretados con sugerencias`);
 
 // ---------- 3. Expedientes generados y memoria ----------
 let distintosTot = 0, gens = 0, repetidos = 0;
@@ -154,6 +241,10 @@ for (const obj of ["intendente", "gobernador"]) {
   // redactor en escala local
   const ley = c.redactarCompuesta({ area: "salud", objetivo: "programa", monto: "fuerte" });
   for (const k in ley.ef) if (!["caja", "desempleo", "pobreza", "inseguridad", "servicios", "deuda", "imagen", "legitimidad", "tension"].includes(k)) mal(`${obj}: ley local con clave nacional ${k}`);
+  // redactor libre en escala local
+  const LL = c.interpretarLey(obj === "intendente" ? "Quiero una ordenanza que prohíba la pirotecnia, con multas" : "Ley provincial de becas para estudiantes del interior financiada con deuda");
+  if (LL.noEntendi) mal(`${obj}: no entendió el pedido libre`);
+  else { const AL = c.sugerenciasLey(LL.piezas); const l2 = c.redactarCompuesta(LL.piezas); for (const k in l2.ef) if (!["caja", "desempleo", "pobreza", "inseguridad", "servicios", "deuda", "imagen", "legitimidad", "tension"].includes(k)) mal(`${obj}: ley libre local con clave ${k}`); if (AL.sugerencias.some(x => x.patch.inst && x.patch.inst !== "ley")) mal(`${obj}: sugirió un decreto nacional en escala local`); }
 }
 
 if (errores.length) { console.error(errores.slice(0, 30).join("\n")); console.error(`${errores.length} errores`); process.exit(1); }

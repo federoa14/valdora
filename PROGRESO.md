@@ -196,3 +196,12 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/redactor.js` + `js/ui_redactor.js`: "Escribir desde cero" en Leyes: proyectos y decretos por componentes (qué hace, área, para quién, cuánto, sanción, financiamiento, alcance, vigencia), con articulado, reglas constitucionales del DNU y derogación de leyes vigentes
 - [x] `js/eventos_gen.js`: expedientes generados por plantillas con personas, empresas, provincias y montos, y memoria para no repetir
 - [x] `tests/realismo.js` en npm test
+
+## Etapa 28: v0.28 — Motor de pensamiento
+- [x] `js/pensamiento.js`: el Jefe de Gabinete lee entidades (países, FMI/ONU/OEA, Malvinas, Congreso, Corte, medios, montos), detecta palabras que no conoce y errores de tipeo; si no entiende dice "no entendí" y pregunta, sin sustituir el pedido ni gastar la orden
+- [x] 13 casos límite con veredicto (inviable, fuera de competencia, necesita ley, riesgoso, viable), razones y alternativas con efectos (incluye relaciones con países); "Llevar al redactor" para lo que necesita una ley
+- [x] Notas de realismo: metas absolutas, plazos imposibles, competencias provinciales, préstamos sin programa
+- [x] Correcciones del intérprete: "aviones de combate" ya no es recortar, "combatir los femicidios" refuerza el área, nuevas áreas (protección civil, género, discapacidad, conectividad)
+- [x] `js/ley_libre.js`: pedido de ley en texto libre → piezas del redactor, objeto con las palabras del jugador, avisos constitucionales y sugerencias probadas con chance, costo, riesgo judicial y opinión
+- [x] `tests/realismo.js` amplía la prueba: no entender, casos límite, entidades y redactor libre en los cuatro cargos
+
