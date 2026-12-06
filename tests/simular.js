@@ -472,7 +472,7 @@ function presidenteListo(era) {
   delete S.reel; S.mes = 1;
   // desempate del vicepresidente: un Senado partido en dos mitades disciplinadas
   S.sen = { UR: 36, LY: 36 }; S.bloques.UR.disciplina = 1; S.bloques.LY = S.bloques.LY || { relacion: 0, disciplina: 1 }; S.bloques.LY.disciplina = 1;
-  ctx.probApoyo = k => (k === "UR" ? 0.999 : 0.001);
+  ctx.probApoyo = k => (k === "UR" ? 1 : 0);
   S.vice.lealtad = 100; let ok = 0;
   for (let i = 0; i < 60; i++) { S.vice.lealtad = 100; const v = ctx.votarCamara("sen", { ideo: 50 }); assertC(v.desempate && v.si + v.no === 73, "no hubo desempate en un empate " + JSON.stringify(v)); if (v.aprobado) ok++; }
   assertC(ok >= 50, "un vice leal debería desempatar a favor del gobierno " + ok + " " + S.vice.lealtad);
