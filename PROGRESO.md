@@ -155,6 +155,15 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Pantalla final: presentarse a la reelección si no se hizo durante el mandato; puntaje por mandato
 - [x] Prueba `tests/reeleccion.js` (cuatro cargos, guardado, límite, elección desde la pantalla final) en `npm test`
 
+## Etapa 25: v0.26 — Ciclo político y realismo argentino
+- [x] Estudio del juego contra la política argentina 1983-hoy (informe aparte con brechas e ideas priorizadas)
+- [x] `js/ciclo.js`: etapas del mandato (luna de miel, año electoral, pato rengo, que pesa menos si anunciaste la reelección en la tarjeta de reelección) que mueven el apoyo en el Congreso (modelo simple y motor legislativo) y la velocidad de las causas judiciales
+- [x] Calendario social: diciembres calientes (aguinaldo, salario real, pobreza), verano tranquilo, marzo de paritarias y clases; acuartelamiento policial con saqueos en diciembre
+- [x] Desempate del vicepresidente en el Senado (art. 57) en las dos máquinas de votación, con "voto no positivo" si está enfrentado
+- [x] Borocotazos y rupturas del bloque oficialista en Diputados (las bancas siempre suman 257)
+- [x] Cinco expedientes nuevos del presidente (los que ya trajeron Narrativa y Reelección no se repiten); candidaturas testimoniales que suman en el medio término
+- [x] Pruebas automáticas: etapas, desempate, conservación de bancas, todas las opciones de los expedientes nuevos y partidas viejas sin el estado nuevo
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
 

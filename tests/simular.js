@@ -448,5 +448,67 @@ function assertP(c, msg) { if (!c) throw new Error("Peso: " + msg); }
   if (!(ctx.cargarTexto(JSON.stringify(st)).ok && ctx.get().gest && ctx.get().presidente.caja != null)) throw new Error("Gestiones: una partida vieja de gobernador no se carga");
   anotar("gestiones partida vieja");
 }
+// ---------- Ciclo político (v0.14): etapas, calendario, desempate del vice, bloques y expedientes nuevos ----------
+function assertC(c, msg) { if (!c) throw new Error("Ciclo: " + msg); }
+function presidenteListo(era) {
+  const ctx = nuevo();
+  ctx.iniciarPartida({ nombre: "C", ideo: 50, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, camino: "sumarse", partido: "UR", era: era || "hoy" });
+  const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobierno();
+  if (S.decisionInicial) ctx.elegirMinistroEco("ortodoxo");
+  return ctx;
+}
+{
+  // el mandato empieza en diciembre
+  const ctx = presidenteListo();
+  assertC(ctx.calMes(1) === 12 && ctx.calMes(2) === 1 && ctx.calMes(4) === 3 && ctx.calMes(13) === 12, "calendario mal alineado");
+  const S = ctx.get();
+  S.mes = 2; assertC(ctx.etapaMandato().id === "luna" && ctx.cicloApoyo("LY") > 0, "la luna de miel debería ayudar en el Congreso");
+  S.mes = 20; assertC(ctx.etapaMandato().id === "electoral" && ctx.cicloApoyo("LY") < 0, "el año electoral debería trabar el Congreso");
+  S.mes = 46; const sinReel = ctx.cicloApoyo("LY"); S.reel = { decision: "si" }; S.ind.imagen = 60; const conReel = ctx.cicloApoyo("LY");
+  assertC(sinReel < 0 && conReel > sinReel, "el pato rengo debería pesar menos si vas por la reelección con buena imagen");
+  // segundo mandato: las etapas se cuentan desde que empieza el nuevo mandato
+  S.inicioMandato = 49; S.mandatoN = 2; S.mes = 50; assertC(ctx.etapaMandato().id === "luna", "el segundo mandato debería arrancar con luna de miel");
+  delete S.inicioMandato; delete S.mandatoN;
+  delete S.reel; S.mes = 1;
+  // desempate del vicepresidente: un Senado partido en dos mitades disciplinadas
+  S.sen = { UR: 36, LY: 36 }; S.bloques.UR.disciplina = 1; S.bloques.LY = S.bloques.LY || { relacion: 0, disciplina: 1 }; S.bloques.LY.disciplina = 1;
+  ctx.probApoyo = k => (k === "UR" ? 1 : 0);
+  S.vice.lealtad = 100; let ok = 0;
+  for (let i = 0; i < 60; i++) { S.vice.lealtad = 100; const v = ctx.votarCamara("sen", { ideo: 50 }); assertC(v.desempate && v.si + v.no === 73, "no hubo desempate en un empate " + JSON.stringify(v)); if (v.aprobado) ok++; }
+  assertC(ok >= 50, "un vice leal debería desempatar a favor del gobierno " + ok + " " + S.vice.lealtad);
+  S.vice.lealtad = 0; for (let i = 0; i < 60 && !S.ciclo.votoNoPositivo; i++) ctx.votarCamara("sen", { ideo: 50 });
+  assertC(S.ciclo.votoNoPositivo && S.vice.lealtad <= 10, "un vice enfrentado debería poder votar contra el gobierno");
+  const d2 = ctx.votarCamara("sen", { ideo: 50 }, { dosTercios: true });
+  assertC(!d2.desempate, "con dos tercios no desempata el vice");
+  anotar("ciclo: etapas y desempate");
+}
+{
+  // las bancas se conservan con borocotazos y rupturas, y los expedientes nuevos se resuelven en todas sus opciones
+  for (let i = 0; i < 12; i++) {
+    const ctx = presidenteListo(["hoy", "2015", "1983", "2001"][i % 4]), S = ctx.get();
+    for (let g = 0; !S.perdio && !S.terminoMandato && g < 60; g++) {
+      if (g === 3) delete S.ciclo; // una partida vieja sin el estado nuevo
+      if (i % 2 === 0) S.ind.imagen = g % 8 < 4 ? 70 : 20; // fuerza borocotazos y rupturas
+      (S.expedientes || []).forEach((e, j) => { if (!e.resuelto) ctx.resolverExpediente(j, Math.floor(Math.random() * 3)); });
+      if (S.decisionPendiente) ctx.resolverDecision(S.decisionPendiente, S.decisionPendiente === "saqueos" ? "asistencia" : "aceptar");
+      ctx.terminarTrimestre();
+      const dip = Object.values(S.dip).reduce((a, v) => a + v, 0), sen = Object.values(S.sen).reduce((a, v) => a + v, 0);
+      assertC(dip === 257 && sen === 72, `bancas que no suman (${dip}/${sen})`);
+      for (const k in S.dip) assertC(S.dip[k] >= 0 && S.bloques[k], "bloque sin estado o con bancas negativas: " + k);
+    }
+    anotar("ciclo: mandato completo");
+  }
+  const ids = ctx0 => vm.runInContext("DILEMAS_CICLO.map(d => d.id)", ctx0);
+  const base = presidenteListo("1983");
+  for (const id of ids(base)) for (let op = 0; op < 3; op++) {
+    const ctx = presidenteListo("1983"), S = ctx.get();
+    S.expedientes = [{ id, resuelto: false }];
+    const r = ctx.resolverExpediente(0, op);
+    assertC(r && typeof r.msg === "string", `el expediente ${id} (opción ${op}) no devolvió resultado`);
+    for (const k in S.ind) assertC(Number.isFinite(S.ind[k]), `indicador inválido tras ${id}: ${k}`);
+    ctx.terminarTrimestre();
+  }
+  anotar("ciclo: expedientes nuevos");
+}
 console.log(res);
 console.log("OK: sin errores en", Object.values(res).reduce((a, v) => a + v, 0), "partidas.");
