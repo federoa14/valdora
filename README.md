@@ -29,6 +29,8 @@ Juego web por turnos, en español, sobre el mapa real de la República Argentina
 
 18. **Noche electoral en vivo (v0.14)**: al votar, el escrutinio provisorio avanza mesa por mesa desde las 21. El mapa se pinta zona por zona con el color de quien gana, los resultados parciales cambian (las primeras actas llegan de los distritos chicos y no son representativas), y van saliendo titulares: boca de urna, "se da vuelta", tendencia y balotaje. Al final elegís el tono del discurso en el búnker, que tiene efecto en tu imagen. Se puede pausar, acelerar o saltar al resultado.
 
+19. **Reelección sin volver a la campaña**: en el último año del mandato decidís si vas por otro (desde el mes 37 en la tarjeta de *Reelección* del gobierno; en el mes 41 te lo preguntan, y podés postergarlo hasta el cierre de listas en el mes 45). No hay que hacer otra campaña como la primera: la hace tu gestión. La intención de voto sale de tu aprobación, la economía (o los servicios, la inseguridad y los sueldos al día en lo local), la legitimidad, la tensión social, los escándalos y tu trayectoria, y la tarjeta te muestra qué suma y qué resta. Del mes 42 al 47 tu equipo hace campaña solo y cada mes te sugiere un par de visitas en las zonas donde se define la elección (recorridas, actos, inauguraciones), que podés aceptar (usan un casillero de agenda) o dejar pasar. La elección es a fin del mes 47, con noche electoral, y el balotaje a fin del 48 si sos presidente y hace falta. Si ganás, asumís otro mandato con el mismo país, gabinete, caja y leyes; la Legislatura o el Congreso se renuevan con la misma boleta. Límites: el presidente tiene una reelección consecutiva (art. 90; una más si se aprobó la reforma), el gobernador y el intendente lo que diga su Constitución (en Entre Ríos, una), y los legisladores no tienen límite. Si no te presentaste durante el mandato, la pantalla final igual te ofrece ir por la reelección.
+
 ## Guardar la partida
 
 El juego se guarda solo al terminar cada mes (autoguardado). Desde el botón **Partidas** podés guardar en 3 ranuras, cargar, y **exportar la partida a un archivo `.json`** para llevarla a otra computadora o al celular e importarla allá. Todo queda en el navegador (localStorage): no hay cuentas ni servidor. Sincronizar en la nube exigiría cuentas de usuario y un servidor, que este proyecto estático no tiene.
@@ -93,6 +95,8 @@ El repositorio ya trae el flujo `.github/workflows/pages.yml`: cada vez que se s
 | `js/relaciones.js` | Gestiones del intendente ante la provincia y del gobernador ante la Nación (expedientes, condiciones, facturas y represalias) y peso político del legislador (rangos, comisiones, mesa de negociación por proyecto y promesas de voto) |
 | `js/agenda.js` | Agenda mensual limitada en todos los cargos |
 | `js/portal.js` | Boletín Oficial, estadísticas oficiales y ejecución presupuestaria |
+| `js/reeleccion.js` | Reelección: límites por cargo, campaña automática con la gestión, sugerencias del equipo, elección, balotaje y nuevo mandato |
+| `js/ui_reeleccion.js` | Tarjeta de reelección en el gobierno, noche electoral de la reelección y opción en la pantalla final |
 | `js/guardado.js` | Autoguardado, ranuras y exportar/importar |
 | `js/mundo.js` | Precios internacionales, países y bloques reales por época, la ONU y las crisis |
 | `js/economia.js` | Banco Central, dólar, deuda, impuestos y organismos de crédito |

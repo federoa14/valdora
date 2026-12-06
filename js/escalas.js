@@ -363,7 +363,7 @@ function finTrimestreLocal() {
   if (impagos) { S.sueldosImpagos += f; I.tension += 8 * f; ev.push({ titulo: "Sueldos impagos", texto: "La caja está vacía: los estatales no cobran a tiempo.", tipo: "malo" }); } else S.sueldosImpagos = Math.max(0, S.sueldosImpagos - f);
   const objT = 20 + (S.inflNacional - 2) * 3 + (I.pobreza - 30) * 0.6 + (I.desempleo - 7) * 1.5 - (pl.social || 0) / 6 - ((pl.estatales || 0) + (pl.transporte || 0)) / 10 + S.sueldosImpagos * 6 + ff.tension + FL.tension;
   I.tension = R.clamp(suav(I.tension, objT, 0.6), 0, 100);
-  const objI = 55 + (I.servicios - 50) * 0.4 - (I.inseguridad - 55) * 0.3 - Math.max(0, I.tension - 45) * 0.4 + (yo.carisma - 5) * 1.5 + (yo.gestion - 5) * 1.5 - S.trimestre * 0.5 - S.tasa * 1.5 - S.sueldosImpagos * 8 + FL.imagen;
+  const objI = 55 + (I.servicios - 50) * 0.4 - (I.inseguridad - 55) * 0.3 - Math.max(0, I.tension - 45) * 0.4 + (yo.carisma - 5) * 1.5 + (yo.gestion - 5) * 1.5 - (trimestreDelMandato() + (mandatoN() - 1) * 6) * 0.5 - S.tasa * 1.5 - S.sueldosImpagos * 8 + FL.imagen;
   I.imagen = R.clamp(suav(I.imagen, objI, 0.65), 3, 95);
   I.legitimidad = R.clamp(I.legitimidad + (0.8 - (I.tension > 70 ? 3 : 0)) * f, 0, 100);
   // escándalo
@@ -390,7 +390,7 @@ function finTrimestreLocal() {
   }
   // elección de medio término (trimestre 8)
   // (solo donde la Legislatura o el Concejo se renuevan por mitades o por tercios)
-  if (cierre && S.trimestre === 8 && !(S.terr && S.terr.ren === "total" && (!S.legSen || S.terr.renSen === "total"))) {
+  if (cierre && trimestreDelMandato() === 8 && !(S.terr && S.terr.ren === "total" && (!S.legSen || S.terr.renSen === "total"))) {
     const arrastre = S.flagsLocal.pegado ? (R.rand() < 0.5 ? 8 : -8) : 0;
     const swing = Math.round((I.imagen - 45 + arrastre) / 100 * S.legTotal * 0.3);
     const otros = Object.keys(S.leg).filter(k => k !== yo.partido).sort((a, b) => S.leg[b] - S.leg[a]);
@@ -416,7 +416,7 @@ function finTrimestreLocal() {
   S.mes++;
   S.trimestre = Math.ceil(S.mes / 3);
   S.medidasEsteTrimestre = 0;
-  if (S.mes > MESES_MANDATO) { S.terminoMandato = true; return ev; }
+  if (S.mes > finDelMandato()) { S.terminoMandato = true; return ev; }
   generarExpLocal();
   return ev;
 }

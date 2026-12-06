@@ -24,9 +24,9 @@ tablaVotacion = function (v) {
 const _renderEstadoEsc = renderEstado;
 renderEstado = function () {
   if (!S || S.fase !== "gobiernoLocal") return _renderEstadoEsc();
-  const etM = etiquetaMes(S.mes || 1);
+  const etM = etiquetaMes(mesDelMandato());
   $("#estado").innerHTML = `
-    <span class="pill">${conFecha(`${etM} de 48`, fechaMandato(S.mes || 1))}</span>
+    <span class="pill">${conFecha(`${etM} de 48${mandatoN() > 1 ? ` · ${mandatoN()}.º mandato` : ""}`, fechaMandato(S.mes || 1))}</span>
     <span class="pill">Caja <b>${Math.round(S.ind.caja)}</b>${S.finLoc && S.finLoc.fondo >= 1 ? ` · fondo ${Math.round(S.finLoc.fondo)}` : ""}</span>
     <span class="pill">Imagen <b>≈${Math.round(imagenPublicada())}%</b></span>
     <span class="pill">Tensión <b>${Math.round(S.ind.tension)}</b></span>
