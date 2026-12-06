@@ -10,25 +10,13 @@ function htmlFinanzasLocales() {
   const sg = v => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 1)}`;
   const cls = v => v >= 0 ? "up-good" : "up-bad";
   const sup = gob ? "la Nación" : "la provincia";
-  // 1. la plata
+  // 1. la plata: cuánto entra, cuánto sale y cuánto queda (js/ui_caja.js)
   const kpis = `<div class="eco-grid">
-    <div class="eco-tarjeta"><div class="small muted">Caja disponible</div><div class="n"><b>${Math.round(I.caja)}</b></div><div class="small muted">colchón elegido: ${L.colchon}</div></div>
+    <div class="eco-tarjeta"><div class="small muted">Caja disponible</div><div class="n"><b class="${I.caja < 15 ? "up-bad" : ""}">${Math.round(I.caja)}</b></div><div class="small muted">colchón elegido: ${L.colchon}</div></div>
     <div class="eco-tarjeta"><div class="small muted">Fondo anticíclico</div><div class="n"><b>${Math.round(L.fondo)}</b></div><div class="small muted">a resguardo de la inflación</div></div>
-    <div class="eco-tarjeta"><div class="small muted">Resultado del último mes</div><div class="n"><b class="${U ? cls(U.saldo) : ""}">${U ? (U.saldo >= 0 ? "Superávit " : "Déficit ") + fmt(Math.abs(U.saldo), 1) : "—"}</b></div><div class="small muted">ingresos menos gastos corrientes</div></div>
     <div class="eco-tarjeta"><div class="small muted">Deuda</div><div class="n"><b>${Math.round(I.deuda)}</b></div><div class="small muted">intereses: ${fmt(I.deuda * 0.05 / 3, 1)} por mes</div></div>
   </div>`;
-  const filas = U ? [
-    [`Coparticipación de ${sup}`, U.copa, `Depende ${Math.round(U.dep * 100)}% de esto. La inflación nacional (${fmt(U.infl)}% mensual) la licúa ${Math.round(Math.min(100, U.erosion * 100))}%. Relación con ${gob ? "el presidente" : "el gobernador"}: ${Math.round(U.relacion)}${U.relacion > 30 ? " (te giran de más)" : U.relacion < -30 ? " (te retienen giros)" : ""}.${L.copaExtra ? " Incluye lo que ganaste en la Justicia." : ""}`],
-    ["Recursos propios de base", U.propios, gob ? "Lo que ya cobraba Rentas antes de tus cambios." : "Lo que ya cobraba el municipio antes de tus cambios."],
-    ["Tus cambios en tasas e impuestos", U.tributos, L.indexada ? "Incluye la actualización automática por inflación." : "Subilos o bajalos abajo."],
-    ["Gastos: sueldos, partidas e intereses", -U.gastos, "Los movés en la pestaña Presupuesto."],
-    ["Fondos extraordinarios y decisiones del mes", U.extraord, `ATN, adelantos, expedientes, leyes y represalias. Se piden en ${gob ? "Gestiones ante la Nación" : "Gestiones ante la provincia"}.`],
-  ] : [];
-  const tabla = U ? `<table class="tally eco-tabla"><tr><th>Concepto</th><th>Último mes</th><th>Qué lo mueve</th></tr>
-    ${filas.map(([n, v, q]) => `<tr><td>${n}</td><td class="${cls(v)}">${sg(v)}</td><td class="small muted">${q}</td></tr>`).join("")}
-    ${U.erosion > 0 || U.destino || U.cubre ? `<tr><td>Superávit: ${L.destino === "caja" ? "licuado por la inflación" : "enviado a " + DESTINOS_SUPERAVIT[L.destino].nombre.toLowerCase()}</td><td>${sg(-(U.erosion || U.destino || 0))}</td><td class="small muted">${U.cubre ? `El fondo puso ${fmt(U.cubre, 1)} para sueldos.` : "Lo que pasó el colchón."}</td></tr>` : ""}</table>`
-    : '<p class="small muted">El detalle aparece al cerrar el primer mes.</p>';
-  const plata = bloque("La plata que entra y sale", kpis + tabla + `<p class="small muted">Si la caja queda en rojo no se pagan los sueldos; nueve meses así terminan en ${gob ? "intervención federal" : "intervención del municipio"}.</p>`);
+  const plata = (typeof htmlCajaMesLocal === "function" ? htmlCajaMesLocal() : "") + bloque("Reservas y deuda", kpis + `<p class="small muted">Si la caja queda en rojo no se pagan los sueldos; nueve meses así terminan en ${gob ? "intervención federal" : "intervención del municipio"}. Las obras se eligen y se licitan en la pestaña <button class="linkish" data-ltab="obras">Obras públicas</button>.</p>`);
   // 2. tasas e impuestos
   const trib = tributosCargo().map(t => {
     const n = L.niveles[t.id] || 0, min = t.min != null ? t.min : -1, max = t.max != null ? t.max : 3;

@@ -149,21 +149,57 @@ function demandarCoparticipacion() {
 }
 
 // ---------- Paso mensual (lo llama finTrimestreLocal) ----------
-// recibe los flujos trimestrales del motor y devuelve los ajustados
-function finanzasLocalesMes(a) {
-  if (!esGobLocal()) return { copa: a.copa, propios: a.propios, gastos: a.gastos, imagen: 0, tension: 0 };
-  const L = finLoc(), I = S.ind;
-  const extraord = I.caja - L.cajaCierre; // gestiones, expedientes, leyes y represalias desde el cierre anterior
+// Desglose de la caja: de dónde viene la plata y en qué se va, en montos por mes.
+// Recibe los flujos trimestrales de flujosBaseLocal (escalas.js) y devuelve los ajustados.
+// fijar = true solo en el cierre real del mes (las obras anotan qué certificados se pagan).
+function desgloseLocal(a, fijar) {
+  const L = finLoc(), f = a.f || 1 / 3, gob = S.cfg.objetivo === "gobernador";
   const tribRec = sumaTributos("rec");
   const indexa = L.indexada ? a.ingresos * (1 - a.ff.dep) * 0.015 * S.inflNacional : 0;
   const gastoFiscal = sumaTributos("gasto");
   const copa = a.copa + (L.copaExtra || 0);
   const IL = typeof industriaLocalFlujo === "function" ? industriaLocalFlujo() : { propios: 0, gastos: 0 };
-  const propios = a.propios + tribRec + indexa + IL.propios;
-  const gastos = a.gastos + gastoFiscal + IL.gastos;
-  L.ultimo = { mes: S.mes || 1, copa: copa * a.f, propios: (a.propios) * a.f, tributos: (tribRec + indexa) * a.f, industria: IL.propios * a.f, gastos: gastos * a.f, extraord, saldo: (copa + propios - gastos) * a.f,
+  // obras (js/obras.js): montos por mes
+  const OB = typeof obrasFlujoLocal === "function" ? obrasFlujoLocal(fijar) : { certificados: 0, amort: 0, mant: 0, rinde: 0, frenadas: 0 };
+  const propios = a.propios + tribRec + indexa + IL.propios + OB.rinde / f;
+  const gastos = a.gastos + gastoFiscal + IL.gastos + (OB.certificados + OB.amort + OB.mant) / f;
+  const sup = gob ? "la Nación" : "la provincia";
+  const fila = (k, n, v, q) => ({ k, n, v, q });
+  const funcionamiento = a.funcionamiento != null ? a.funcionamiento + (a.partidas || 0) : a.gastos - (a.intereses || 0);
+  const entra = [
+    fila("copa", `Coparticipación de ${sup}`, copa * f, `Depende ${Math.round(a.ff.dep * 100)}% de esto. La inflación nacional la licúa; con buena relación con ${gob ? "el presidente" : "el gobernador"} te giran de más, con mala te retienen.${L.copaExtra ? " Incluye lo que ganaste en la Justicia." : ""}`),
+    fila("propios", gob ? "Impuestos provinciales que ya se cobraban" : "Tasas municipales que ya se cobraban", a.propios * f, "La recaudación propia de base, antes de tus cambios."),
+    fila("tributos", "Tus cambios en tasas e impuestos", (tribRec + indexa) * f, L.indexada ? "Incluye la actualización automática por inflación." : "Se suben o bajan más abajo, en esta pestaña."),
+    fila("industria", "Empresas radicadas (tasas)", IL.propios * f, "Lo que pagan las industrias que se instalaron."),
+    fila("rinde", "Obras que generan ingresos", OB.rinde, "Peajes, terminal, puerto o parque logístico ya inaugurados."),
+  ].filter(x => Math.abs(x.v) > 0.005 || x.k === "copa" || x.k === "propios");
+  const sale = [
+    fila("funcionamiento", "Sueldos, servicios y partidas", funcionamiento * f, `Lo que cuesta mantener el Estado funcionando. Con el presupuesto ${a.gastoProm > 0 ? "ampliado" : a.gastoProm < 0 ? "recortado" : "heredado"}${a.gastoProm ? ` (${a.gastoProm > 0 ? "+" : ""}${fmt(a.gastoProm, 0)}% promedio)` : ""}: se mueve en la pestaña Presupuesto.`),
+    fila("intereses", "Intereses de la deuda", (a.intereses || 0) * f, `Deuda de ${Math.round(S.ind.deuda)}: cada 10 de deuda cuesta ${fmt(10 * 0.05 / 3, 2)} por mes.`),
+    fila("fiscal", "Inspectores y personal de Rentas", gastoFiscal * f, "El costo de la fiscalización que elegiste."),
+    fila("parques", "Mantenimiento de parques industriales", IL.gastos * f, ""),
+    fila("obras", "Obras en marcha pagadas con caja", OB.certificados, `Los certificados de avance que se pagan este mes${OB.frenadas ? ` (${OB.frenadas} ${OB.frenadas === 1 ? "obra frenada" : "obras frenadas"} por falta de caja)` : ""}. Se manejan en la pestaña Obras públicas.`),
+    fila("amort", "Cuotas de créditos para obras", OB.amort, "Devolución del capital de los préstamos que tomaste para obras."),
+    fila("mant", "Mantenimiento de obras terminadas", OB.mant, "Hospitales, escuelas y centros de salud cuestan todos los meses."),
+  ].filter(x => Math.abs(x.v) > 0.005 || x.k === "funcionamiento");
+  const totalEntra = entra.reduce((s, x) => s + x.v, 0), totalSale = sale.reduce((s, x) => s + x.v, 0);
+  return { copa, propios, gastos, entra, sale, totalEntra, totalSale, saldo: totalEntra - totalSale, tribRec, indexa, IL, OB };
+}
+function finanzasLocalesMes(a) {
+  if (!esGobLocal()) return { copa: a.copa, propios: a.propios, gastos: a.gastos, imagen: 0, tension: 0 };
+  const L = finLoc(), I = S.ind;
+  const extraord = I.caja - L.cajaCierre; // gestiones, expedientes, leyes y represalias desde el cierre anterior
+  const D = desgloseLocal(a, !!a.fijar);
+  const f = a.f;
+  L.ultimo = { mes: S.mes || 1, entra: D.entra, sale: D.sale, totalEntra: D.totalEntra, totalSale: D.totalSale, cajaInicio: L.cajaCierre,
+    copa: D.copa * f, propios: a.propios * f, tributos: (D.tribRec + D.indexa) * f, industria: D.IL.propios * f, gastos: D.gastos * f, extraord, saldo: (D.copa + D.propios - D.gastos) * f,
     dep: a.ff.dep, erosion: a.ff.erosion * S.inflNacional, relacion: P_rel(), infl: S.inflNacional };
-  return { copa, propios, gastos, imagen: sumaTributos("imagen") * 2.5 + (L.indexada ? -1 : 0), tension: sumaTributos("tension") * 2 };
+  return { copa: D.copa, propios: D.propios, gastos: D.gastos, imagen: sumaTributos("imagen") * 2.5 + (L.indexada ? -1 : 0), tension: sumaTributos("tension") * 2 };
+}
+// proyección del mes que viene con lo que está decidido hoy (presupuesto, tasas, obras), sin imprevistos
+function proyeccionMesLocal() {
+  if (!esGobLocal() || typeof flujosBaseLocal !== "function") return null;
+  return desgloseLocal({ ...flujosBaseLocal(), f: S.paso || 1 / 3 }, false);
 }
 // después de mover la caja: inflación sobre lo ocioso, destino del superávit, fondo que cubre sueldos, fallo judicial
 function finanzasLocalesDespues(ev) {
@@ -209,7 +245,7 @@ function finanzasLocalesDespues(ev) {
       ev.push({ titulo: "Perdiste el juicio por la coparticipación", texto: "El tribunal rechazó la demanda: no hay plata extra y la relación con tu superior quedó dañada.", tipo: "malo" });
     }
   }
-  if (L.ultimo) { Object.assign(L.ultimo, mov); L.historia.push({ mes: L.ultimo.mes, saldo: L.ultimo.saldo, caja: I.caja, fondo: L.fondo }); if (L.historia.length > 24) L.historia.shift(); }
+  if (L.ultimo) { Object.assign(L.ultimo, mov); L.ultimo.cajaFin = I.caja; L.historia.push({ mes: L.ultimo.mes, saldo: L.ultimo.saldo, entra: L.ultimo.totalEntra, sale: L.ultimo.totalSale, caja: I.caja, fondo: L.fondo }); if (L.historia.length > 24) L.historia.shift(); }
   L.cajaCierre = I.caja;
 }
 // proyección del próximo mes con lo vigente (sin imprevistos)

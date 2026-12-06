@@ -98,8 +98,13 @@ function asegurarPersonal() {
   for (const k of ["equipo", "candidatos", "usoMes"]) if (!P[k]) P[k] = {};
   for (const k of ["referentes", "ofertasRef", "estudios"]) if (!Array.isArray(P[k])) P[k] = [];
   if (!P.uid) P.uid = 1;
-  if (!P.ofertasRef.length && !P.ofertasHechas) { P.ofertasRef = generarOfertasRef(); P.ofertasHechas = true; }
   return P;
+}
+// los referentes que quieren hablar con vos se generan recién cuando mirás (así el área no gasta azar si no la usás)
+function ofertasRef() {
+  const P = asegurarPersonal();
+  if (!P.ofertasRef.length && !P.ofertasHechas) { P.ofertasRef = generarOfertasRef(); P.ofertasHechas = true; }
+  return P.ofertasRef;
 }
 function turnoPersonal() { return (S.fase || "") + ":" + (typeof etiquetaTiempo === "function" ? etiquetaTiempo() : ""); }
 function enCampanaP() { return S && S.fase === "campana"; }
@@ -186,7 +191,7 @@ function chanceSumarRef(r) {
 }
 function costoSumarRef(r) { return +(0.15 + r.peso * 0.12).toFixed(2); }
 function sumarReferente(uid) {
-  const P = asegurarPersonal(), r = P.ofertasRef.find(x => x.uid === uid);
+  const P = asegurarPersonal(), r = ofertasRef().find(x => x.uid === uid);
   if (!r) return { ok: false, msg: "Ya no está disponible." };
   if (r.intentado === turnoPersonal()) return { ok: false, msg: "Ya lo intentaste este mes: esperá al próximo." };
   const costo = costoSumarRef(r);
@@ -465,8 +470,8 @@ function mesPersonal() {
   }
   // cada tres meses aparecen otros referentes dispuestos a escucharte
   P.mesesRef = (P.mesesRef || 0) + 1;
-  if (P.mesesRef >= 3) { P.mesesRef = 0; P.ofertasRef = generarOfertasRef(); }
-  for (const rol in P.candidatos) if (R.rand() < 0.25) P.candidatos[rol] = [];
+  if (P.mesesRef >= 3) { P.mesesRef = 0; if (P.ofertasHechas) P.ofertasRef = generarOfertasRef(); }
+  for (const rol in P.candidatos) if (P.candidatos[rol].length && R.rand() < 0.25) P.candidatos[rol] = [];
 }
 function envolverMesPersonal(n) {
   const orig = globalThis[n];

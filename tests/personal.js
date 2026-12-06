@@ -99,7 +99,7 @@ for (const o of ["presidente", "gobernador", "intendente", "legislador"]) {
   const c = ctx(); c.iniciarPartida(cfg()); const S = c.get();
   S.jugador.plata = 20;
   const P = S.personal;
-  if (P.ofertasRef.length !== 4) mal("no hay 4 referentes ofrecidos");
+  if (c.ofertasRef().length !== 4) mal("no hay 4 referentes ofrecidos");
   const of = P.ofertasRef[0], mil = S.jugador.militantes;
   const rnd = c.R.rand; c.R.rand = () => 0.01;
   const r = c.sumarReferente(of.uid);
@@ -151,7 +151,7 @@ for (const o of ["presidente", "gobernador", "intendente", "legislador"]) {
   const c = ctx(store); c.iniciarPartida(cfg()); const S = c.get();
   S.jugador.plata = 20;
   const cand = c.candidatosRol("vocero")[1]; c.contratar("vocero", cand.uid);
-  const rnd = c.R.rand; c.R.rand = () => 0.01; c.sumarReferente(S.personal.ofertasRef[0].uid); c.R.rand = rnd;
+  const rnd = c.R.rand; c.R.rand = () => 0.01; c.sumarReferente(c.ofertasRef()[0].uid); c.R.rand = rnd;
   const leg = c.guardarLegajo();
   if (!leg || !leg.gente || !leg.gente.equipo.vocero || leg.gente.referentes.length !== 1) mal("el legajo no guardó a tu gente");
   const c2 = ctx(store); c2.R.rand = () => 0.01;

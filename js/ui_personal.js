@@ -96,7 +96,7 @@ function htmlMiGente() {
       <div><b>${esc(r.nombre)}</b> <span class="small muted">· ${esc(r.rol)}</span>
       <div class="small">Peso ${"●".repeat(r.peso)}${"○".repeat(5 - r.peso)} · llega a ${esc(nombreGrupoP(r.grupo))} · lealtad <span class="${r.lealtad < 35 ? "up-bad" : r.lealtad > 65 ? "up-good" : ""}">${Math.round(r.lealtad)}</span></div></div>
       <div class="row"><button class="sec" data-pat="${r.uid}">Atender ($${fmt(0.08 + r.peso * 0.04, 2)} M)</button><button class="sec" data-psol="${r.uid}">Romper</button></div></div>`).join("") : `<p class="small muted">Todavía no sumaste referentes. Te presentan donde no te conocen, mueven a su grupo social y suman militantes.</p>`;
-  const ofertas = P.ofertasRef.map(r => {
+  const ofertas = ofertasRef().map(r => {
     const ch = chanceSumarRef(r), costo = costoSumarRef(r), probado = r.intentado === turnoPersonal();
     return `<div class="row pers-ref" style="justify-content:space-between">
       <div><b>${esc(r.nombre)}</b> <span class="small muted">· ${esc(r.rol)}</span>
