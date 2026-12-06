@@ -131,7 +131,7 @@ terminarTrimestre = function () {
   const mesAntes = S.mes || 1;
   const ev = _terminarTrimestreReales.apply(this, arguments) || [];
   if (!S || S.perdio || S.fase !== "gobierno" || !realesActivos() || S.listaMedio || S.listaOfrecida) return ev;
-  if (mesAntes >= 19 && mesAntes <= 21 && !S.decisionPendiente) {
+  if (mesAntes - inicioMandato() + 1 >= 19 && mesAntes - inicioMandato() + 1 <= 21 && !S.decisionPendiente) {
     const ops = opcionesLista();
     if (ops.length < 2) { S.listaOfrecida = true; return ev; }
     S.listaOfrecida = true;

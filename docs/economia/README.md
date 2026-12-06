@@ -91,3 +91,46 @@ Nueva pestaña **Finanzas** en el gobierno local (`js/finanzas_locales.js` + `js
 - **La plata de la provincia o la Nación**: acceso directo a las gestiones de fondos y una demanda judicial por la coparticipación (Corte Suprema o Suprema Corte provincial, como las provincias contra la Nación): baja 20 la relación, el fallo llega en 6 a 12 meses y, si se gana, devuelve lo retenido y sube la coparticipación para siempre.
 
 Pruebas nuevas en `tests/economia.js` (bloque 14). El jugador pasivo no cambia: los niveles arrancan en "vigente" y el destino en "caja" (`npm run mandatos` con 40 partidas por estilo queda dentro del ruido).
+
+## Etapa 5: impuestos uno por uno, industria y polos (diciembre 2026)
+
+Pedido de Federico: poder crear impuestos nuevos, subir, bajar y revertir; aceptar inversiones en industrias, bajarle impuestos a ciertas industrias para crear empleo, y tener polos industriales, también a nivel regional. Motor en `js/industria.js`, pantallas en `js/ui_industria.js`.
+
+**Nación** (pestaña Economía, bloque "Impuestos uno por uno"; pestaña Empresas, industria e inversiones):
+- Impuestos existentes con niveles: IVA (17 a 23%), Ganancias de los asalariados, Ganancias de las empresas (sube o baja el clima de inversión), impuesto al cheque, bienes personales y contribuciones patronales (bajarlas crea empleo en blanco). Cada cambio es ley de las dos cámaras y un casillero. Revertir un cambio de menos de un año se marca como marcha atrás (titular y −1 de legitimidad).
+- Impuestos que se crean y se derogan: impuesto al dólar (como el PAIS), servicios digitales, apuestas en línea, carbono. Aporte de las grandes fortunas por única vez (como en 2020).
+- Promoción por industria (8 sectores: conocimiento, automotriz, textil, agroindustria, minería, energía, turismo, electrónica fueguina): cuesta recaudación desde el primer día, baja el desempleo durante dos años, suma crecimiento y trae ofertas de inversión del sector. **Nunca se paga sola**: la actividad recupera como mucho el 40% del costo (prueba: con tres sectores el desempleo baja ~0,3 puntos y el déficit sube). Derogarla devuelve la mitad del empleo creado en un año y enoja a las provincias del sector.
+- Polos industriales (9, en provincias reales: Bahía Blanca, Córdoba, Gran Rosario, Puna, Vaca Muerta, Río de la Plata, noroeste, Tierra del Fuego): obra de 12 a 18 meses que cuesta, después empleo, crecimiento, algo de recaudación y ofertas del sector; el gobernador lo agradece. Máximo dos en obra.
+
+**Provincia y municipio** (pestaña Finanzas, bloque Industria): parque industrial municipal o polo provincial (caja, votación, seis meses de obra), exención de seguridad e higiene o ingresos brutos para industrias nuevas, y empresas que piden radicarse (frigorífico, autopartista, software, bodega, planta automotriz…) con lo que piden a cambio (terreno, exención). Aceptarlas baja el desempleo en seis meses y después pagan tasas que se ven en la tabla de la plata.
+
+Funciones para el bot de Balance: `cambiarImpuesto(id, ±1)`, `aporteFortunas()`, `promoverSector(id)`, `quitarPromo(id)`, `crearPolo(id)`; local: `crearParqueLocal()`, `toggleExencionLocal()`, `aceptarRadicacion(id)`, `rechazarRadicacion(id)`, y de la etapa 4 `cambiarTributo(id, ±1)`, `fijarDestino(d)`, `moverFondo(m)`.
+
+## Etapa 6: que el presupuesto se sienta (dinero, deuda y corridas)
+
+Pedido de Federico: investigar cómo se mueve de verdad la economía argentina (emisión, cepo, corridas, préstamos del Fondo) y que las decisiones de presupuesto se sientan. Motor en `js/monetario.js`.
+
+**Qué se midió antes del cambio** (12 partidas por caso, jugador pasivo salvo el presupuesto): en la era actual subir todas las partidas 20% llevaba el déficit de 0,8 a 2,7% del PBI en dos años y la inflación apenas pasaba de 2,0 a 2,4% mensual. Financiarlo con emisión o con deuda casi no cambiaba nada (2,4 contra 2,0), y las reservas seguían subiendo igual. Gastar de más era casi gratis.
+
+**Cómo funciona en la Argentina real** (resumen):
+- La emisión para financiar al Tesoro se traslada a precios con unos 6 a 12 meses de rezago. Cuando la inflación es alta la gente se saca los pesos de encima, así que cada punto emitido pesa más (2020-2023: emisión récord e inflación de dos dígitos mensuales a fines de 2023).
+- Con superávit el Tesoro deja de pedirle pesos al Banco Central y la inflación baja más rápido. En 2024 pasó de 25% mensual en diciembre de 2023 a menos de 3%, con recesión al principio (multiplicador fiscal).
+- Financiar con deuda no da inflación, pero sube el riesgo país.
+- En la corrida de 2018 el Banco Central perdió más de US$ 15.000 M en pocos meses y el peso se devaluó fuerte, aun con el préstamo del Fondo (Stand-By de US$ 50.000 M, ampliado a 57.000 M, con metas de déficit y revisiones trimestrales). El Fondo amortigua, pero no evita.
+
+**Qué cambió en el juego:**
+- *Emisión para el Tesoro*: la parte del déficit que financia el Banco Central (emisión 100%, mixto 50%, deuda 10%; con programa del Fondo vigente, 40% menos) se acumula con un rezago de unos seis meses. Lo que pasa de una emisión "normal" (la mitad del déficit, que el motor ya contaba) suma 0,4 puntos de inflación mensual por punto del PBI. Con inflación mayor a 5% mensual pesa hasta 60% más (huida del peso). Con superávit resta hasta 1 punto y el riesgo país baja 6 por mes.
+- La emisión de más presiona el paralelo (sube la brecha si el dólar no flota) y las reservas (la gente compra dólares).
+- *Deuda*: con déficit mayor a 1%, financiarlo con bonos sube el riesgo país 10 puntos por mes por cada punto de déficit.
+- *Déficit persistente*: si el déficit pasa de 2% (o del déficit con que arranca la era más medio punto) durante más de seis meses, los mercados descuentan que se va a emitir: suma 0,08 puntos de inflación mensual por mes de más (hasta 2,5), y un déficit que crece sube el riesgo país. Medido a 48 meses en la era actual (16 partidas): gasto +15% sostenido termina con imagen 35 a 42 contra 46 a 48 del pasivo, inflación 3,4 a 4,5 contra 1,5 a 1,8 y riesgo país 870 a 970 contra 650 a 690.
+- *Multiplicador fiscal*: subir o bajar el gasto mueve el crecimiento 0,6 puntos por punto del PBI de cambio, y el efecto se diluye en un año. Subir el gasto, además, presiona algo los precios.
+- *Corrida cambiaria*: si el Banco Central defiende el dólar (bandas, crawling o paridad fija) y el riesgo país está alto o la emisión es fuerte, hay chance cada mes (hasta 20%) de una corrida. El Banco Central pierde 22% de las reservas (12% con el Fondo), el dólar salta entre 18 y 40%, sube la tasa, cae la imagen y sube la tensión. Puede haber una cada dos años como máximo. Con cepo la corrida no pasa por las reservas: se va al paralelo.
+- En Hacienda (pestaña Economía) hay un renglón "Emisión y precios" que explica cuánto emite el Tesoro, cuánto suma a la inflación y, si corresponde, el riesgo de corrida del mes.
+
+**Resultado** (12 partidas, gasto +20% en todas las áreas, inflación mensual a los 24 meses):
+| Era | Pasivo | Gasto +20% mixto | +20% con emisión | +20% con deuda |
+|---|---|---|---|---|
+| Actual | 1,8 | 2,4 | 3,0 | 1,5 |
+| 2015 | 4,8 (antes 4,6) | 7,9 | 13,1 (antes 10,8) | 5,5 |
+
+El jugador pasivo queda igual que antes (las derrotas del pasivo en 2015 y 1983 no cambian). Lo que cambia es la diferencia entre financiar con emisión y con deuda, y cuánto se siente un presupuesto expansivo. Pruebas en `tests/economia.js` (bloque 17).

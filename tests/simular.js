@@ -464,9 +464,12 @@ function presidenteListo(era) {
   const S = ctx.get();
   S.mes = 2; assertC(ctx.etapaMandato().id === "luna" && ctx.cicloApoyo("LY") > 0, "la luna de miel debería ayudar en el Congreso");
   S.mes = 20; assertC(ctx.etapaMandato().id === "electoral" && ctx.cicloApoyo("LY") < 0, "el año electoral debería trabar el Congreso");
-  S.mes = 46; const sinReel = ctx.cicloApoyo("LY"); S.flags.reeleccion = true; S.ind.imagen = 60; const conReel = ctx.cicloApoyo("LY");
+  S.mes = 46; const sinReel = ctx.cicloApoyo("LY"); S.reel = { decision: "si" }; S.ind.imagen = 60; const conReel = ctx.cicloApoyo("LY");
   assertC(sinReel < 0 && conReel > sinReel, "el pato rengo debería pesar menos si vas por la reelección con buena imagen");
-  delete S.flags.reeleccion; S.mes = 1;
+  // segundo mandato: las etapas se cuentan desde que empieza el nuevo mandato
+  S.inicioMandato = 49; S.mandatoN = 2; S.mes = 50; assertC(ctx.etapaMandato().id === "luna", "el segundo mandato debería arrancar con luna de miel");
+  delete S.inicioMandato; delete S.mandatoN;
+  delete S.reel; S.mes = 1;
   // desempate del vicepresidente: un Senado partido en dos mitades disciplinadas
   S.sen = { UR: 36, LY: 36 }; S.bloques.UR.disciplina = 1; S.bloques.LY = S.bloques.LY || { relacion: 0, disciplina: 1 }; S.bloques.LY.disciplina = 1;
   ctx.probApoyo = k => (k === "UR" ? 0.999 : 0.001);

@@ -22,12 +22,17 @@ function cicloEstado() {
   return S.ciclo;
 }
 
+// Mes dentro del mandato actual (con la reelección el contador de S.mes sigue corriendo)
+function mesCiclo() { return typeof mesDelMandato === "function" ? mesDelMandato() : ((S && S.mes) || 1); }
+// ¿Va por la reelección? Lo decide la tarjeta de reelección (reeleccion.js); el viejo expediente dejaba una marca
+function vaPorReeleccion() { return !!(S && ((S.reel && S.reel.decision === "si") || (S.flags && S.flags.reeleccion))); }
+
 // ---------- Etapas del mandato ----------
 function etapaMandato(m) {
-  m = m || (S && S.mes) || 1;
+  m = m || mesCiclo();
   if (m <= 6) return { id: "luna", nombre: "Luna de miel", desc: "El Congreso y los gobernadores le dan herramientas al gobierno que empieza; los jueces esperan." };
   if (m >= 37) {
-    const reel = S && S.flags && S.flags.reeleccion;
+    const reel = vaPorReeleccion();
     return { id: "rengo", nombre: reel ? "Último año (vas por la reelección)" : "Último año: pato rengo", desc: reel ? "Pelear la reelección te mantiene en el centro, pero cada decisión se lee en clave electoral." : "Gobernadores, legisladores y jueces ya negocian con quien viene después." };
   }
   if (m >= 19 && m <= 24) return { id: "electoral", nombre: "Año electoral (legislativas)", desc: "El Congreso entra en modo campaña: nadie quiere votar nada impopular antes de octubre." };
@@ -37,12 +42,12 @@ function etapaMandato(m) {
 // Ajuste a la probabilidad de que un bloque acompañe al gobierno según la etapa
 function cicloApoyo(bloque) {
   if (!S || S.fase !== "gobierno" || !S.jugador) return 0;
-  const m = S.mes || 1, propio = bloque === S.jugador.partido, F = S.flags || {};
+  const m = mesCiclo(), propio = bloque === S.jugador.partido, F = S.flags || {};
   if (m <= 6) return propio ? 0 : 0.08 * (7 - m) / 6;
   if (m >= 37) {
     const avance = (m - 37) / 11; // 0 al empezar el último año, 1 en el último mes
     let pen = propio ? 0.03 * avance : 0.02 + 0.06 * avance;
-    if (F.reeleccion && S.ind && S.ind.imagen >= 45) pen *= 0.5; // un presidente que puede seguir todavía asusta
+    if (vaPorReeleccion() && S.ind && S.ind.imagen >= 45) pen *= 0.5; // un presidente que puede seguir todavía asusta
     if (F.pasoOficialismo && propio) pen += 0.03; // la interna abierta divide al bloque
     if (F.delfin && propio) pen *= 0.6; // el dedo ordena al propio bloque, no a los demás
     return -pen;
@@ -67,9 +72,9 @@ function cicloZLey(k, ley, ctx) {
 // v03.js: velocidad de las causas judiciales según el clima político
 function cicloJusticia() {
   if (!S || S.fase !== "gobierno") return 0;
-  const m = S.mes || 1;
+  const m = mesCiclo();
   if (m <= 6) return -0.08; // los jueces federales esperan a ver quién manda
-  if (m >= 37) return 0.04 + 0.1 * (m - 37) / 11 - (S.flags && S.flags.reeleccion && S.ind.imagen >= 50 ? 0.06 : 0);
+  if (m >= 37) return 0.04 + 0.1 * (m - 37) / 11 - (vaPorReeleccion() && S.ind.imagen >= 50 ? 0.06 : 0);
   return 0;
 }
 
@@ -147,7 +152,7 @@ function moverBancasDip(desde, hacia, n) {
   return n;
 }
 function pasoBloques(eventos) {
-  const C = cicloEstado(), I = S.ind, yo = S.jugador, m = S.mes || 1;
+  const C = cicloEstado(), I = S.ind, yo = S.jugador, m = mesCiclo();
   if (!S.dip || m - C.ultimoMovimiento < 4) return;
   const propios = S.dip[yo.partido] || 0;
   // borocotazo: con un gobierno fuerte y caja, diputados electos por otros se pasan al oficialismo
@@ -169,7 +174,7 @@ function pasoBloques(eventos) {
   }
   // ruptura: con un gobierno débil (o un vicepresidente enfrentado), un sector del bloque arma rancho aparte
   const viceRoto = S.vice && S.vice.lealtad < 25;
-  const pRuptura = (I.imagen <= 30 ? 0.06 : 0) + (viceRoto ? 0.04 : 0) + (m >= 40 && !(S.flags && S.flags.reeleccion) ? 0.02 : 0);
+  const pRuptura = (I.imagen <= 30 ? 0.06 : 0) + (viceRoto ? 0.04 : 0) + (m >= 40 && !vaPorReeleccion() ? 0.02 : 0);
   if (propios >= 12 && C.rupturas < 3 && R.rand() < pRuptura) {
     const n = moverBancasDip(yo.partido, "PROV", Math.max(2, Math.round(propios * (0.05 + R.rand() * 0.07))));
     C.rupturas++; C.ultimoMovimiento = m;
@@ -239,7 +244,7 @@ function textoCiclo() {
 // ---------- Expedientes nuevos (presidente) ----------
 const DILEMAS_CICLO = [
   { id: "testimoniales", titulo: "Candidaturas testimoniales", peso: 2, unico: true,
-    cond: s => s.mes >= 17 && s.mes <= 22,
+    cond: () => mesCiclo() >= 17 && mesCiclo() <= 22,
     texto: "Para ganar las legislativas, tu armador propone que gobernadores, intendentes y ministros encabecen las listas aunque no piensan asumir la banca.",
     opciones: [
       { t: "Aceptar: que encabecen los que miden", pista: "Más bancas en el medio término; la prensa lo llama estafa", ind: { legitimidad: -4, imagen: 1 }, flag: "testimoniales", gob: 4, act: { prensa: -5 } },
@@ -247,7 +252,7 @@ const DILEMAS_CICLO = [
       { t: "Solo los ministros que renuncien al cargo", pista: "Un punto medio que te vacía el gabinete", ind: { imagen: 0.5 }, gob: -3 },
     ] },
   { id: "retMoviles", titulo: "Retenciones móviles y conflicto con el campo", peso: 1.5, unico: true,
-    cond: s => s.mes > 3 && s.mes < 44,
+    cond: () => mesCiclo() > 3 && mesCiclo() < 44,
     texto: "Con los granos en alza, tu ministro propone retenciones móviles por resolución. La Mesa del campo anuncia un paro con cortes de ruta por tiempo indeterminado y cacerolazos en las ciudades del interior.",
     opciones: [
       { t: "Firmar la resolución y bancarla", pista: "Caja y reservas; meses de rutas cortadas", ind: { reservas: 1200, deficit: -0.2, tension: 5, imagen: -3 }, act: { campo: -25 }, grp: { campo: -0.5, media: -0.15 },
@@ -264,14 +269,6 @@ const DILEMAS_CICLO = [
         dif: [{ en: 1, texto: "El aumento policial dispara reclamos de docentes y médicos provinciales.", ind: { tension: 2 } }] },
       { t: "Es un problema de los gobernadores", pista: "Sin costo fiscal; el caos sigue", ind: { inseguridad: 5, imagen: -3 }, gob: -10 },
     ] },
-  { id: "reeleccion", titulo: "¿Vas por la reelección?", peso: 4, unico: true,
-    cond: s => s.mes >= 33 && s.mes <= 40,
-    texto: "Se acerca el último año. La Constitución te permite un segundo mandato consecutivo. Gobernadores, intendentes y legisladores quieren saber si vas por la reelección o si hay que buscar un sucesor.",
-    opciones: [
-      { t: "Anunciar la candidatura a la reelección", pista: "Retenés poder si medís bien; todo se lee en clave electoral", flag: "reeleccion", ind: { legitimidad: -1 }, gob: 3 },
-      { t: "Bajarte y ungir un delfín con el dedo", pista: "Ordena a tu tropa; el poder se muda a otro despacho", flag: "delfin", ind: { legitimidad: 3, imagen: 1 }, gob: -4 },
-      { t: "Habilitar PASO abiertas en el oficialismo", pista: "Prolijo; tu bloque se divide en la interna", flag: "pasoOficialismo", ind: { legitimidad: 2 } },
-    ] },
   { id: "inteligencia", titulo: "Los servicios de inteligencia", peso: 1.5, unico: true,
     texto: "Un exjefe de la Secretaría de Inteligencia, desplazado por tu gobierno, amenaza con difundir escuchas y carpetas sobre jueces, legisladores y periodistas. Los fondos reservados nunca se auditaron.",
     opciones: [
@@ -282,7 +279,7 @@ const DILEMAS_CICLO = [
       { t: "Mirar para otro lado", pista: "Nada cambia; la amenaza queda latente", ind: { legitimidad: -1 } },
     ] },
   { id: "juicioJuntas", titulo: "Juicio a los ex comandantes", peso: 3, unico: true,
-    cond: s => s.cfg && s.cfg.era === "1983" && s.mes <= 30,
+    cond: s => s.cfg && s.cfg.era === "1983" && s.mes <= 30 && mandatoN() === 1,
     texto: "La comisión que investigó las desapariciones entregó su informe. Los organismos de derechos humanos exigen juzgar a los ex comandantes de la dictadura; en los cuarteles hay inquietud.",
     opciones: [
       { t: "Juicio en tribunales civiles", pista: "Un hito para la democracia; los cuarteles se inquietan", ind: { legitimidad: 8, imagen: 4 }, act: { fuerzas: -20 }, grp: { jovenes: 0.3, media: 0.2 },

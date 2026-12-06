@@ -69,8 +69,8 @@ function htmlLeyes() {
   const cls = [["fondosProv", "Fondos a las provincias"], ["compensacion", "Compensar a los perjudicados"], ["revision", "Cláusula de revisión"], ["penal", "Sanciones penales"], ["delegacion", "Delegar la reglamentación al Ejecutivo"]];
   const cuerpoTxt = local ? (ctx.cuerpo === "leg" ? "la Legislatura" : "el Concejo") : ctx.modo === "leg" ? "Diputados" : "el Congreso";
   const intro = ctx.modo === "leg"
-    ? `Como jefe de bloque podés presentar proyectos propios. Necesitan dictamen de comisión, media sanción en Diputados, la aprobación del Senado y que el presidente (${PARTIDOS[S.presNac.partido].corto}) no los vete. Presentar o pedir un tratamiento sobre tablas usa la acción del mes.`
-    : `Elegí una base del catálogo y ajustala. El motor calcula qué cámara la trata, qué mayoría exige la Constitución y cómo votaría cada bloque según su ideología, los grupos que representa, la relación con vos${ctx.modo === "nac" ? " y la de sus gobernadores" : ""}. Podés mandar un proyecto por mes, aparte de las medidas.`;
+    ? `Como jefe de bloque podés presentar proyectos propios. Cada uno es un expediente: se gira a comisiones, necesita las firmas del dictamen, se vota en Diputados, pasa por las comisiones y el recinto del Senado y el presidente (${PARTIDOS[S.presNac.partido].corto}) puede vetarlo. Presentar, pedir preferencia, emplazar o ir sobre tablas usa una acción; exponer en la comisión usa una ronda de negociación.`
+    : `Elegí una base del catálogo y ajustala. El proyecto entra como expediente: se gira a una o más comisiones (cada una con su presidente y sus vocales), necesita las firmas del dictamen y se vota en la sesión siguiente${ctx.bicameral ? "; después repite el camino en la otra cámara" : ""}. Mientras está en comisión podés mandar a un funcionario, negociar con los bloques, pedir preferencia o emplazar a las comisiones. Podés mandar un proyecto por mes, aparte de las medidas.`;
   const ficha = `
     <div class="expediente">
       <h3>${esc(ley.nombre)}</h3>
@@ -81,12 +81,13 @@ function htmlLeyes() {
       ${prev.perdedores.length ? `<p class="small"><b>Pierden:</b> <span class="up-bad">${prev.perdedores.map(esc).join(", ")}</span></p>` : ""}
       <p class="small muted">Ubicación ideológica ${lv.ideo}/100 · opinión pública ${lv.pop > 3 ? "muy a favor" : lv.pop > 0 ? "a favor" : lv.pop > -3 ? "dividida" : "en contra"} · riesgo de inconstitucionalidad ${Math.round(prev.riesgoJud * 100)}%${ctx.modo === "leg" ? ` · riesgo de veto ${Math.round(prev.veto * 100)}%` : ""}</p>
       <p class="small"><b>Trámite:</b> ${esc(prev.origen.txt || "")} Necesita ${esc(prev.mayoria.txt)}.</p>
+      ${typeof htmlPrevGiros === "function" ? htmlPrevGiros(lv) : ""}
       ${prev.porCamara.map(c => {
         const nec = prev.mayoria.tipo === "dosTercios" ? Math.ceil(c.total * 2 / 3) : prev.mayoria.tipo === "absoluta" ? Math.floor(c.total / 2) + 1 : Math.floor(c.total / 2) + 1;
         return `<h4 style="margin:8px 0 4px">${esc(c.nombre)}: ${c.esperados} votos esperados de ${nec} necesarios · chance ${Math.round(c.chance * 100)}%</h4>
         <table class="tally"><tr><th>Bloque</th><th>Bancas</th><th>Postura probable</th></tr>${c.bloques.sort((a, b) => b.n - a.n).map(b => `<tr><td>${esc(PARTIDOS[b.k] ? PARTIDOS[b.k].corto : b.k)}</td><td>${b.n}</td><td class="${b.p > 0.6 ? "up-good" : b.p < 0.4 ? "up-bad" : ""}">${b.p > 0.8 ? "a favor" : b.p > 0.6 ? "inclinado a favor" : b.p > 0.4 ? "indeciso" : b.p > 0.2 ? "inclinado en contra" : "en contra"} (${Math.round(b.p * 100)}%)</td></tr>`).join("")}</table>`;
       }).join("")}
-      <p><b>Chance de que sea ley este mes: ${Math.round(prev.chanceTotal * 100)}%</b> <span class="small muted">(si no consigue dictamen, sigue en comisión y puede destrabarse más adelante)</span></p>
+      <p><b>Chance de pasar el recinto: ${Math.round(prev.porCamara.reduce((a, x) => a * x.chance, 1) * (1 - prev.veto * 0.7) * 100)}%</b> <span class="small muted">(una vez que tenga dictamen; antes tiene que juntar las firmas en comisión)</span></p>
     </div>`;
   const lista = (arr, vacio, btn) => arr.length ? `<div class="stack">${arr.map(l => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px"><div style="flex:1;min-width:200px"><b>${esc(l.nombre)}</b> <span class="small muted">· ${l.propia ? "tuyo" : PARTIDOS[l.autor] ? PARTIDOS[l.autor].corto : ""} · ${l.estado === "comision" ? `en comisión de ${esc(nombreCuerpo(l.camara, ctx))} desde el mes ${l.desde}` : l.estado === "caduco" ? "caducó" : l.inconstitucional ? "declarada inconstitucional" : "mes " + (l.hasta || l.desde)}</span></div>${btn ? btn(l) : ""}</div>`).join("")}</div>` : `<p class="small muted">${vacio}</p>`;
   return `<p class="small muted">${intro}</p>
@@ -110,8 +111,11 @@ function htmlLeyes() {
     <div class="row" style="gap:8px;margin-top:6px"><input id="lyNom" placeholder="Nombre propio del proyecto (opcional)" value="${esc(u.nom)}" style="flex:1;min-width:200px"><button id="lyEnviar" ${chk.ok ? "" : "disabled"}>Presentar en ${esc(cuerpoTxt)}</button></div>
     ${chk.ok ? "" : `<p class="small muted">${esc(chk.msg)}</p>`}
     ${ficha}
-    <h3>En trámite</h3>
-    ${lista(E.tram, "No hay proyectos en trámite.", l => l.propia ? `<div class="row" style="gap:6px"><button class="sec" data-lyst="${l.uid}">Sobre tablas (2/3)</button><button class="sec" data-lyret="${l.uid}">Retirar</button></div>` : "")}
+    <h3>Tus expedientes</h3>
+    ${E.tram.filter(l => l.propia && l.exp).map(htmlExpediente).join("") || '<p class="small muted">No tenés proyectos en trámite.</p>'}
+    <h3>Otros proyectos en trámite</h3>
+    ${lista(E.tram.filter(l => !(l.propia && l.exp)), "No hay otros proyectos en trámite.", l => l.propia ? `<div class="row" style="gap:6px"><button class="sec" data-lyst="${l.uid}">Sobre tablas (2/3)</button><button class="sec" data-lyret="${l.uid}">Retirar</button></div>` : "")}
+    ${typeof htmlInformes === "function" ? htmlInformes() : ""}
     <h3>Leyes sancionadas</h3>
     ${lista(E.sanc.slice(-12).reverse(), "Todavía no se sancionó ninguna ley por esta vía.")}
     <h3>Rechazadas, vetadas o caducas</h3>
@@ -143,4 +147,5 @@ function bindLeyes(rerender) {
   };
   document.querySelectorAll("[data-lyst]").forEach(b => b.onclick = () => mostrar(tratarSobreTablas(+b.dataset.lyst)));
   document.querySelectorAll("[data-lyret]").forEach(b => b.onclick = () => mostrar(retirarLey(+b.dataset.lyret)));
+  if (typeof bindTramite === "function") bindTramite(rerender);
 }

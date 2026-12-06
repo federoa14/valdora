@@ -246,8 +246,8 @@ function renderMapaMovil() {
 // 14 pestañas en una fila con desplazamiento lateral son difíciles de encontrar:
 // en el celular se muestran 4 grupos y, debajo, sólo las pestañas del grupo activo.
 const GRUPOS_PESTANAS = {
-  tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
-  ltab: [["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["presupuesto", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
+  tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "obras", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
+  ltab: [["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["finanzas", "presupuesto", "obras", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
 };
 function agruparPestanas() {
   app.querySelectorAll(".grupos-nav").forEach(g => g.remove());
@@ -747,3 +747,35 @@ function sumarAlMenu() {
   }
 }
 new MutationObserver(() => requestAnimationFrame(sumarAlMenu)).observe($("#modalCaja"), { childList: true });
+
+// ---------- Tarjetas con explicación larga (sectores, polos, inversiones) ----------
+// En el celular, el texto largo de cada tarjeta (qué cuesta, qué mueve) se recorta a
+// dos líneas con "Ver detalle", así se recorren las ocho industrias o los nueve polos
+// sin bajar varias pantallas.
+UI.ecoDetalle = UI.ecoDetalle || {};
+function recortarDetalles() {
+  app.querySelectorAll(".eco-tarjeta").forEach(t => {
+    const clave = (t.querySelector("b") || t).textContent.trim();
+    t.querySelectorAll("span.small").forEach((sp, i) => {
+      const largo = sp.textContent.trim().length > 140;
+      let bt = sp.nextElementSibling && sp.nextElementSibling.classList.contains("eco-vermas") ? sp.nextElementSibling : null;
+      if (!MOVIL_MQ.matches || !largo) { sp.classList.remove("eco-recorte"); if (bt) bt.remove(); return; }
+      const k = clave + "#" + i, abierto = !!UI.ecoDetalle[k];
+      sp.classList.toggle("eco-recorte", !abierto);
+      if (!sp.id) sp.id = "det-" + Math.random().toString(36).slice(2, 9);
+      if (!bt) {
+        bt = document.createElement("button");
+        bt.type = "button"; bt.className = "eco-vermas";
+        sp.insertAdjacentElement("afterend", bt);
+        bt.onclick = () => { UI.ecoDetalle[k] = !UI.ecoDetalle[k]; recortarDetalles(); };
+      }
+      bt.setAttribute("aria-controls", sp.id);
+      bt.setAttribute("aria-expanded", abierto ? "true" : "false");
+      bt.textContent = abierto ? "Ver menos" : "Ver detalle";
+    });
+  });
+}
+const _trasRenderDet = trasRender;
+trasRender = function () { _trasRenderDet(); recortarDetalles(); };
+if (MOVIL_MQ.addEventListener) MOVIL_MQ.addEventListener("change", recortarDetalles);
+trasRender();

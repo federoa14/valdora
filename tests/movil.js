@@ -122,6 +122,22 @@ async function sinDesborde(p, donde) {
     // Escape cierra el menú y devuelve el foco
     await p.click("#btnMenu"); await p.keyboard.press("Escape");
     check(await p.evaluate(() => document.getElementById("modal").classList.contains("oculto")), `${C.obj}: Escape no cierra el menú`);
+    // Mi espacio: las tres pestañas sin desborde, encargar un estudio y buscar candidatos
+    // (después del pellizco la vista queda escalada: se toca por código)
+    const toca = sel => p.$eval(sel, el => el.click());
+    check(await p.isVisible("#btnPersonal"), `${C.obj}: falta el botón Mi espacio`);
+    await p.evaluate(() => { S.jugador.plata = 20; });
+    await toca("#btnPersonal"); await p.waitForTimeout(80);
+    for (const t of ["datos", "gente", "encuesta"]) {
+      await toca(`[data-ptab="${t}"]`); await p.waitForTimeout(60);
+      if (t === "gente") { await toca('[data-pver="armador"]'); await p.waitForTimeout(60); check(await p.isVisible("[data-pcontr]"), `${C.obj}: Mi gente no muestra candidatos`); }
+      if (t === "encuesta") { await toca("#pEncargar"); await p.waitForTimeout(60); check(await p.isVisible(".pers-estudio"), `${C.obj}: la encuestadora no entrega el estudio`); }
+      const [sw, cw] = await p.evaluate(() => { const c = document.querySelector(".pers-cuerpo"); return [c.scrollWidth, c.clientWidth]; });
+      check(sw <= cw + 1, `${C.obj}: Mi espacio (${t}) desborda (${sw}px en ${cw}px)`);
+      await sinDesborde(p, `${C.obj} Mi espacio ${t}`);
+    }
+    await p.keyboard.press("Escape"); await p.waitForTimeout(60);
+    check(await p.evaluate(() => document.getElementById("modal").classList.contains("oculto")), `${C.obj}: Escape no cierra Mi espacio`);
 
     // gobierno o banca
     await p.evaluate(`S.resultadoGeneral = resultadosNacionales(); ${C.inicio}; renderJuego();`);
@@ -173,6 +189,19 @@ async function sinDesborde(p, donde) {
         await tog.click(); await p.waitForTimeout(80);
         check(await p.isVisible("#" + fila), `${C.obj} economía: "Acciones" no despliega los botones`);
       }
+    }
+    // tarjetas largas (sectores, polos): detalle recortado que se abre con "Ver detalle"
+    const empTab = await p.$('[data-tab="empresas"]');
+    if (empTab) {
+      await empTab.evaluate(x => x.click()); await p.waitForTimeout(120);
+      const vm = await p.$(".eco-vermas");
+      if (vm) {
+        const id = await vm.getAttribute("aria-controls");
+        const alto = () => p.$eval("#" + id, e => e.getBoundingClientRect().height);
+        const h0 = await alto(); await vm.click(); await p.waitForTimeout(80);
+        check(await alto() > h0, `${C.obj} empresas: "Ver detalle" no abre el texto`);
+      }
+      await sinDesborde(p, `${C.obj} empresas`);
     }
     // presupuesto: el botón + sube la partida y el valor se ve al instante
     const presu = await p.$('[data-tab="presupuesto"], [data-ltab="presupuesto"]');

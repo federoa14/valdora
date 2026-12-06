@@ -10,25 +10,13 @@ function htmlFinanzasLocales() {
   const sg = v => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 1)}`;
   const cls = v => v >= 0 ? "up-good" : "up-bad";
   const sup = gob ? "la Nación" : "la provincia";
-  // 1. la plata
+  // 1. la plata: cuánto entra, cuánto sale y cuánto queda (js/ui_caja.js)
   const kpis = `<div class="eco-grid">
-    <div class="eco-tarjeta"><div class="small muted">Caja disponible</div><div class="n"><b>${Math.round(I.caja)}</b></div><div class="small muted">colchón elegido: ${L.colchon}</div></div>
+    <div class="eco-tarjeta"><div class="small muted">Caja disponible</div><div class="n"><b class="${I.caja < 15 ? "up-bad" : ""}">${Math.round(I.caja)}</b></div><div class="small muted">colchón elegido: ${L.colchon}</div></div>
     <div class="eco-tarjeta"><div class="small muted">Fondo anticíclico</div><div class="n"><b>${Math.round(L.fondo)}</b></div><div class="small muted">a resguardo de la inflación</div></div>
-    <div class="eco-tarjeta"><div class="small muted">Resultado del último mes</div><div class="n"><b class="${U ? cls(U.saldo) : ""}">${U ? (U.saldo >= 0 ? "Superávit " : "Déficit ") + fmt(Math.abs(U.saldo), 1) : "—"}</b></div><div class="small muted">ingresos menos gastos corrientes</div></div>
     <div class="eco-tarjeta"><div class="small muted">Deuda</div><div class="n"><b>${Math.round(I.deuda)}</b></div><div class="small muted">intereses: ${fmt(I.deuda * 0.05 / 3, 1)} por mes</div></div>
   </div>`;
-  const filas = U ? [
-    [`Coparticipación de ${sup}`, U.copa, `Depende ${Math.round(U.dep * 100)}% de esto. La inflación nacional (${fmt(U.infl)}% mensual) la licúa ${Math.round(Math.min(100, U.erosion * 100))}%. Relación con ${gob ? "el presidente" : "el gobernador"}: ${Math.round(U.relacion)}${U.relacion > 30 ? " (te giran de más)" : U.relacion < -30 ? " (te retienen giros)" : ""}.${L.copaExtra ? " Incluye lo que ganaste en la Justicia." : ""}`],
-    ["Recursos propios de base", U.propios, gob ? "Lo que ya cobraba Rentas antes de tus cambios." : "Lo que ya cobraba el municipio antes de tus cambios."],
-    ["Tus cambios en tasas e impuestos", U.tributos, L.indexada ? "Incluye la actualización automática por inflación." : "Subilos o bajalos abajo."],
-    ["Gastos: sueldos, partidas e intereses", -U.gastos, "Los movés en la pestaña Presupuesto."],
-    ["Fondos extraordinarios y decisiones del mes", U.extraord, `ATN, adelantos, expedientes, leyes y represalias. Se piden en ${gob ? "Gestiones ante la Nación" : "Gestiones ante la provincia"}.`],
-  ] : [];
-  const tabla = U ? `<table class="tally eco-tabla"><tr><th>Concepto</th><th>Último mes</th><th>Qué lo mueve</th></tr>
-    ${filas.map(([n, v, q]) => `<tr><td>${n}</td><td class="${cls(v)}">${sg(v)}</td><td class="small muted">${q}</td></tr>`).join("")}
-    ${U.erosion > 0 || U.destino || U.cubre ? `<tr><td>Superávit: ${L.destino === "caja" ? "licuado por la inflación" : "enviado a " + DESTINOS_SUPERAVIT[L.destino].nombre.toLowerCase()}</td><td>${sg(-(U.erosion || U.destino || 0))}</td><td class="small muted">${U.cubre ? `El fondo puso ${fmt(U.cubre, 1)} para sueldos.` : "Lo que pasó el colchón."}</td></tr>` : ""}</table>`
-    : '<p class="small muted">El detalle aparece al cerrar el primer mes.</p>';
-  const plata = bloque("La plata que entra y sale", kpis + tabla + `<p class="small muted">Si la caja queda en rojo no se pagan los sueldos; nueve meses así terminan en ${gob ? "intervención federal" : "intervención del municipio"}.</p>`);
+  const plata = (typeof htmlCajaMesLocal === "function" ? htmlCajaMesLocal() : "") + bloque("Reservas y deuda", kpis + `<p class="small muted">Si la caja queda en rojo no se pagan los sueldos; nueve meses así terminan en ${gob ? "intervención federal" : "intervención del municipio"}. Las obras se eligen y se licitan en la pestaña <button class="linkish" data-ltab="obras">Obras públicas</button>.</p>`);
   // 2. tasas e impuestos
   const trib = tributosCargo().map(t => {
     const n = L.niveles[t.id] || 0, min = t.min != null ? t.min : -1, max = t.max != null ? t.max : 3;
@@ -41,11 +29,11 @@ function htmlFinanzasLocales() {
     <div class="eco-grid">${trib}
     <div class="campo eco-control"><label>Actualización por inflación <span class="tag">${L.indexada ? "vigente" : "no"}</span></label><div class="row"><button class="sec" id="fIndexar">${L.indexada ? "Dejar de indexar" : "Atar las tasas a la inflación"}</button></div><p class="small muted">Con la inflación nacional en ${fmt(S.inflNacional)}% mensual, lo que cobrás pierde valor cada mes. Indexar lo evita, pero la boleta sube siempre.</p></div></div>`);
   // 3. superávit
-  const dest = Object.entries(DESTINOS_SUPERAVIT).map(([k, d]) => `<button class="sec ${k === L.destino ? "on" : ""}" data-fdest="${k}" ${k === L.destino ? "disabled" : ""} title="${esc(d.desc)}">${d.nombre}</button>`).join("");
+  const dest = Object.entries(DESTINOS_SUPERAVIT).map(([k, d]) => `<button class="sec ${k === L.destino ? "actual" : ""}" data-fdest="${k}" ${k === L.destino ? "disabled aria-pressed=\"true\"" : ""} title="${esc(d.desc)}">${d.nombre}</button>`).join("");
   const superavit = bloque("Qué hacer con lo que sobra", `<p class="small muted">Todo lo que pase el colchón de caja se manda, de a mitades por mes, al destino que elijas. No ocupa agenda.</p>
     <div class="eco-grid">
       <div class="campo eco-control"><label>Destino del superávit</label><div class="row">${dest}</div><p class="small muted">${esc(DESTINOS_SUPERAVIT[L.destino].desc)}</p></div>
-      <div class="campo eco-control"><label>Colchón de caja</label><div class="row">${COLCHONES.map(c => `<button class="sec" data-fcol="${c}" ${c === L.colchon ? "disabled" : ""}>${c}</button>`).join("")}</div><p class="small muted">Lo que querés tener siempre a mano para sueldos e imprevistos.</p></div>
+      <div class="campo eco-control"><label>Colchón de caja</label><div class="row">${COLCHONES.map(c => `<button class="sec ${c === L.colchon ? "actual" : ""}" data-fcol="${c}" ${c === L.colchon ? "disabled aria-pressed=\"true\"" : ""}>${c}</button>`).join("")}</div><p class="small muted">Lo que querés tener siempre a mano para sueldos e imprevistos.</p></div>
       <div class="campo eco-control"><label>Mover plata ahora</label><div class="row">
         <button class="sec" data-ffondo="20" ${I.caja < 30 ? "disabled" : ""}>Guardar 20 en el fondo</button>
         <button class="sec" data-ffondo="-20" ${L.fondo <= 0 ? "disabled" : ""}>Sacar 20 del fondo</button>

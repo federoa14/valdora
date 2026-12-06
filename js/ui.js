@@ -43,9 +43,9 @@ function renderEstado() {
       <span class="pill">Fiscales <b>${Math.round(yo.fiscales * 100)}%</b></span>
       <span class="pill" title="Riesgo de escándalo por aportes">Riesgo <b>${Math.round(S.riesgo)}</b></span>`;
   } else if (S.fase === "gobierno") {
-    const etM = etiquetaMes(S.mes || 1);
+    const etM = etiquetaMes(mesDelMandato());
     el.innerHTML = `
-      <span class="pill">${conFecha(`${etM} de 48`, fechaMandato(S.mes || 1))}</span>
+      <span class="pill">${conFecha(`${etM} de 48${mandatoN() > 1 ? ` · ${mandatoN()}.º mandato` : ""}`, fechaMandato(S.mes || 1))}</span>
       ${typeof etapaMandato === "function" ? `<span class="pill" title="${esc(etapaMandato().desc)}">${esc(etapaMandato().nombre)}</span>` : ""}
       <span class="pill">Imagen <b>≈${Math.round(imagenPublicada())}%</b></span>
       <span class="pill">Inflación <b>${fmt(S.ind.inflacion)}%</b> mensual</span>
@@ -397,7 +397,7 @@ function renderGobierno() {
   renderEstado();
   const I = S.ind, yo = S.jugador;
   const pendExp = (S.expedientes || []).filter(e => !e.resuelto).length;
-  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${(S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
+  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["obras", `Obras públicas${typeof obrasEst === "function" && S.obrasPub && S.obrasPub.lics.some(licAbierta) ? " (" + S.obrasPub.lics.filter(licAbierta).length + ")" : ""}`], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${typeof pendientesTramite === "function" && pendientesTramite() ? " (" + pendientesTramite() + " pendientes)" : (S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
   const indicadores = [
     ["inflacion", "Inflación mensual", fmt(I.inflacion) + "%", true],
     ["desempleo", "Desempleo", fmt(I.desempleo) + "%", true],
@@ -531,7 +531,8 @@ function renderGobierno() {
   if (UI.tabGob === "leyes") cuerpo = htmlLeyes();
   if (UI.tabGob === "boletin") cuerpo = htmlBoletin();
   if (UI.tabGob === "gabinete") cuerpo = htmlGabinete();
-  if (UI.tabGob === "economia") cuerpo = htmlEconomia();
+  if (UI.tabGob === "economia") cuerpo = (typeof htmlCajaNacional === "function" ? htmlCajaNacional() : "") + htmlEconomia();
+  if (UI.tabGob === "obras" && typeof htmlObras === "function") cuerpo = htmlObras();
   if (UI.tabGob === "empresas") cuerpo = typeof htmlTabEmpresas === "function" ? htmlTabEmpresas() : "";
   if (UI.tabGob === "conflictos") cuerpo = htmlConflictos();
   app.innerHTML = `
@@ -551,6 +552,7 @@ function renderGobierno() {
   bindLeyes(renderGobierno);
   bindBoletin(renderGobierno);
   bindGestion(renderGobierno);
+  if (UI.tabGob === "obras" && typeof bindObras === "function") bindObras(renderGobierno);
   document.querySelectorAll("[data-exp]").forEach(b => b.onclick = () => {
     const r = resolverExpediente(+b.dataset.exp, +b.dataset.op);
     if (r.msg || (r.pasos && r.pasos.length)) {
@@ -688,6 +690,7 @@ function ayuda() {
     <p><b>Gobernador e intendente.</b> La campaña es por departamentos o barrios y gana el más votado, sin balotaje. Al gobernar no controlás la moneda: dependés de la coparticipación, de la Nación (ATN, fuerzas federales) y de tu Legislatura o Concejo. Si la caja queda en rojo unos nueve meses, te intervienen.</p>
     <p><b>Diputado y jefe de bloque.</b> Encabezás la lista de la provincia de Buenos Aires (35 bancas por D'Hondt, umbral 3%). En la Cámara fijás la línea de tu bloque en cada votación, cuidás la disciplina, negociás con la Casa Rosada y los gobernadores y empujás proyectos propios, que necesitan dictamen de comisión o dos tercios en sesión especial.</p>
     <p><b>Despacho.</b> Cada mes llegan expedientes con dilemas reales: paros, tarifas, deuda, provincias quebradas, vacantes en la Corte. Elegí con cuidado: hay consecuencias que llegan meses después, y los factores de poder (CGT, campo, mercados, Iglesia, fuerzas, prensa, Corte, el Fondo) reaccionan si los maltratás.</p>
+    <p><b>Reelección.</b> En el último año del mandato decidís si vas por otro (desde el mes 37 en la tarjeta de reelección; en el mes 41 te lo preguntan). No hay que hacer otra campaña: la hace tu gestión (aprobación, economía o servicios, escándalos) y tu equipo solo te sugiere visitas que podés aceptar o dejar pasar. Elección a fin del mes 47 y balotaje a fin del 48 si hace falta. El presidente tiene una sola reelección consecutiva; el gobernador y el intendente, según su Constitución; los legisladores, sin límite. Si ganás, seguís gobernando el mismo país.</p>
     <p><b>Gobierno.</b> Cada turno es un mes (48 en total). Ajustá el presupuesto, tomá una medida por mes por resolución, decreto, DNU o ley, negociá con bloques y gobernadores. Si la tensión social supera 85 dos trimestres seguidos, caés. Si la legitimidad se derrumba, puede haber juicio político.</p>
     <div class="row" style="justify-content:flex-end"><button id="mOk">Entendido</button></div>`);
   $("#mOk").onclick = cerrarModal;

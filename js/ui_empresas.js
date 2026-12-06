@@ -11,9 +11,10 @@ function htmlHaciendaExtra() {
   const R0 = rumbo();
   return bloque("Más decisiones fiscales", `
     <p class="small"><b>Rumbo:</b> ${esc(textoRumbo())}</p>
+    ${typeof termometroMonetario === "function" ? (() => { const T = termometroMonetario(); return `<p class="small"><b>Emisión y precios:</b> ${esc(T.texto)}${T.probCorrida >= 0.02 ? ` <span class="up-bad">Riesgo de corrida contra el peso: ${Math.round(T.probCorrida * 100)}% por mes.</span>` : ""}</p>`; })() : ""}
     <div class="eco-grid">
-      <div class="campo eco-control"><label>Subsidios a la energía y el transporte <span class="muted small">vigente: ${SUBSIDIOS[F.subsidios].t}</span></label><div class="row">${Object.entries(SUBSIDIOS).map(([k, n]) => `<button class="sec" data-subs="${k}" ${k === F.subsidios ? "disabled" : ""}>${n.t.split(" (")[0]} ${k === F.subsidios ? "" : pp(n.deficit - SUBSIDIOS[F.subsidios].deficit)}</button>`).join("")}</div><p class="small muted">Bajarlos ahorra mucho, pero las tarifas suben y se notan en la inflación y en la calle.</p></div>
-      <div class="campo eco-control"><label>Movilidad jubilatoria <span class="muted small">vigente: ${MOVILIDAD[F.movilidad].t}</span></label><div class="row">${Object.entries(MOVILIDAD).map(([k, n]) => `<button class="sec" data-movil="${k}" ${k === F.movilidad ? "disabled" : ""}>${n.t} ${k === F.movilidad ? "" : pp(n.deficit - MOVILIDAD[F.movilidad].deficit)}</button>`).join("")}</div><p class="small muted">Es el gasto más grande del Estado. Los jubilados votan y marchan los miércoles.</p></div>
+      <div class="campo eco-control"><label>Subsidios a la energía y el transporte <span class="muted small">vigente: ${SUBSIDIOS[F.subsidios].t}</span></label><div class="row">${Object.entries(SUBSIDIOS).map(([k, n]) => `<button class="sec ${k === F.subsidios ? "actual" : ""}" data-subs="${k}" ${k === F.subsidios ? "disabled aria-pressed=\"true\"" : ""}>${n.t.split(" (")[0]} ${k === F.subsidios ? "" : pp(n.deficit - SUBSIDIOS[F.subsidios].deficit)}</button>`).join("")}</div><p class="small muted">Bajarlos ahorra mucho, pero las tarifas suben y se notan en la inflación y en la calle.</p></div>
+      <div class="campo eco-control"><label>Movilidad jubilatoria <span class="muted small">vigente: ${MOVILIDAD[F.movilidad].t}</span></label><div class="row">${Object.entries(MOVILIDAD).map(([k, n]) => `<button class="sec ${k === F.movilidad ? "actual" : ""}" data-movil="${k}" ${k === F.movilidad ? "disabled aria-pressed=\"true\"" : ""}>${n.t} ${k === F.movilidad ? "" : pp(n.deficit - MOVILIDAD[F.movilidad].deficit)}</button>`).join("")}</div><p class="small muted">Es el gasto más grande del Estado. Los jubilados votan y marchan los miércoles.</p></div>
       <div class="campo eco-control"><label>Recaudación (1 casillero cada una)</label><div class="row">
         <button class="sec" data-trib="moratoria">Moratoria y blanqueo <span class="small muted">−0,35 pp por 6 meses</span></button>
         <button class="sec" data-trib="antievasion" ${F.antievasion ? "disabled" : ""}>Plan antievasión <span class="small muted">hasta −0,5 pp</span></button>
@@ -53,7 +54,7 @@ bindGestion = (orig => function (rerender) { orig(rerender); bindEmpresas(rerend
 htmlEconomia = (orig => function () {
   const h = orig();
   // las empresas y las inversiones tienen su pestaña propia (js/ui_empresas_tab.js)
-  const extra = htmlHaciendaExtra(), emp = typeof htmlTabEmpresas === "function" ? `<div class="row" style="margin:8px 0"><button class="sec" data-irtab="empresas">Empresas del Estado e inversiones ▸</button></div>` : htmlEmpresasInversiones();
+  const extra = htmlHaciendaExtra(), emp = typeof htmlTabEmpresas === "function" ? `<div class="row" style="margin:8px 0"><button class="sec" data-irtab="empresas">Empresas, industria e inversiones ▸</button></div>` : htmlEmpresasInversiones();
   // después del tablero de Hacienda (o al principio si no está)
   const i = h.indexOf("Hacienda: tablero rápido");
   if (i < 0) return extra + emp + h;
