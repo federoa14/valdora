@@ -622,3 +622,7 @@ body.daltonismo .mapa .prov.sel { stroke: #fff; stroke-width: 2.4; }
   .eco-recorte { display: -webkit-box !important; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .eco-vermas { display: inline-block; background: none; border: 0; padding: 6px 0; min-height: 0 !important; color: var(--sel); font-size: .8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 }
+
+/* enlace discreto de la partida de prueba en la portada */
+.link-prueba { background: none; border: none; padding: 8px 4px; min-height: 44px; color: inherit; opacity: .7; text-decoration: underline; cursor: pointer; font: inherit; box-shadow: none; }
+.link-prueba:hover, .link-prueba:focus-visible { opacity: 1; }
