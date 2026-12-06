@@ -467,7 +467,7 @@ function finTrimestreLeg() {
   }
   if (cierre && L.imagen < 10) { S.perdio = true; S.motivoDerrota = "Tu imagen se desplomó y el partido te pide un paso al costado: renunciás a la presidencia del bloque."; ev.push({ titulo: "Renuncia", texto: S.motivoDerrota, tipo: "malo" }); return ev; }
   // medio término
-  if (cierre && S.trimestre === 8) {
+  if (cierre && trimestreDelMandato() === 8) {
     const swing = Math.round((L.imagen - 45) / 4);
     const cambio = R.clamp(swing, -Math.floor(S.cam[yo.partido] / 3), 15);
     const mayor = Object.keys(S.cam).filter(k => k !== yo.partido).sort((a, b) => S.cam[b] - S.cam[a])[0];
@@ -477,7 +477,7 @@ function finTrimestreLeg() {
   S.hist.push({ t: S.mes, ...L });
   S.mes++;
   S.trimestre = Math.ceil(S.mes / 3);
-  if (S.mes > MESES_MANDATO) { S.terminoMandato = true; return ev; }
+  if (S.mes > finDelMandato()) { S.terminoMandato = true; return ev; }
   generarAgendaLeg();
   return ev;
 }

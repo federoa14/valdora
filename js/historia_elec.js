@@ -173,7 +173,7 @@ terminarTrimestre = function () {
   // la confianza en los partidos sigue a la imagen del gobierno y castiga los escándalos
   moverConfianza((I.imagen - 45) * 0.03 + (I.legitimidad < 40 ? -0.6 : 0.1), "La gente está harta de la política.");
   // PASO de medio término (dos meses antes de las legislativas): la gran encuesta oficial
-  if (mesAntes === 22 && !S.pasoMedio) {
+  if (mesAntes - inicioMandato() + 1 === 22 && !S.pasoMedio) {
     S.pasoMedio = true;
     const of = R.clamp(I.imagen * 0.75 + R.gauss() * 4, 10, 60), op = R.clamp(45 - (of - 30) * 0.5 + R.gauss() * 3, 15, 55);
     const dif = of - op;
