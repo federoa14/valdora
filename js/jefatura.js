@@ -88,7 +88,7 @@ const OBJETIVOS_JG = [
     ] },
 ];
 
-const EJEMPLOS_ORDEN = ["Quiero que se termine la pesca ilegal en el mar", "Cobrá las multas a los grandes evasores", "Bajá la inflación antes de las elecciones", "Necesito calmar la calle", "Juntame reservas"];
+const EJEMPLOS_ORDEN = ["Subí 20% la plata para hospitales en Salta", "Bajá los subsidios a la luz de a poco", "Investigá la corrupción en la obra pública", "Bajá la inflación antes de las elecciones", "Quiero más viviendas para los jóvenes"];
 
 function nombreMinistroJG(cargo) {
   if (cargo === "Economía") return S.ministroEco ? S.ministroEco.nombre : "el equipo económico";
@@ -103,18 +103,26 @@ function ordenJefatura(texto) {
   if (t.length < 4) return { ok: false, msg: "Escribí la orden con tus palabras. Por ejemplo: «" + EJEMPLOS_ORDEN[0] + "»." };
   if (S.ordenesMes == null || S.ordenesMesId !== S.mes) { S.ordenesMes = 0; S.ordenesMesId = S.mes; }
   if (S.ordenesMes >= 2) return { ok: false, msg: "El Jefe de Gabinete ya está trabajando en dos órdenes este mes. Esperá al mes que viene." };
-  const hits = OBJETIVOS_JG.map(o => ({ o, n: (t.match(new RegExp(o.re.source, "gi")) || []).length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
-  if (!hits.length) return { ok: false, msg: `El Jefe de Gabinete no entendió qué querés lograr. Probá con algo concreto, por ejemplo: «${R.pick(EJEMPLOS_ORDEN)}».` };
-  const obj = hits[0].o;
+  // el intérprete separa la orden en partes (área, acción, magnitud, plazo, destinatarios, provincia)
+  const P = typeof interpretarOrden === "function" ? interpretarOrden(t) : null;
+  if (!P || !P.area) return { ok: false, pregunta: P ? preguntaJG(P, t) : null, msg: "El Jefe de Gabinete necesita saber sobre qué tema." };
+  if (!P.accion) P.accion = P.area.tipo === "precio" ? "reducir" : "aumentar";
   S.ordenesMes++;
   const jg = typeof titularDe === "function" ? titularDe("Jefe de Gabinete") : null;
-  const consultados = obj.consulta.map(c => ({ cargo: c, nombre: nombreMinistroJG(c) }));
+  const consultados = P.area.consulta.map(c => ({ cargo: c, nombre: nombreMinistroJG(c) }));
   // un jefe de gabinete capaz trae tres opciones; uno flojo, dos
   const comp = jg ? jg.comp : 6;
   const cuantas = comp >= 5 ? 3 : 2;
-  const props = obj.propuestas.slice(0, cuantas).map((p, i) => ({ i, t: p.t, d: p.d, op: p.op, fn: p.fn || null, ver: p.ver || null }));
-  S.ordenJG = { texto: t, objetivo: obj.id, nombre: obj.nombre, jg: jg ? jg.nombre : "Tu jefe de gabinete", consultados, propuestas: props, mes: S.mes, ejecutada: null };
-  log(`Le ordenaste a la Jefatura de Gabinete: «${t}». Consultó a ${consultados.map(c => c.nombre).join(", ")} y trae ${props.length} propuestas para ${obj.nombre}.`, "info");
+  // memoria: insistir con lo mismo rinde menos
+  S.ordenesHist = S.ordenesHist || [];
+  const previa = S.ordenesHist.filter(o => o.area === P.area.id && S.mes - o.mes <= 6);
+  const desgaste = previa.length ? Math.pow(0.75, previa.length) : 1;
+  const props = armarPropuestasOrden(P, cuantas).map((p, i) => ({ i, t: p.t, d: p.d, op: desgaste < 1 ? escalarOp(p.op, desgaste, true) : p.op, fn: p.fn || null, ver: p.ver || null }));
+  S.ordenesHist.push({ mes: S.mes, area: P.area.id, accion: P.accion });
+  if (S.ordenesHist.length > 30) S.ordenesHist.shift();
+  const nota = previa.length ? `Ya trabajamos esto en el mes ${previa[previa.length - 1].mes}: lo que queda por hacer rinde menos.` : "";
+  S.ordenJG = { texto: t, objetivo: P.area.id, nombre: P.area.nombre, entendido: entendidoTxt(P), nota, jg: jg ? jg.nombre : "Tu jefe de gabinete", consultados, propuestas: props, mes: S.mes, ejecutada: null };
+  log(`Le ordenaste a la Jefatura de Gabinete: «${t}». Entendió: ${S.ordenJG.entendido}. Consultó a ${consultados.map(c => c.nombre).join(", ")} y trae ${props.length} propuestas.`, "info");
   return { ok: true, orden: S.ordenJG };
 }
 

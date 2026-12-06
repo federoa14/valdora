@@ -200,7 +200,8 @@ function catalogoSegunCargo() {
 }
 
 function redactarLey(baseId, op = {}) {
-  const base = catalogoSegunCargo().find(x => x.id === baseId);
+  // baseId puede ser un id del catálogo o un proyecto ya armado por componentes (redactor.js)
+  const base = baseId && typeof baseId === "object" ? baseId : catalogoSegunCargo().find(x => x.id === baseId);
   if (!base) return null;
   const ley = JSON.parse(JSON.stringify(base));
   const local = base.escala !== "nacional";
