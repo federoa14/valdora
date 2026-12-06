@@ -5,8 +5,11 @@ const J = path.join(__dirname, "..", "js");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const motor = [...html.matchAll(/<script src="js\/([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !f.startsWith("ui"));
 const V = process.argv.includes("-v");
+// azar con semilla: la prueba da lo mismo en cada corrida
+let semilla = 20261206;
+function mathSemilla() { let t = semilla++ >>> 0; const M = Object.create(Math); M.random = () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; return M; }
 function nuevo() {
-  const ctx = { console, Math, localStorage: { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = v; }, removeItem(k) { delete this._d[k]; } } };
+  const ctx = { console, Math: mathSemilla(), localStorage: { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = v; }, removeItem(k) { delete this._d[k]; } } };
   vm.createContext(ctx);
   vm.runInContext(motor.map(f => fs.readFileSync(path.join(J, f), "utf8")).join("\n") + "\nthis.get=()=>S;this.MA=MALV_ACC;this.D=DILEMAS;finDelMandato=()=>9999;", ctx);
   return ctx;

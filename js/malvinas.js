@@ -186,7 +186,7 @@ const MALV_ACC = [
     m: { islenos: -10, londres: -5, consenso: 4, avance: 1 }, pais: { reinoUnido: -5, andes: -2 } },
   // ---------- El final: tratado ----------
   { id: "tratado", via: "londres", n: "Tratado de transferencia de soberanía", cd: 6, especial: "tratado", final: true,
-    req: M => M.avance < 90 ? `El reclamo tiene que estar en la etapa «Acuerdo de transición» (avance 90; hoy ${Math.round(M.avance)}).` : !cumplePuertaMalv(M, MALV_PUERTAS[3]) ? "Se cayeron las condiciones de la etapa: revisá Londres, los isleños y el apoyo internacional." : null,
+    req: M => M.faseDesde && M.faseDesde[4] != null && (S.mes || 1) - M.faseDesde[4] < 18 ? `Una negociación de soberanía no se cierra rápido: hacen falta al menos 18 meses desde que la soberanía entró en la agenda (mes ${M.faseDesde[4]}); el tratado se puede mandar desde el mes ${M.faseDesde[4] + 18}.` : M.avance < 90 ? `El reclamo tiene que estar en la etapa «Acuerdo de transición» (avance 90; hoy ${Math.round(M.avance)}).` : !cumplePuertaMalv(M, MALV_PUERTAS[3]) ? "Se cayeron las condiciones de la etapa: revisá Londres, los isleños y el apoyo internacional." : null,
     d: "Soberanía argentina con una transición de dos años y un estatuto para los isleños. Primero vota la gente de las islas, con veedores de la ONU; después lo ratifica el Congreso.",
     m: {} },
   // ---------- Vía militar: inviable salvo escenario extremo ----------
@@ -521,7 +521,7 @@ function pasoMalvinas(eventos) {
   // nuevas etapas: hitos y la respuesta británica
   const fa = faseMalv(M);
   if (fa > (M.faseMax || 0)) {
-    M.faseMax = fa; aplicarEfectos({ imagen: 1, legitimidad: 1 });
+    M.faseMax = fa; M.faseDesde = M.faseDesde || {}; M.faseDesde[fa] = mes; aplicarEfectos({ imagen: 1, legitimidad: 1 });
     ev(`Malvinas: el reclamo entra en la etapa «${MALV_FASES[fa].n}»`, MALV_FASES[fa].d, "bueno");
     const id = fa === 3 ? "malvMesaDialogo" : fa === 4 ? "malvLeaseback" : null;
     if (id && !(S.expedientes || []).some(e => e.id === id && !e.resuelto)) (S.expedientes = S.expedientes || []).push({ id, resuelto: false });
