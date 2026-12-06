@@ -111,7 +111,7 @@ function avanzarCausas() {
   const hostil = (50 - relActor("prensa")) / 100;
   for (const c of S.causasJ.filter(x => !x.cerrada)) {
     c.accionTrimestre = false;
-    const velocidad = 0.32 + hostil * 0.3 + S.riesgo / 250 - c.juez.afinidad * 0.25 - (S.corte.afines >= 3 ? 0.08 : 0) + (S.ind.imagen < 35 ? 0.12 : 0);
+    const velocidad = 0.32 + hostil * 0.3 + S.riesgo / 250 - c.juez.afinidad * 0.25 - (S.corte.afines >= 3 ? 0.08 : 0) + (S.ind.imagen < 35 ? 0.12 : 0) + (typeof cicloJusticia === "function" ? cicloJusticia() : 0);
     c.avance += Math.max(0.05, velocidad + R.gauss() * 0.1);
     if (c.avance >= 1) {
       c.avance = 0; c.etapa++;

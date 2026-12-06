@@ -98,6 +98,7 @@ function probBloqueLey(k, ley, ctx, extra = 0, insistencia = false) {
   if (ley.delegacion && k !== ctx.ofi) z -= 0.6;
   if (ley.revision) z += 0.25;
   if (k === "PROV") z += 0.3;
+  if (typeof cicloZLey === "function") z += cicloZLey(k, ley, ctx); // etapa del mandato (ciclo.js)
   z += extra / 35;
   return R.clamp(1 / (1 + Math.exp(-z)), 0.01, 0.99);
 }
