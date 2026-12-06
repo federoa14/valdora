@@ -205,3 +205,10 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/ley_libre.js`: pedido de ley en texto libre → piezas del redactor, objeto con las palabras del jugador, avisos constitucionales y sugerencias probadas con chance, costo, riesgo judicial y opinión
 - [x] `tests/realismo.js` amplía la prueba: no entender, casos límite, entidades y redactor libre en los cuatro cargos
 
+## Etapa 29: v0.29 — La causa Malvinas
+- [x] `js/malvinas.js`: avance del reclamo en 7 etapas con puertas, 5 indicadores con derivas y rendimientos decrecientes, 30+ acciones en 6 vías con costos y riesgos, canal reservado con filtraciones, Corte de La Haya, tratado con consulta y Congreso, vía militar solo en escenario extremo
+- [x] Eventos mensuales y expedientes de la causa (mesa de diálogo, arriendo, ultimátum, petroleras, evacuación, ejercicios, veteranos, pesquero)
+- [x] La Jefatura de Gabinete explica la etapa y lo que frena el reclamo, y propone acciones ejecutables
+- [x] `js/ui_malvinas.js`: panel «Causa Malvinas» en Cancillería, apto celular
+- [x] `tests/malvinas.js` en npm test: sin hacer nada no avanza, una campaña constante tarda varios mandatos, la vía militar casi nunca sale
+

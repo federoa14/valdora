@@ -523,7 +523,6 @@ function renderGobierno() {
       ["alinearNorte", "Alinearse con Estados Unidos", "Inversiones y apoyo en el Fondo."],
       ["alinearEste", "Swap con China", "Reservas frescas, recelo de Washington."],
       ["aviones", "Comprar aviones de combate", "1.500 millones de reservas."],
-      ["islas", "Reclamo por las islas en la Asamblea General", "Soberanía y unidad nacional."],
     ];
     cuerpo = htmlCancilleria() + `<h3 style="margin-top:14px">Otras gestiones</h3><p class="small muted">Alineamiento actual: <b>${S.alineamiento}</b>. Los tratados internacionales los aprueba el Congreso (art. 75 inc. 22).</p>
       <div class="stack">${acc.map(([id, n, d]) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px"><div style="flex:1;min-width:200px"><b>${n}</b><br><span class="small muted">${d}</span></div><button class="sec" data-ext="${id}" ${S.politicaExterior.includes(id) && id !== "islas" ? "disabled" : ""}>Hacer</button></div>`).join("")}</div>`;

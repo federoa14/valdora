@@ -749,3 +749,19 @@ button.linkish { background: none; color: var(--accent); padding: 0; font-weight
 .ley-asesor { margin-top: 12px; }
 .ley-asesor .opcion u { text-decoration: none; font-weight: 600; }
 .ley-asesor .opcion > span { display: block; margin-top: 3px; }
+/* causa Malvinas */
+.malv-fases { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0; margin: 8px 0; }
+.malv-fases li { text-align: center; font-size: .68rem; color: var(--muted); line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+.malv-fases li span { display: block; margin: 0 auto 3px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: var(--chip); border: 1px solid var(--line); font-weight: 600; }
+.malv-fases li.hecha span { background: var(--good); color: #fff; border-color: var(--good); }
+.malv-fases li.actual span { background: var(--gold); color: #000; border-color: var(--gold); }
+.malv-fases li.actual { color: inherit; font-weight: 600; }
+.malv-inds { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+.malv-ind { padding: 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.malv-via { border-top: 1px solid var(--line); padding: 8px 0; }
+.malv-via summary { cursor: pointer; }
+.malv-militar { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--line); }
+.malv-militar.abierta { border-left-color: var(--bad); }
+@media (max-width: 520px) { .malv-fases small { display: none; } .malv-fases li.actual small { display: block; } .malv-fases { grid-template-columns: repeat(7, 1fr); } }
+@media (max-width: 520px) { .malv-via .prog { flex-direction: column; align-items: stretch; } .malv-via .prog > button { width: 100%; } }
+@media (max-width: 520px) { .malv-fases li.actual small { display: none; } .malv-inds { grid-template-columns: 1fr 1fr; gap: 6px; } .malv-ind > .small.muted:last-child { display: none; } }
