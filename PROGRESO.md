@@ -148,6 +148,13 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 ## Etapa 21: v0.22 — Vista previa del impacto (Que se entienda, segunda vuelta)
 - [x] `js/ui_preview.js`: cada medida de gobierno muestra qué mueve (inmediato y por trimestre) y a qué grupos les gusta o no; cada acción de campaña muestra qué sube y si tiene riesgo, antes de elegirla
 
+## Etapa 22: v0.23 — Área personal "Mi espacio" (pedido de Federico)
+- [x] `js/personal.js` y `js/ui_personal.js`: botón "Mi espacio" en la barra superior con tres pestañas
+- [x] Mis datos: ficha, cargo, ideología, atributos, imagen, reconocimiento y prestigio, cargos del legajo, caja política, sueldos e ingresos, riesgo de escándalo, aportantes con su favor y pactos sectoriales
+- [x] Mi gente: equipo propio (armador, vocero, tesorero, estratega digital, abogado, analista de datos) con capacidad, rasgo, lealtad y sueldo que mejora acciones de campaña, imagen, caja y riesgo; referentes y aliados (intendentes, gremios, movimientos, rurales, pastores, streamers...) que se suman, se atienden o se van; el equipo y los referentes siguen en la próxima partida de la carrera
+- [x] Encuestadora: cuatro consultoras con costo, método, margen de error, sesgo hacia el cliente y riesgo de filtración; mide conocimiento, imagen, intención, techo y chance en concejal, intendente, diputado y senador provincial, gobernador, diputado y senador nacional y presidente; apertura por grupo social y grupos focales; filtrar el estudio a la prensa
+- [x] Pruebas en `tests/personal.js` y en la prueba del celular
+
 ## Próximas ideas
 - [x] Escala legislador / jefe de bloque (v0.5)
 
