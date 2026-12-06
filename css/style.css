@@ -707,3 +707,27 @@ button.linkish { background: none; color: var(--accent); padding: 0; font-weight
 .tr-etapas li.hecho { color: var(--good); border-color: var(--good); }
 .tr-etapas li.actual { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .tr-exp { margin-bottom: 8px; }
+
+/* ---------- Área personal: Mi espacio ---------- */
+.pers-ficha { display: flex; gap: 12px; align-items: center; }
+.pers-retrato svg { display: block; border-radius: 50%; }
+.pers-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.pers-cols { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.pers-equipo { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.pers-miembro p { max-width: none; }
+.pers-vacante { border-style: dashed; }
+.pers-ref { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px; align-items: flex-start; }
+.pers-ref > div:first-child { flex: 1 1 220px; min-width: 0; }
+.pers-consultoras { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.pers-tabla { overflow-x: auto; }
+.pers-cuerpo { max-height: 62vh; overflow: auto; overflow-x: hidden; }
+.pers-cuerpo h3 { margin-top: 12px; }
+.pers-msg { margin: 8px 0 0; }
+.pers-cuerpo .barra { grid-template-columns: 110px 1fr 40px; }
+@media (max-width: 760px) {
+  .pers-cuerpo { max-height: 68vh; }
+  .pers-tabla .tally { font-size: .8rem; }
+  .pers-tabla .tally th, .pers-tabla .tally td { padding: 4px 5px; }
+  .pers-ref button { width: 100%; }
+}
+.pers-resumen { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }

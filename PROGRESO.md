@@ -167,3 +167,10 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Pedidos sobre el expediente: funcionario en la comisión (o exponer, como jefe de bloque), negociar con un bloque (obras, cargos o cambios al texto), moción de preferencia, emplazamiento a comisiones, sobre tablas y retirar
 - [x] Pedidos de informes del Concejo, la Legislatura o Diputados al Ejecutivo cuando la oposición tiene mayoría (contestar, mandar al funcionario, evasivas; ignorarlos termina en llamado a sala o interpelación); el jefe de bloque presenta pedidos de informes y proyectos de declaración
 - [x] `js/ui_tramite.js`: ficha del expediente con etapas, comisiones, firmas probables y decisiones pendientes; prueba en `tests/tramite.js`
+
+## Etapa 24: v0.25 — Área personal "Mi espacio" (pedido de Federico)
+- [x] `js/personal.js` y `js/ui_personal.js`: botón "Mi espacio" en la barra superior con tres pestañas
+- [x] Mis datos: ficha, cargo, ideología, atributos, imagen, reconocimiento y prestigio, cargos del legajo, caja política, sueldos e ingresos, riesgo de escándalo, aportantes con su favor y pactos sectoriales
+- [x] Mi gente: equipo propio (armador, vocero, tesorero, estratega digital, abogado, analista de datos) con capacidad, rasgo, lealtad y sueldo que mejora acciones de campaña, imagen, caja y riesgo; referentes y aliados (intendentes, gremios, movimientos, rurales, pastores, streamers...) que se suman, se atienden o se van; el equipo y los referentes siguen en la próxima partida de la carrera
+- [x] Encuestadora: cuatro consultoras con costo, método, margen de error, sesgo hacia el cliente y riesgo de filtración; mide conocimiento, imagen, intención, techo y chance en concejal, intendente, diputado y senador provincial, gobernador, diputado y senador nacional y presidente; apertura por grupo social y grupos focales; filtrar el estudio a la prensa
+- [x] Pruebas en `tests/personal.js` y en la prueba del celular
