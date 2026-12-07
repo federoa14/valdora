@@ -765,3 +765,31 @@ button.linkish { background: none; color: var(--accent); padding: 0; font-weight
 @media (max-width: 520px) { .malv-fases small { display: none; } .malv-fases li.actual small { display: block; } .malv-fases { grid-template-columns: repeat(7, 1fr); } }
 @media (max-width: 520px) { .malv-via .prog { flex-direction: column; align-items: stretch; } .malv-via .prog > button { width: 100%; } }
 @media (max-width: 520px) { .malv-fases li.actual small { display: none; } .malv-inds { grid-template-columns: 1fr 1fr; gap: 6px; } .malv-ind > .small.muted:last-child { display: none; } }
+
+/* ===== Inversiones y capitales (js/ui_inversiones.js) ===== */
+.inv-cabeza { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.inv-cabeza > .small { flex: 1 1 260px; min-width: 0; }
+.inv-cabeza p { margin: 2px 0; }
+.inv-clima { display: flex; flex-direction: column; align-items: center; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
+.inv-clima b { font-size: 2rem; line-height: 1.1; }
+.inv-clima b small { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.inv-factores { display: grid; gap: 4px; margin-top: 6px; }
+.inv-factor { display: grid; grid-template-columns: 11rem minmax(60px, 1fr) 2.6rem; grid-template-areas: "n e v" "t t t"; column-gap: 8px; align-items: center; }
+.inv-fn { grid-area: n; font-size: .82rem; }
+.inv-eje { grid-area: e; position: relative; height: 8px; border-radius: 999px; background: rgba(255,255,255,.06); }
+.inv-eje::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--line); }
+.inv-eje i { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.inv-eje i.pos { background: #3fbf7f; }
+.inv-eje i.neg { background: #ef6457; }
+.inv-fv { grid-area: v; text-align: right; font-weight: 600; font-size: .85rem; }
+.inv-ft { grid-area: t; display: none; }
+.inv-factor:hover .inv-ft, .inv-factor:focus-within .inv-ft { display: block; }
+.inv-pide { margin: 4px 0; padding-left: 18px; }
+.inv-pide li { margin: 2px 0; }
+.inv-tag-mala { color: #ff9a8e; border-color: rgba(239,100,87,.45); }
+.inv-tag-buena { color: #6fe0a6; border-color: rgba(63,191,127,.45); }
+@media (max-width: 760px) {
+  .inv-factor { grid-template-columns: 8.5rem minmax(40px, 1fr) 2.2rem; }
+  .inv-ft { display: block; font-size: .72rem; }
+  .inv-clima { flex-direction: row; gap: 8px; width: 100%; justify-content: center; }
+}

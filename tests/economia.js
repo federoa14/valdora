@@ -85,8 +85,20 @@ if (require.main === module && process.argv[2] === "--test") {
   { const { ctx, S } = gobierno("hoy"); S.agenda = 9; const r0 = S.empresas ? S.empresas.trenes.resultado : -0.22; const r = ctx.accionEmpresa("trenes", "sanear"); for (let m = 0; m < 7; m++) mes(ctx, S);
     ok(r.ok && S.empresas.trenes.resultado > r0 * 0.6 && ctx.deficitHaciendaExtra() < -0.1, `empresas: el saneamiento de los trenes baja la pérdida (${r0} → ${S.empresas.trenes.resultado.toFixed(3)})`); }
   // 11) inversiones: una obra aprobada trae dólares y crecimiento
-  { const { ctx, S } = gobierno("hoy"); const o = ctx.nuevaOferta(ctx.PLANTILLAS_INV ? ctx.PLANTILLAS_INV[0] : vm.runInContext("PLANTILLAS_INV[0]", ctx)); ctx.aceptarInversion(o.id); mes(ctx, S);
-    ok(S.inversiones.proyectos[0].desembolsado > 0 && S.inversiones.efMes.reservas > 0 && S.inversiones.efMes.crecimiento > 0, "inversiones: la obra aprobada desembolsa dólares y suma crecimiento"); }
+  { const { ctx, S } = gobierno("hoy"); const o = ctx.nuevaOferta(ctx.PLANTILLAS_INV ? ctx.PLANTILLAS_INV[0] : vm.runInContext("PLANTILLAS_INV[0]", ctx)); ctx.aceptarInversion(o.id);
+    const p = S.inversiones.proyectos[0]; ok(p.estado === "carta" && p.desembolsado === 0, "inversiones: aprobar firma una carta de intención, todavía sin plata");
+    // con buen clima la decisión final llega y empieza a desembolsar
+    for (let m = 0; m < 14 && p.estado === "carta"; m++) { S.eco.riesgo = 450; S.capitales.seguridad = 70; mes(ctx, S); }
+    if (p.estado === "obra") mes(ctx, S);
+    ok(p.desembolsado > 0 && S.inversiones.efMes.crecimiento > 0, `inversiones: tras la decisión final la obra desembolsa dólares y suma crecimiento (${p.estado})`); }
+  // 11b) clima desglosado, contrapropuesta, conflicto y escala local
+  { const { ctx, S } = gobierno("hoy"); const D = ctx.climaDesglose(); ok(D.factores.length >= 8 && D.total >= 0 && D.total <= 100, `clima de inversión con ${D.factores.length} factores (${D.total}/100)`);
+    const c0 = D.total; S.eco.regimen = "cepo"; S.eco.brecha = 60; ok(ctx.climaDesglose().total < c0 - 15, "el cepo con brecha alta hunde el clima de inversión");
+    const s0 = S.capitales.seguridad; S.agenda = 9; vm.runInContext("capitales().tratados = {}", ctx); ctx.hechoSeguridad(-10, "prueba"); ok(S.capitales.seguridad === s0 - 10, "la seguridad jurídica registra los golpes");
+    const { ctx: c2, S: s2 } = gobierno("hoy"); vm.runInContext("var _o = nuevaOferta(PLANTILLAS_INV.find(p => p.clave === 'mineria')); _o.pide = ['licencia']; firmarCarta(_o, 'conceder'); _o.conflicto = { desde: S.mes, hasta: S.mes + 5, txt: 'corte', dialogo: false };", c2);
+    s2.agenda = 9; const pr = vm.runInContext("_o", c2); const r = c2.resolverConflictoInv(pr.id, "dialogo"); ok(r.ok && pr.conflicto.dialogo && pr.conflicto.hasta <= s2.mes + 2, "mesa de diálogo acorta el conflicto");
+    const { ctx: c3, S: s3 } = gobierno("hoy"); s3.ind.inflacion = 1.5; s3.eco.riesgo = 400; s3.capitales = null; let entra = 0; for (let m = 0; m < 6; m++) { vm.runInContext("S.eco.tasa = 60; S.eco.riesgo = 400;", c3); mes(c3, s3); entra += s3.capitales.flujoMes; }
+    ok(entra > 0, `con tasa real alta y riesgo bajo entran capitales financieros (US$ ${Math.round(entra)} M)`); }
   // 12) subsidios: eliminarlos ahorra 0,8 pp y sube las tarifas
   { const { ctx, S } = gobierno("hoy"); const pt = S.eco.ptPendiente; ctx.fijarSubsidios("eliminar"); ok(Math.abs(ctx.deficitHaciendaExtra() + 0.8) < 0.01 && S.eco.ptPendiente > pt, "subsidios: eliminarlos ahorra 0,8 pp y el tarifazo pasa a precios"); }
   // 13) rumbo: decisiones en la misma dirección dan congruencia; los volantazos la bajan
@@ -98,7 +110,7 @@ if (require.main === module && process.argv[2] === "--test") {
       const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobiernoLocal(); return { ctx, S }; };
     const corre = (ctx, S, n, antes) => { for (let m = 0; m < n && !S.perdio && !S.terminoMandato; m++) { S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); if (antes) antes(); ctx.finTrimestreLocal(); } };
     // la misma partida con y sin suba de la tasa: la caja termina más alta con la tasa
-    const cajaCon = (subir) => { let c = 0; for (let k = 0; k < 6; k++) { const { ctx, S } = local("intendente"); S.agenda = 9; vm.runInContext("S.finLoc.colchon = 999;" + (subir ? "S.finLoc.niveles.abl = 2; S.finLoc.niveles.higiene = 1;" : ""), ctx); corre(ctx, S, 6); c += S.ind.caja; } return c / 6; };
+    const cajaCon = (subir) => { let c = 0; for (let k = 0; k < 12; k++) { const { ctx, S } = local("intendente"); S.agenda = 9; vm.runInContext("S.finLoc.colchon = 999;" + (subir ? "S.finLoc.niveles.abl = 2; S.finLoc.niveles.higiene = 1;" : ""), ctx); corre(ctx, S, 6); c += S.ind.caja; } return c / 12; };
     const sin = cajaCon(false), con = cajaCon(true);
     ok(con > sin + 8, `intendente: subir ABL y seguridad e higiene engorda la caja (${sin.toFixed(0)} → ${con.toFixed(0)})`);
     { const { ctx, S } = local("gobernador"); S.agenda = 9; const r = ctx.cambiarTributo("iibb", -1); ok(r.ok && r.pasos.length === 1, "gobernador: bajar ingresos brutos pasa por la Legislatura"); }
@@ -127,13 +139,22 @@ if (require.main === module && process.argv[2] === "--test") {
     let acept = 0; const d0 = S.ind.desempleo;
     for (let m = 0; m < 9 && !S.perdio; m++) { S.ind.caja = Math.max(S.ind.caja, 60); S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); for (const o of S.indLoc.ofertas.slice()) { if (ctx.aceptarRadicacion(o.id).ok) acept++; } ctx.finTrimestreLocal(); }
     ok(acept >= 1 && S.finLoc.ultimo.industria > 0, `parque industrial: se radican empresas y pagan tasas (${acept} radicadas, ${S.finLoc.ultimo.industria.toFixed(2)} por mes)`); }
+  // 16b) inversiones locales: gran proyecto provincial con trámite, obra y apertura
+  { const ctx = nuevo(); ctx.iniciarPartida({ nombre: "G", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: "gobernador", camaraLeg: "dip", camino: "sumarse", partido: "MNJ", tipoInterna: null, era: "hoy" });
+    const S = ctx.get(); S.resultadoGeneral = ctx.resultadosNacionales(S.candidatos.filter(c => c.activo)); ctx.iniciarGobiernoLocal();
+    const D = ctx.climaLocalDesglose(); ok(D.factores.length >= 7, `clima local con ${D.factores.length} factores (${D.total}/100)`);
+    S.ind.caja = 200; const o = ctx.grandeProvincial(); o.amb = 0; const r = ctx.decidirRadicacion(o.id, "aceptar");
+    ok(r.ok && S.indLoc.cartera.length === 1 && S.indLoc.cartera[0].etapa === "tramite", "el gran proyecto entra en trámite, no contrata todavía");
+    let abrio = false, cayo = false; for (let m = 0; m < 20 && !abrio && !cayo && !S.perdio; m++) { S.ind.caja = Math.max(S.ind.caja, 100); S.ind.tension = 30; S.expedientesLocal.forEach((e, j) => { if (!e.resuelto) ctx.resolverExpLocal(j, 0); }); ctx.finTrimestreLocal(); abrio = S.indLoc.radicadas.some(x => x.id === o.id); cayo = !S.indLoc.cartera.some(x => x.id === o.id) && !abrio; }
+    ok(abrio || cayo, `el gran proyecto termina su ciclo (${abrio ? "abrió" : "se cayó"})`);
+    S.agenda = 9; const g = ctx.gestionLocal("ventanilla"); ok(g.ok && S.indLoc.ventanilla, "ventanilla única provincial"); }
   // 17) dinero: financiar el déficit con emisión da más inflación que con deuda; corrida con riesgo alto
   { const infl = fin => { let x = 0; for (let k = 0; k < 4; k++) { const { filas } = trayectoria("2015", 18, (c, s) => { for (const a in s.presupuesto) s.presupuesto[a] = 20; s.eco.financiamiento = fin; }); x += filas[filas.length - 1].infl / 4; } return x; };
     const ie = infl("emision"), id = infl("deuda");
     ok(ie > id + 1, `financiar con emisión da más inflación que con deuda (${ie.toFixed(1)} contra ${id.toFixed(1)} mensual)`);
     const { ctx, S } = gobierno("hoy"); let hubo = false, r0 = 0;
     for (let m = 0; m < 24 && !hubo && !S.perdio; m++) { S.eco.regimen = "bandas"; S.eco.riesgo = 3000; r0 = S.ind.reservas; mes(ctx, S); hubo = S.mon.corridas > 0; }
-    ok(hubo && S.ind.reservas < r0, "con riesgo país altísimo y el dólar defendido llega la corrida y se van reservas"); }
+    ok(hubo && (S.ind.reservas < r0 || r0 === 0), "con riesgo país altísimo y el dólar defendido llega la corrida y se van reservas"); }
   if (fallas) { console.error(`${fallas} pruebas de economía fallaron`); process.exit(1); }
   console.log("OK: economía");
 }

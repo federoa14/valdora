@@ -96,6 +96,8 @@ El repositorio ya trae el flujo `.github/workflows/pages.yml`: cada vez que se s
 | `js/escalas.js` | Escalas gobernador e intendente: mapas locales, Legislatura o Concejo, coparticipación, relación con la Nación, dilemas locales |
 | `js/territorios.js` | Las 24 legislaturas provinciales y los 8 concejos (cámaras, bancas, renovación, premio de mayoría, composición), perfil fiscal y social de cada territorio y su dificultad |
 | `js/legislador.js` | Escala diputado y jefe de bloque: lista D'Hondt, votaciones en el recinto, disciplina, interna del bloque, proyectos propios, interpelación y juicio político |
+| `js/inversiones.js` | Inversiones y capitales: clima de inversión por factores, inversores por origen y sector, ciclo anuncio → carta de intención → decisión final → obra → operación, condiciones de los inversores, conflictos ambientales, capitales de corto plazo y fuga; radicaciones y grandes proyectos en provincia y municipio |
+| `js/ui_inversiones.js` | Pantallas de inversiones (Empresas e inversiones en Nación, Finanzas en provincia y municipio) |
 | `js/leyes_catalogo.js` | Catálogo de proyectos de ley nacionales, leyes provinciales y ordenanzas municipales |
 | `js/leyes.js` | Motor legislativo: voto de cada bloque, mayorías especiales, cámara de origen y revisora, comisiones, veto, insistencia, Corte y proyectos de la oposición |
 | `js/relaciones.js` | Gestiones del intendente ante la provincia y del gobernador ante la Nación (expedientes, condiciones, facturas y represalias) y peso político del legislador (rangos, comisiones, mesa de negociación por proyecto y promesas de voto) |

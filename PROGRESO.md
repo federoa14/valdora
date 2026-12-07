@@ -212,3 +212,12 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/ui_malvinas.js`: panel «Causa Malvinas» en Cancillería, apto celular
 - [x] `tests/malvinas.js` en npm test: sin hacer nada no avanza, una campaña constante tarda varios mandatos, la vía militar casi nunca sale
 
+
+## Etapa 30: v0.30 — Inversiones y llegada de capitales
+- [x] `js/inversiones.js`: clima de inversión con 9 factores (riesgo país, seguridad jurídica, cambio y cepo, impuestos, inflación, estabilidad política, conflictividad, infraestructura, incentivos) y clima por sector
+- [x] Inversores por origen y sector con afinidad según alineamiento y tratados; anuncio → carta de intención → decisión final → obra por tramos → operación, con demoras y caídas
+- [x] Condiciones de los inversores (estabilidad fiscal, libre giro, obra del Estado, importar sin aranceles, licencia social), contrapropuesta y compre local
+- [x] Efectos reales: empleo de obra y permanente, PBI, reservas netas, giro y utilidades atrapadas, impuestos, regalías, conflictos ambientales con diálogo, desalojo o suspensión
+- [x] Capitales de corto plazo, fuga, retiro de multinacionales y ampliaciones; gira, agencia con ventanilla única y tratados bilaterales aprobados por el Congreso
+- [x] Provincia y municipio: clima local, radicaciones con habilitación y obra, grandes proyectos provinciales con regalías, gestiones ante la Nación o la provincia y ventanilla única
+- [x] Pruebas en `tests/economia.js` y verificación en celular
