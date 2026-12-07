@@ -93,10 +93,10 @@ function htmlCajaNacional() {
   const sub = v => { const p = plataNac(v); return p ? `${p.dolares} · ${fmt(v * 12, 2)}% del PBI al año` : ""; };
   const fin = { emision: "emisión del Banco Central (más inflación)", mixto: "mitad emisión y mitad deuda", deuda: "deuda en el mercado (más intereses)" }[D.financiamiento] || "deuda";
   const sup = { deuda: "pagar deuda", reservas: "comprar reservas", impuestos: "bajar impuestos", gasto: "más gasto social y obras" }[D.superavit] || "pagar deuda";
-  const t = D.tendencia;
+  const tend = typeof textoTendenciaDeficit === "function" ? " " + textoTendenciaDeficit(D.deficitAnual, D.tendencia) : "";
   const aviso = D.saldo < 0
-    ? `<b>Faltan ${pl(-D.saldo)} por mes</b> (déficit de ${fmt(-D.saldo * 12, 1)}% del PBI al año) y se cubren con ${fin}. Si no cambiás nada, el déficit tiende a ${t > 0 ? fmt(t, 1) + "% del PBI" : "un superávit de " + fmt(-t, 1) + "%"}.`
-    : `<b>Sobran ${pl(D.saldo)} por mes</b> (superávit de ${fmt(D.saldo * 12, 1)}% del PBI al año) y se usan para ${sup}. Si no cambiás nada, ${t > 0 ? "el resultado tiende a un déficit de " + fmt(t, 1) + "%" : "el superávit tiende a " + fmt(-t, 1) + "% del PBI"}.`;
+    ? `<b>Faltan ${pl(-D.saldo)} por mes</b> (déficit de ${fmt(-D.saldo * 12, 1)}% del PBI al año) y se cubren con ${fin}.${tend}`
+    : `<b>Sobran ${pl(D.saldo)} por mes</b> (superávit de ${fmt(D.saldo * 12, 1)}% del PBI al año) y se usan para ${sup}.${tend}`;
   const prim = D.primario;
   const hist = htmlHistorialSaldo((S.hist || []).filter(h => h.deficit != null).map(h => ({ mes: h.t, v: -h.deficit })), "Resultado financiero de cada mes, en % del PBI anual (últimos 12)", v => fmt(v, 1) + "%");
   return htmlBalanceMes({

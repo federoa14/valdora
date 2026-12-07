@@ -21,7 +21,7 @@ function htmlHaciendaExtra() {
         <button class="sec" data-trib="exenciones" ${F.exenciones ? "disabled" : ""}>Eliminar exenciones (ley) <span class="small muted">−0,4 pp</span></button></div>
         <p class="small muted">${F.antievasion ? `Plan antievasión en marcha desde el mes ${F.antievasion}. ` : ""}${F.exenciones ? "Exenciones eliminadas. " : ""}Las moratorias seguidas acostumbran a no pagar.</p></div>
     </div>
-    <p class="small muted">El déficit tiende a ${dt > 0 ? "" : "un superávit de "}${fmt(Math.abs(dt), 1)}% del PBI con todo lo vigente (hoy: ${I.deficit > 0 ? "déficit" : "superávit"} de ${fmt(Math.abs(I.deficit), 1)}%).</p>`);
+    <p class="small muted">Hoy: ${I.deficit > 0 ? "déficit" : "superávit"} de ${fmt(Math.abs(I.deficit), 1)}% del PBI. ${textoTendenciaDeficit(I.deficit, dt)}</p>`);
 }
 function htmlEmpresasInversiones() {
   if (typeof empresas !== "function") return "";
