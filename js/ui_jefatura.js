@@ -9,12 +9,16 @@ function htmlOrdenJG() {
   if (O) {
     const V = O.veredicto && typeof VEREDICTOS !== "undefined" ? VEREDICTOS[O.veredicto] : null;
     const caso = O.razones && O.razones.length;
+    const quienes = O.consultados.map(c => /^la cartera de/.test(c.nombre) ? c.nombre : `${c.nombre} (${c.cargo})`).join(", ");
     const intro = caso
       ? (O.veredicto === "viable" ? `Presidente: entendí que quiere ${O.entendido}.` : `Presidente: entendí que quiere ${O.entendido}. Se lo digo con franqueza:`)
-      : `Presidente: entendí que quiere ${O.entendido || O.nombre}. Hablé con ${O.consultados.map(c => `${c.nombre} (${c.cargo})`).join(", ")} y le traigo ${O.propuestas.length} alternativas.`;
+      : O.panorama ? `Presidente: me pregunta ${O.entendido}. Hablé con ${quienes} y estas son las opciones que tenemos.`
+      : O.intencion && O.consulta ? `Presidente: me pregunta cómo ${O.entendido}. Hablé con ${quienes} y estas son las opciones que tenemos.`
+      : `Presidente: entendí que quiere ${O.entendido || O.nombre}. Hablé con ${quienes} y le traigo ${O.propuestas.length} alternativas.`;
     cuerpo = `<div class="jg-respuesta">
       <div class="carta-quien">${typeof retratoSVG === "function" ? retratoSVG(O.jg, 44) : ""}<div><div class="small muted">Jefatura de Gabinete</div><b>${esc(O.jg)}</b></div></div>
       <p class="carta-cita">«${esc(intro)}${O.nota ? " " + esc(O.nota) : ""}»</p>
+      ${O.explica && O.explica.length ? `<p class="small"><b>Cómo estamos hoy</b></p><ul class="jg-razones small jg-hoy">${O.explica.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
       ${V && caso ? `<div class="jg-veredicto ${V.clase}"><b>${esc(V.nombre)}</b></div>
       <ul class="jg-razones small">${O.razones.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
       <p class="small"><b>${O.veredicto === "viable" ? "Cómo podemos avanzar" : "Lo que sí podemos hacer"}</b> (consulté a ${esc(O.consultados.map(c => `${c.nombre}, ${c.cargo}`).join("; "))}):</p>` : ""}
@@ -55,13 +59,13 @@ function mandarOrdenJG(txt, opts) {
 // el Jefe de Gabinete no entendió: lo dice, cuenta qué sí entendió y pide que se lo expliquen; nunca cambia el pedido por otro
 function preguntarJG(q, original) {
   const jg = typeof titularDe === "function" ? titularDe("Jefe de Gabinete") : null;
-  modal(`<h3>${esc(jg ? jg.nombre : "Jefatura de Gabinete")}: no entendí</h3><p class="carta-cita">«${esc(q.texto)}»</p>
+  modal(`<h3>${esc(jg ? jg.nombre : "Jefatura de Gabinete")}: ${q.aclaracion ? "una pregunta antes de seguir" : "no entendí"}</h3><p class="carta-cita">«${esc(q.texto)}»</p>
     ${original ? `<p class="small muted">Su orden: «${esc(original)}»</p>` : ""}
     ${q.opciones && q.opciones.length ? `<div class="row" style="gap:6px;flex-wrap:wrap">${q.opciones.map((o, i) => `<button class="sec" data-jgq="${i}">${esc(o.label)}</button>`).join("")}</div>` : ""}
     <div class="row" style="gap:8px;margin-top:10px"><input id="jgAclara" type="text" maxlength="160" placeholder="Explicalo con otras palabras" value="${esc(original || "")}" style="flex:1;min-width:180px"><button id="jgAclaraOk">Responder</button></div>
     <p class="small muted">Por ejemplo: «${esc(EJEMPLOS_ORDEN[Math.floor(Math.random() * EJEMPLOS_ORDEN.length)])}». La orden no se gasta hasta que la entienda.</p>
     <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="sec" id="mOk">Cancelar</button></div>`, "info");
-  document.querySelectorAll("#modalCaja [data-jgq]").forEach(b => b.onclick = () => { const o = q.opciones[+b.dataset.jgq]; cerrarModal(); mandarOrdenJG(o.texto, { confirmado: !!o.confirmado }); });
+  document.querySelectorAll("#modalCaja [data-jgq]").forEach(b => b.onclick = () => { const o = q.opciones[+b.dataset.jgq]; cerrarModal(); mandarOrdenJG(o.texto, { confirmado: !!o.confirmado, forzar: o.forzar || null }); });
   const resp = () => { const v = ($("#jgAclara") || {}).value; if (v && v.trim()) { cerrarModal(); mandarOrdenJG(v); } };
   $("#jgAclaraOk").onclick = resp;
   $("#jgAclara").onkeydown = e => { if (e.key === "Enter") resp(); };

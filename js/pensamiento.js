@@ -302,7 +302,7 @@ const CASOS_LIMITE = [
       alt("Obras hídricas y canales", "Represas, canales y reservorios para la próxima seca o inundación. Resultados en años.", { ind: { deficit: 0.08, desempleo: -0.1 }, gob: 3, dif: [{ en: 4, texto: "Se terminan las primeras obras hídricas: la región resiste mejor el clima.", ind: { crecimiento: 0.1 } }] }),
       alt("Seguro agrícola con aporte del Estado", "El Estado subsidia parte de la prima del seguro contra sequía y granizo.", { ind: { deficit: 0.05 }, grp: { campo: 0.06 }, act: { campo: 4 } }),
     ] },
-  { id: "mundial", re: /\b(mundial|copa del mundo|juegos olimpicos|olimpiadas?|olimpicos)\b/, consulta: ["Cultura", "Cancillería"],
+  { id: "mundial", re: /(?<!banco )\b(mundial|copa del mundo|juegos olimpicos|olimpiadas?|olimpicos)\b/, consulta: ["Cultura", "Cancillería"],
     veredicto: () => "fuera",
     entendido: () => "organizar un mundial u olimpíadas",
     razones: () => [
@@ -347,7 +347,7 @@ const CASOS_LIMITE = [
       alt("Adelantos transitorios moderados del Banco Central", "Emisión acotada, dentro de los límites de la Carta Orgánica.", { ind: { deficit: -0.2, inflacion: 0.8, reservas: -300 }, act: { mercados: -3 } }),
       alt("Financiarse con bonos en pesos", "Deuda en el mercado local en vez de emisión. Más intereses, menos inflación.", { ind: { deficit: -0.15, deuda: 1, inflacion: 0.1 }, act: { mercados: 2 } }),
     ] },
-  { id: "default", re: /\b(no paga\w*|no pague\w*|no pagar|deja\w* de pagar|defol\w*|default|repudia\w*|desconoce\w*) (la |las )?(deuda|bonos|fmi|fondo|acreedores|bonistas)?\b/, consulta: ["Economía", "Cancillería"],
+  { id: "default", re: /\b(no paga\w*|no pague\w*|no pagar|deja\w* de pagar|defol\w*|default|repudia\w*|desconoce\w*)( (la |las )?(deuda|bonos|fmi|fondo|acreedores|bonistas))?\b/, consulta: ["Economía", "Cancillería"],
     aplica: (t) => /\b(deuda|bonos|fmi|fondo|acreedores|bonistas|default|defol)\b/.test(t),
     veredicto: () => "riesgoso",
     entendido: () => "dejar de pagar la deuda",

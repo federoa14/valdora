@@ -60,7 +60,8 @@ for (const o of ["hacé algo", "quiero que mejore todo", "dale gas", "Quiero que
 }
 if (S.ordenesMes !== 0 || S.ordenJG) mal("no entender gastó una orden del mes");
 // errores de tipeo: pregunta «¿quiso decir...?» y con la corrección entiende
-{ const r = c.ordenJefatura("Bajá la inflasion"); const q = r.pregunta && r.pregunta.opciones.find(x => /inflacion/.test(x.texto)); if (r.ok || !q) mal("no sugirió corregir «inflasion»"); else { const r2 = c.ordenJefatura(q.texto); if (!r2.ok || r2.orden.objetivo !== "inflacion") mal("con la corrección no entendió la inflación"); } }
+// errores de ortografía: los corrige solo y avisa qué leyó
+{ const r = c.ordenJefatura("Bajá la inflasion"); if (!r.ok || r.orden.objetivo !== "inflacion" || !/inflacion/.test(r.orden.nota || "")) mal("no corrigió «inflasion» o no avisó la corrección"); }
 
 // ---------- 1b. Lo imposible, lo inviable y lo que no le toca al presidente ----------
 const LIMITE = [
@@ -101,10 +102,10 @@ for (const [o, id, ver, altRe] of LIMITE) {
 // la alternativa diplomática mueve la relación con el Reino Unido
 { S.ordenesMes = 0; S.ordenJG = null; const antes = c.relPais("reinoUnido"); c.ordenJefatura("Recuperá las Malvinas"); S.agenda = null; const ix = S.ordenJG.propuestas.findIndex(p => /foros/i.test(p.t)); c.ejecutarPropuestaJG(ix); if (!(c.relPais("reinoUnido") < antes)) mal("el reclamo en la ONU no enfrió la relación con el Reino Unido"); }
 // entidades: país y monto
-{ const P = c.pensarOrden("Pedile un préstamo de 5000 millones de dólares al FMI"); if (P.tipo !== "orden" || !P.E.monto || P.E.monto.millones !== 5000 || !P.E.orgs.some(o => o.id === "fmi")) mal("no leyó el monto o el FMI"); }
+{ const Z = c.pensarOrden("Pedile un préstamo de 5000 millones de dólares al FMI"); const P = Z.base || Z; if (P.tipo !== "orden" || !P.E.monto || P.E.monto.millones !== 5000 || !P.E.orgs.some(o => o.id === "fmi")) mal("no leyó el monto o el FMI"); }
 { const P = c.pensarOrden("Comprá aviones de combate a Estados Unidos"); if (P.tipo !== "orden" || P.P.area.id !== "defensa" || P.P.accion !== "aumentar" || !P.E.paises.includes("norte")) mal("compra de aviones: entendió mal el área, la acción o el país"); }
-{ const P = c.pensarOrden("Combatí los femicidios"); if (P.tipo !== "orden" || P.P.area.id !== "genero" || P.P.accion !== "aumentar") mal("combatir los femicidios no debería recortar el área de género"); }
-{ const P = c.pensarOrden("Bajá la inflación a cero este mes"); if (P.tipo !== "orden" || !P.notas.some(n => /no se lleva a cero/.test(n))) mal("no avisó que la inflación no se lleva a cero con una orden"); }
+{ const Z = c.pensarOrden("Combatí los femicidios"); const P = Z.base || Z; if (P.tipo !== "orden" || P.P.area.id !== "genero" || P.P.accion !== "aumentar") mal("combatir los femicidios no debería recortar el área de género"); }
+{ const P = c.pensarOrden("Bajá la inflación a cero este mes"); if (!["orden", "intencion"].includes(P.tipo) || !P.notas.some(n => /no se lleva a cero/.test(n))) mal("no avisó que la inflación no se lleva a cero con una orden"); }
 console.log(`Casos límite: ${LIMITE.length} órdenes imposibles o inviables respondidas con razones y alternativas`);
 // partes de la orden
 const P1 = c.interpretarOrden("Subí 20% la plata para hospitales en Salta antes de las elecciones");

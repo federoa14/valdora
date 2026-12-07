@@ -42,6 +42,7 @@ function htmlRedactorCero() {
         <p><b>Entendí:</b> ${L.entendido.map(e => `<span class="chip-ley">${esc(e)}</span>`).join(" ")}</p>
         ${L.dudas.map(d => `<p class="muted">${esc(d)}</p>`).join("")}
         ${L.avisos.map(a => `<p class="up-bad"><b>Ojo:</b> ${esc(a)}</p>`).join("")}
+        ${(L.info || []).map(a => `<p class="muted">${esc(a)}</p>`).join("")}
         <p class="muted">Abajo quedaron las piezas armadas: cambiá lo que quieras o aplicá una sugerencia.</p>
       </div>`) : ""}
     </div>

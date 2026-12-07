@@ -88,7 +88,7 @@ const OBJETIVOS_JG = [
     ] },
 ];
 
-const EJEMPLOS_ORDEN = ["Subí 20% la plata para hospitales en Salta", "Bajá los subsidios a la luz de a poco", "Investigá la corrupción en la obra pública", "Bajá la inflación antes de las elecciones", "Quiero más viviendas para los jóvenes"];
+const EJEMPLOS_ORDEN = ["Subí 20% la plata para hospitales en Salta", "¿Cómo bajamos la deuda?", "Pagá la deuda con el FMI antes de que venza", "Bajá los subsidios a la luz de a poco", "Investigá la corrupción en la obra pública", "Bajá la inflación antes de las elecciones", "Quiero más viviendas para los jóvenes"];
 
 function nombreMinistroJG(cargo) {
   if (cargo === "Economía") return S.ministroEco ? S.ministroEco.nombre : "el equipo económico";
@@ -110,6 +110,8 @@ function ordenJefatura(texto, opts = {}) {
   const comp = jg ? jg.comp : 6;
   const cuantas = comp >= 5 ? 3 : 2;
   S.ordenesHist = S.ordenesHist || [];
+  // el cerebro entendió qué quiere hacer con qué (cerebro_motor.js): opciones concretas y el estado de hoy
+  if ((Z.tipo === "intencion" || Z.tipo === "panorama") && typeof ordenIntencionJG === "function") return ordenIntencionJG(Z, t, cuantas, jg);
   // lo imposible, lo inviable o lo que no le toca al presidente: explica y ofrece las vías posibles
   if (Z.tipo === "caso") {
     S.ordenesMes++;

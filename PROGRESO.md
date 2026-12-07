@@ -221,3 +221,13 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] Capitales de corto plazo, fuga, retiro de multinacionales y ampliaciones; gira, agencia con ventanilla única y tratados bilaterales aprobados por el Congreso
 - [x] Provincia y municipio: clima local, radicaciones con habilitación y obra, grandes proyectos provinciales con regalías, gestiones ante la Nación o la provincia y ventanilla única
 - [x] Pruebas en `tests/economia.js` y verificación en celular
+
+## Etapa 31: v0.31 — Cerebro de comprensión
+- [x] `js/cerebro.js`: normalización con jerga argentina, números en letras, corrección prudente de errores (s/c/z, b/v) y lectura de condiciones, acreedores, impuestos e instrumento (ley, decreto, DNU)
+- [x] `js/cerebro_intenciones.js`: ~30 temas y ~60 intenciones (deuda, FMI, dólar, cepo, reservas, riesgo país, tasa, emisión, inflación, déficit, impuestos, jubilaciones, salarios, empleo, tarifas, seguridad, comercio, empresas públicas, Congreso, gobernadores), cada una con explicación del estado actual y opciones conectadas a palancas reales
+- [x] `js/cerebro_motor.js`: elige la intención por objeto × verbo, mide la confianza, pregunta si es ambiguo, respeta condiciones («sin devaluar») y negaciones («que no suban»); deja pasar los casos límite y las áreas del intérprete general
+- [x] Redactor: patrones de pedidos frecuentes con nota constitucional y sugerencia del catálogo; si no entiende el tema, el cerebro del Jefe de Gabinete lo ayuda
+- [x] Pantalla: «Cómo estamos hoy» en la respuesta del Jefe de Gabinete, preguntas con opciones, notas del redactor; verificado en celular
+- [x] `tests/cerebro.js` en npm test: 248 frases con tasa de comprensión (mínimo 95%) y ejecución de opciones
+- [x] Enchufe opcional de IA apagado (`js/ui_ia.js`, `ia/proxy-worker.js`, `ia/LEEME.md`): sin claves en el juego, la IA solo elige intenciones del catálogo
+
