@@ -82,12 +82,30 @@ function moverGasto(d) {
   titular(d < 0 ? "Página Sur" : "Diario El Faro", d < 0 ? "Motosierra pareja: recortan todas las áreas del Estado" : "El gobierno abre la billetera: más gasto en todas las áreas");
   log(msg, "info"); return { ok: true, msg };
 }
-// déficit hacia el que tiende la economía si no cambia nada (mismo cálculo que el motor)
-function deficitTendencia(dGasto, dImp, dSal) {
+// déficit esperado dentro de un año si no cambia nada (mismo cálculo que el motor).
+// El motor mueve el déficit hacia un punto de equilibrio muy lento (le quedan ~46% del camino
+// después de 12 meses), así que mostrar el equilibrio exagera: un déficit de 6% "tendía" a un
+// superávit de 8% que en la partida nunca llega. Se proyecta el mes 12 con la misma dinámica.
+const MESES_TENDENCIA = 12;
+function deficitTendencia(dGasto, dImp, dSal, meses) {
   const gasto = AREAS.reduce((a, ar) => a + ar.base * R.clamp(S.presupuesto[ar.id] + (dGasto || 0), -40, 40) / 100, 0);
   const recaud = R.clamp((S.impuestos || 0) + (dImp || 0), -20, 20) / 100 * 22;
   const obj = 3 + gasto - recaud + ((S._extra && S._extra.deficit) || 0) + (dSal || 0);
-  return 3 + (obj - 3) / 0.4; // punto de equilibrio del motor (el déficit converge ahí si nada cambia)
+  const eq = 3 + (obj - 3) / 0.4; // punto de equilibrio del motor
+  const a = Math.pow(0.6, 1 / 3), k = a + 0.6 * (1 - a); // lo que queda del desvío cada mes (suav mensual de simularEconomia)
+  const n = meses == null ? MESES_TENDENCIA : meses;
+  return eq + (S.ind.deficit - eq) * Math.pow(k, n);
+}
+// frase coherente para el déficit de hoy y el de dentro de un año ("si no cambiás nada, ...")
+// deficit > 0 es déficit; < 0, superávit (en % del PBI al año)
+function textoTendenciaDeficit(hoy, fut, conPBI) {
+  const p = v => `${fmt(Math.abs(v), 1)}%${conPBI === false ? "" : " del PBI"}`;
+  const cerca = Math.abs(fut - hoy) < 0.3;
+  const base = "Si no cambiás nada, dentro de un año ";
+  if (hoy > 0 && fut > 0) return base + (cerca ? `el déficit seguiría cerca de ${p(fut)}.` : `el déficit ${fut < hoy ? "bajaría" : "subiría"} a cerca de ${p(fut)}.`);
+  if (hoy > 0) return base + (fut > -0.1 ? "las cuentas quedarían cerca del equilibrio." : `pasarías a un superávit de cerca de ${p(fut)}.`);
+  if (fut < 0) return base + (cerca ? `el superávit seguiría cerca de ${p(fut)}.` : `el superávit ${fut < hoy ? "subiría" : "bajaría"} a cerca de ${p(fut)}.`);
+  return base + (fut < 0.1 ? "las cuentas quedarían cerca del equilibrio." : `volverías al déficit, de cerca de ${p(fut)}.`);
 }
 EXTRA_ECO.push(() => {
   if (!S || S.fase !== "gobierno" || !S.hacienda) return {};

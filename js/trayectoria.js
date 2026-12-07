@@ -265,6 +265,7 @@ log = function (txt, tipo) {
   if (!S || !S.jugador || typeof txt !== "string") return;
   if (txt.startsWith("ESCÁNDALO")) registrarHito({ tipo: "escandalo", txt: txt.replace(/^ESCÁNDALO:\s*/, ""), peso: 2.5, valor: -4, mult: "escandalo" });
   else if (txt.startsWith("Se abre una causa") && txt.includes("apunta a vos")) registrarHito({ tipo: "causa", txt: txt.split(". Juez")[0].replace("que apunta a vos", "en su contra"), peso: 3, valor: -6, mult: "escandalo" });
+  else if (/ te sobreseyó en la causa|: te absuelven\./.test(txt)) registrarHito({ tipo: "causa", txt: txt.includes("sobreseyó") ? "Sobreseído en una causa: no había pruebas en su contra" : "Absuelto en una causa por corrupción", peso: 1.5, valor: 3 });
   else if (txt.includes("es condenado") && txt.includes(S.jugador.nombre)) registrarHito({ tipo: "causa", txt: "Condenado por la Justicia", peso: 5, valor: -15, mult: "escandalo" });
 };
 

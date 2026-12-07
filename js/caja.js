@@ -16,12 +16,13 @@ function plataNac(pct) {
   const loc = usd * E.tc;
   return { usd, loc, pesos: fmtPlataGrande(loc, era.moneda), dolares: fmtPlataGrande(usd, "US$") };
 }
+// como lo escribe la prensa argentina: "$44.000 millones", "US$ 2.200 millones", "$1,2 billones"
 function fmtPlataGrande(v, mon) {
-  const a = Math.abs(v), s = v < 0 ? "−" : "";
-  if (a >= 1e12) return `${s}${mon} ${fmt(a / 1e12, a >= 1e14 ? 0 : a >= 1e13 ? 1 : 2)} billones`;
-  if (a >= 1e9) return `${s}${mon} ${fmt(a / 1e9, a >= 1e10 ? 0 : 1)} mil millones`;
-  if (a >= 1e6) return `${s}${mon} ${fmt(a / 1e6, 0)} millones`;
-  return `${s}${mon} ${fmt(a, 0)}`;
+  const a = Math.abs(v), s = v < 0 ? "−" : "", m = mon === "$" ? "$" : mon + " ";
+  if (a >= 1e12) return `${s}${m}${fmt(a / 1e12, a >= 1e14 ? 0 : a >= 1e13 ? 1 : 2)} billones`;
+  if (a >= 1e9) return `${s}${m}${(Math.round(a / 1e8) * 100).toLocaleString("es-AR")} millones`;
+  if (a >= 1e6) return `${s}${m}${Math.round(a / 1e6).toLocaleString("es-AR")} millones`;
+  return `${s}${m}${Math.round(a).toLocaleString("es-AR")}`;
 }
 
 // composición aproximada de la recaudación nacional (participaciones típicas)

@@ -94,46 +94,113 @@ const JUECES = [
 const ETAPAS = ["Denuncia", "Instrucción e indagatorias", "Procesamiento", "Elevación a juicio oral", "Sentencia"];
 const TEMAS_CAUSA = ["sobreprecios en obra pública", "sobornos en la compra de trenes", "cuadernos de un chofer con pagos ilegales", "contratos de seguros con el Estado", "lavado de dinero en una financiera", "compra de vacunas con sobreprecio", "uso de aviones oficiales", "subsidios a empresas de transporte"];
 
-function nuevaCausa(origen) {
+// Quién está imputado. Solo una causa contra el presidente en persona puede terminar en su condena;
+// la de un ministro (en funciones o ya renunciado) es contra ese ministro y nadie más.
+const esCausaPresidente = c => !!(c && c.imputado && c.imputado.tipo === "presidente");
+function quienCausa(c) {
+  if (esCausaPresidente(c)) return "vos";
+  const i = c.imputado;
+  return `${i.nombre}${i.cargo ? ` (${i.tipo === "exfuncionario" ? "ex " : ""}${i.cargo})` : ""}`;
+}
+
+// Participación real del presidente en hechos de corrupción (0 = limpio, 1 = de lleno):
+// aportes aceptados a cambio de favores, riesgo de escándalo acumulado (coimas, contrataciones
+// direccionadas, carpetas) y la huella que dejan las maniobras para frenar a los jueces.
+function implicacionPresidente() {
+  const lista = typeof APORTANTES !== "undefined" ? APORTANTES : [];
+  const aportes = (S.favores || []).reduce((t, f) => { const a = lista.find(x => x.nombre === f.aportante); return t + (a ? a.riesgo : 10); }, 0);
+  return R.clamp(Math.max(0, S.riesgo || 0) / 70 + aportes / 150 + (S.huellaJudicial || 0), 0, 1);
+}
+// La verdad de fondo de cada causa: cuánto participó de verdad el imputado en el hecho.
+function culpaReal(imputado) {
+  if (imputado.tipo === "presidente") return implicacionPresidente();
+  const m = (S.gabinete || []).find(x => x.nombre === imputado.nombre);
+  return R.clamp(((m && m.riesgo != null ? m.riesgo : 20) - 10) / 50, 0, 1);
+}
+// También completa las causas de partidas guardadas antes de que hubiera pruebas
+function completarCausa(c) {
+  if (c.culpa == null) c.culpa = R.clamp(culpaReal(c.imputado) + R.gauss() * 0.08, 0, 1);
+  if (c.pruebas == null) c.pruebas = R.clamp(0.12 + c.culpa * 0.25, 0, 1);
+}
+
+function nuevaCausa(origen, opc = {}) {
   const yo = S.jugador;
-  const sospechoso = R.rand() < 0.15 + (S.riesgo > 40 ? 0.15 : 0) ? { tipo: "presidente", nombre: yo.nombre } : (() => { const m = R.pick(S.gabinete); return { tipo: "ministro", nombre: m.nombre, cargo: m.cargo }; })();
+  const contraPresi = opc.presidente || !(S.gabinete && S.gabinete.length) || R.rand() < 0.15 + (S.riesgo > 40 ? 0.15 : 0);
+  const sospechoso = contraPresi ? { tipo: "presidente", nombre: yo.nombre } : (() => { const m = R.pick(S.gabinete); return { tipo: "ministro", nombre: m.nombre, cargo: m.cargo }; })();
   const juez = { ...R.pick(JUECES) };
-  const c = { id: Date.now() + "" + Math.floor(R.rand() * 1000), tema: R.pick(TEMAS_CAUSA), imputado: sospechoso, juez, etapa: 0, avance: 0, origen, accionTrimestre: false, cerrada: false };
+  const c = { id: Date.now() + "" + Math.floor(R.rand() * 1000), tema: opc.tema || R.pick(TEMAS_CAUSA), imputado: sospechoso, juez, etapa: 0, avance: 0, origen, accionTrimestre: false, cerrada: false };
+  completarCausa(c);
   S.causasJ.push(c);
-  const quien = sospechoso.tipo === "presidente" ? "a vos" : `a ${sospechoso.nombre} (${sospechoso.cargo})`;
+  const quien = contraPresi ? "a vos" : `a ${sospechoso.nombre} (${sospechoso.cargo})`;
   log(`Se abre una causa por ${c.tema} que apunta ${quien}. Juez: ${juez.nombre}, ${juez.estilo}.`, "malo");
-  titular(R.pick(MEDIOS).nombre, `Investigan ${c.tema}: la causa salpica al gobierno`);
+  titular(R.pick(MEDIOS).nombre, contraPresi ? `Investigan ${c.tema}: la causa apunta al presidente` : `Investigan ${c.tema}: la causa salpica al gobierno`);
   return c;
+}
+
+// Probabilidad de condena: depende de las pruebas reunidas. Sin pruebas no hay condena posible.
+function probCondena(c) {
+  if (c.pruebas < 0.35) return 0;
+  return R.clamp(c.pruebas * 1.1 - 0.15 - c.juez.afinidad * 0.15, 0, 0.95);
 }
 
 function avanzarCausas() {
   const ev = [];
   const hostil = (50 - relActor("prensa")) / 100;
   for (const c of S.causasJ.filter(x => !x.cerrada)) {
+    completarCausa(c);
     c.accionTrimestre = false;
+    const presi = esCausaPresidente(c);
+    // la investigación va encontrando lo que hay (y solo lo que hay)
+    c.pruebas = R.clamp(c.pruebas + (c.culpa - c.pruebas) * 0.35 + R.gauss() * 0.03, 0, 1);
     const velocidad = 0.32 + hostil * 0.3 + S.riesgo / 250 - c.juez.afinidad * 0.25 - (S.corte.afines >= 3 ? 0.08 : 0) + (S.ind.imagen < 35 ? 0.12 : 0) + (typeof cicloJusticia === "function" ? cicloJusticia() : 0);
     c.avance += Math.max(0.05, velocidad + R.gauss() * 0.1);
-    if (c.avance >= 1) {
-      c.avance = 0; c.etapa++;
-      const golpe = c.imputado.tipo === "presidente" ? 2 : 1;
-      const efectos = [null, { imagen: -2 * golpe }, { imagen: -3 * golpe, legitimidad: -3 * golpe }, { imagen: -3 * golpe, legitimidad: -3 * golpe }, { imagen: -5 * golpe, legitimidad: -5 * golpe }][c.etapa];
-      if (efectos) aplicarEfectos(efectos);
-      let texto = `La causa por ${c.tema} pasa a la etapa: ${ETAPAS[c.etapa]}.`;
-      if (c.etapa === 2 && c.imputado.tipo === "ministro" && S.gabinete.some(m => m.nombre === c.imputado.nombre)) texto += ` ${c.imputado.nombre} queda procesado. La oposición exige su renuncia.`;
-      if (c.etapa === 4) {
-        c.cerrada = true;
-        const condena = R.rand() < 0.6 - c.juez.afinidad * 0.3;
-        if (condena) {
-          texto = `Sentencia en la causa por ${c.tema}: ${c.imputado.nombre} es condenado.`;
-          if (c.imputado.tipo === "ministro") { const m = S.gabinete.find(x => x.nombre === c.imputado.nombre); if (m) { m.nombre = R.pick(["Agustín Roldán", "Luciana Olmedo", "Guillermo Funes", "Mariana Lombardi"]); m.desgaste = 0; texto += " Tuviste que reemplazarlo."; } }
-          else { aplicarEfectos({ legitimidad: -10 }); texto += " Un presidente condenado: la oposición pide el juicio político."; S.forzarJuicio = true; }
-        } else { texto = `Sentencia en la causa por ${c.tema}: absolución. El gobierno respira.`; aplicarEfectos({ imagen: 3, legitimidad: 3 }); }
-      }
-      ev.push({ titulo: "Justicia federal", texto, tipo: c.etapa === 4 && texto.includes("absolución") ? "bueno" : "malo" });
-      log(texto, "malo");
+    if (c.avance < 1) continue;
+    c.avance = 0; c.etapa++;
+    const golpe = presi ? 2 : c.imputado.tipo === "exfuncionario" ? 0.5 : 1;
+    let texto = `La causa por ${c.tema} contra ${quienCausa(c)} pasa a la etapa: ${ETAPAS[c.etapa]}.`;
+    // al procesar, el juez mira las pruebas: si no alcanzan, sobresee
+    if (c.etapa === 2 && c.pruebas < 0.3 + c.juez.afinidad * 0.1) {
+      c.cerrada = true; c.resultado = "sobreseimiento";
+      texto = presi
+        ? `${c.juez.nombre} te sobreseyó en la causa por ${c.tema}: no hay pruebas de que hayas participado. La causa se cierra.`
+        : `${c.juez.nombre} sobreseyó a ${quienCausa(c)} en la causa por ${c.tema}: no hay pruebas en su contra.`;
+      aplicarEfectos({ imagen: presi ? 3 : 1, legitimidad: presi ? 3 : 1 });
+      ev.push({ titulo: "Justicia federal", texto, tipo: "bueno" }); log(texto, "bueno");
+      continue;
     }
+    const efectos = [null, { imagen: -2 * golpe }, { imagen: -3 * golpe, legitimidad: -3 * golpe }, { imagen: -3 * golpe, legitimidad: -3 * golpe }, null][c.etapa];
+    if (efectos) aplicarEfectos(efectos);
+    if (c.etapa === 2) texto += presi ? " Te procesan: el juez cree que hay pruebas de tu participación." : ` ${c.imputado.nombre} queda procesado.${c.imputado.tipo === "ministro" && S.gabinete.some(m => m.nombre === c.imputado.nombre) ? " La oposición exige su renuncia." : ""}`;
+    if (c.etapa === 4) {
+      c.cerrada = true;
+      const condena = R.rand() < probCondena(c);
+      c.resultado = condena ? "condena" : "absolucion";
+      if (condena && presi) {
+        aplicarEfectos({ imagen: -8, legitimidad: -12 });
+        texto = `Sentencia en la causa por ${c.tema}: ${c.imputado.nombre} es condenado. El tribunal dio por probada tu participación. La oposición pide tu juicio político por la comisión de delitos (art. 53).`;
+        S.forzarJuicio = { motivo: `la condena por ${c.tema}` };
+      } else if (condena) {
+        const m = c.imputado.tipo === "ministro" ? S.gabinete.find(x => x.nombre === c.imputado.nombre) : null;
+        aplicarEfectos(m ? { imagen: -4, legitimidad: -3 } : { imagen: -2, legitimidad: -1 });
+        texto = `Sentencia en la causa por ${c.tema}: condenan a ${quienCausa(c)}. La condena es suya, no tuya; la oposición te reprocha haberlo nombrado.`;
+        if (m) { m.nombre = R.pick(["Agustín Roldán", "Luciana Olmedo", "Guillermo Funes", "Mariana Lombardi"]); m.desgaste = 0; texto += " Tuviste que reemplazarlo en el cargo."; }
+        // la ruta del dinero puede llegar al presidente, pero solo si de verdad participó
+        const implic = implicacionPresidente();
+        if (implic >= 0.45 && R.rand() < implic * 0.6 && S.causasJ.filter(x => !x.cerrada && esCausaPresidente(x)).length < 2) {
+          nuevaCausa("derivación", { presidente: true, tema: c.tema });
+          texto += " En el juicio aparecieron pagos que llevan a la Casa Rosada: un fiscal abre una causa contra vos.";
+        }
+      } else {
+        texto = presi
+          ? `Sentencia en la causa por ${c.tema}: te absuelven. Las pruebas no alcanzaron para probar tu participación.`
+          : `Sentencia en la causa por ${c.tema}: absuelven a ${quienCausa(c)}. El gobierno respira.`;
+        aplicarEfectos({ imagen: presi ? 4 : 2, legitimidad: presi ? 4 : 2 });
+      }
+    }
+    ev.push({ titulo: "Justicia federal", texto, tipo: c.resultado === "absolucion" ? "bueno" : "malo" });
+    log(texto, c.resultado === "absolucion" ? "bueno" : "malo");
   }
-  if (S.forzarJuicio && typeof juicioPolitico === "function") { S.forzarJuicio = false; ev.push(juicioPolitico()); }
+  if (S.forzarJuicio && typeof juicioPolitico === "function") { const f = S.forzarJuicio; S.forzarJuicio = false; ev.push(juicioPolitico(f.motivo)); }
   return ev;
 }
 
@@ -153,13 +220,27 @@ function accionCausa(idCausa, accion) {
       aplicarEfectos({ imagen: 1, legitimidad: 2 });
       return { msg: "Le pediste la renuncia. La causa sigue, pero ya no es contra un funcionario en ejercicio y te pega menos.", tipo: "info" };
     }
+    case "defensa": {
+      // descargo con pruebas: al inocente le sirve mucho; al que participó, casi nada
+      completarCausa(c);
+      const baja = 0.04 + 0.16 * (1 - c.culpa);
+      c.pruebas = R.clamp(c.pruebas - baja, 0, 1);
+      const quien = esCausaPresidente(c) ? "Tus abogados presentaron" : `La defensa de ${c.imputado.nombre} presentó`;
+      return c.culpa < 0.35
+        ? { msg: `${quien} el descargo con documentación. El juez ve que la acusación no se sostiene.`, tipo: "bueno" }
+        : { msg: `${quien} el descargo, pero los papeles no explican los movimientos de dinero. Ayuda poco.`, tipo: "aviso" };
+    }
     case "operar": {
+      completarCausa(c);
       if (R.rand() < 0.35) {
         aplicarEfectos({ legitimidad: -7, imagen: -4 }); moverActor("prensa", -15); moverActor("corte", -15);
-        return { msg: `Se filtraron los mensajes de tu operador judicial con ${c.juez.nombre}. Escándalo institucional.`, tipo: "malo" };
+        // presionar a un juez es un hecho propio: deja rastro contra el presidente
+        S.huellaJudicial = Math.min(0.5, (S.huellaJudicial || 0) + 0.15);
+        if (esCausaPresidente(c)) { c.culpa = Math.min(1, c.culpa + 0.15); c.pruebas = Math.min(1, c.pruebas + 0.1); }
+        return { msg: `Se filtraron los mensajes de tu operador judicial con ${c.juez.nombre}. Escándalo institucional: ahora el que queda expuesto sos vos.`, tipo: "malo" };
       }
       c.juez.afinidad = Math.min(1, c.juez.afinidad + 0.4); c.avance = Math.max(0, c.avance - 0.3);
-      S.riesgo += 5;
+      S.riesgo += 5; S.huellaJudicial = Math.min(0.5, (S.huellaJudicial || 0) + 0.05);
       return { msg: `Tu operador judicial habló con gente cercana a ${c.juez.nombre}. La causa se enfría.`, tipo: "aviso" };
     }
     case "consejo": {

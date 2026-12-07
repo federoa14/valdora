@@ -20,8 +20,8 @@ const ERA_ECO = {
   hoy:    { tc: 1645, regimen: "bandas",   brecha: 5,  ret: 26, per: 0,  letras: 1.5, moneda: "$",  pbi: 640, cbt: 790, ingreso: 900,  usd: 0.65, riesgo: 980 }, // 2-dic-2026: oficial récord $1.645, riesgo país cerca de 1.000
   "2015": { tc: 9.7,  regimen: "cepo",     brecha: 55, ret: 35, per: 35, letras: 7,   moneda: "$",  pbi: 590, cbt: 700, ingreso: 1000, usd: 0.6, riesgo: 480 },
   "2001": { tc: 1,    regimen: "fijo",     brecha: 40, ret: 0,  per: 0,  letras: 0,   moneda: "$",  pbi: 270, cbt: 650, ingreso: 700,  usd: 0.95, riesgo: 1800 },
-  "1989": { tc: 650,  regimen: "cepo",     brecha: 80, ret: 25, per: 0,  letras: 4,   moneda: "A",  pbi: 75,  cbt: 280, ingreso: 260,  usd: 0.8 },
-  "1983": { tc: 20,   regimen: "crawling", brecha: 30, ret: 15, per: 0,  letras: 2,   moneda: "$a", pbi: 100, cbt: 350, ingreso: 420,  usd: 0.85 },
+  "1989": { tc: 650,  regimen: "cepo",     brecha: 80, ret: 25, per: 0,  letras: 4,   moneda: "$",  pbi: 75,  cbt: 280, ingreso: 260,  usd: 0.8 },
+  "1983": { tc: 20,   regimen: "crawling", brecha: 30, ret: 15, per: 0,  letras: 2,   moneda: "$",  pbi: 100, cbt: 350, ingreso: 420,  usd: 0.85 },
 };
 // impuestos: cuáles se tocan por decreto (facultades delegadas) y cuáles necesitan ley
 const IMPUESTOS_DECRETO = [
@@ -49,7 +49,7 @@ function eco() {
 function inflAnual(m) { return (Math.pow(1 + (m != null ? m : S.ind.inflacion) / 100, 12) - 1) * 100; }
 function tasaAuto() { return R.clamp(Math.round(inflAnual() + 4), 2, 20000); }
 function tasaReal() { const E = eco(); return E.tasa - inflAnual(); }
-function fmtTC(v) { const E = ecoEra(); return `${E.moneda} ${v >= 100 ? Math.round(v).toLocaleString("es-AR") : fmt(v, 2)}`; }
+function fmtTC(v) { const E = ecoEra(); return `${E.moneda}${E.moneda === "$" ? "" : " "}${v >= 100 ? Math.round(v).toLocaleString("es-AR") : fmt(v, 2)}`; }
 function vencimientosUSD() { const K = S.escalaRes || 1; return Math.round((3200 + S.ind.deuda * 22) / 3 * K); }
 function pbiUSD() { const E = eco(), b = ecoEra(); return b.pbi * E.pbiReal / 100 * (E.P / 100) / (E.tc / E.tc0); }
 function deudaPctUSD() { return ecoEra().usd; }
