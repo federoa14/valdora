@@ -1084,19 +1084,21 @@ function medioTermino() {
   return { titulo: "Elecciones legislativas de medio término", texto, tipo: cambioDip >= 0 ? "bueno" : "malo" };
 }
 
-function juicioPolitico() {
+// motivo: causal del art. 53 (mal desempeño por defecto; una condena propia, si la hay)
+function juicioPolitico(motivo) {
+  const causal = motivo ? `por ${motivo}` : "por mal desempeño";
   const d = votarCamara("dip", null, { contraGobierno: true, dosTercios: true });
   if (!d.aprobado) {
-    const t = `La oposición pidió tu juicio político, pero no reunió los dos tercios en Diputados (${d.si} votos de ${d.necesario} necesarios).`;
+    const t = `La oposición pidió tu juicio político ${causal}, pero no reunió los dos tercios en Diputados (${d.si} votos de ${d.necesario} necesarios).`;
     log(t, "aviso"); return { titulo: "Pedido de juicio político", texto: t, tipo: "aviso" };
   }
   const s = votarCamara("sen", null, { contraGobierno: true, dosTercios: true });
   if (s.aprobado) {
-    S.perdio = true; S.motivoDerrota = `Diputados te acusó y el Senado te destituyó por mal desempeño con ${s.si} votos (art. 59).`;
+    S.perdio = true; S.motivoDerrota = `Diputados te acusó y el Senado te destituyó ${causal} con ${s.si} votos (art. 59).`;
     return { titulo: "Destituido por juicio político", texto: S.motivoDerrota, tipo: "malo" };
   }
   S.ind.legitimidad += 5;
-  const t = `Diputados aprobó la acusación, pero el Senado te absolvió: ${s.si} votos, faltaban ${s.necesario}. Sobreviviste.`;
+  const t = `Diputados aprobó la acusación ${causal}, pero el Senado te absolvió: ${s.si} votos, faltaban ${s.necesario}. Sobreviviste.`;
   log(t, "aviso"); return { titulo: "Juicio político", texto: t, tipo: "aviso" };
 }
 

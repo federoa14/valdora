@@ -480,17 +480,19 @@ function renderGobierno() {
     cuerpo = `<p class="small muted">Juzgados federales, Cámara Federal y Corte. Las causas avanzan según el juez, la presión de la prensa y tu riesgo de escándalo. Corte Suprema: ${S.corte.miembros} miembros, ${S.corte.afines} afines al gobierno. Consejo de la Magistratura: ${S.consejo.oficialistas} de 13 consejeros oficialistas (hacen falta 9 para acusar a un juez).</p>
       ${abiertas.length ? abiertas.map(c => `<div class="expediente">
         <h3>Causa por ${esc(c.tema)}</h3>
-        <p class="small">Imputado: <b>${esc(c.imputado.nombre)}</b>${c.imputado.cargo ? " (" + esc(c.imputado.cargo) + (c.imputado.tipo === "exfuncionario" ? ", ya renunció" : "") + ")" : ""}. Juez: ${esc(c.juez.nombre)}, ${esc(c.juez.estilo)}.</p>
+        <p class="small">Imputado: <b>${esc(c.imputado.nombre)}</b>${esCausaPresidente(c) ? " (vos)" : ""}${c.imputado.cargo ? " (" + esc(c.imputado.cargo) + (c.imputado.tipo === "exfuncionario" ? ", ya renunció" : "") + ")" : ""}. Juez: ${esc(c.juez.nombre)}, ${esc(c.juez.estilo)}.</p>
         <div class="row small">${ETAPAS.map((e, i) => `<span class="pill" style="${i <= c.etapa ? "background:var(--accent);color:var(--accent-ink)" : ""}">${e}</span>`).join("")}</div>
         <div class="barra" style="margin-top:6px"><span>Avance a la próxima etapa</span><div class="track"><div class="fill" style="width:${Math.round(c.avance * 100)}%;background:var(--warn)"></div></div><span class="v">${Math.round(c.avance * 100)}%</span></div>
+        ${c.pruebas != null ? `<div class="barra"><span>Pruebas ${esCausaPresidente(c) ? "en tu contra" : "contra el imputado"}</span><div class="track"><div class="fill" style="width:${Math.round(c.pruebas * 100)}%;background:var(--bad)"></div></div><span class="v">${Math.round(c.pruebas * 100)}%</span></div><p class="small muted">${esCausaPresidente(c) ? "La causa es contra vos: solo te pueden condenar si las pruebas muestran que participaste." : "La causa es contra " + esc(c.imputado.nombre) + ", no contra vos. Si lo condenan, te cuesta imagen, pero la condena es suya."} Sin pruebas suficientes, el juez sobresee o el tribunal absuelve.</p>` : ""}
         ${c.accionTrimestre ? '<p class="small muted">Ya actuaste sobre esta causa en este trimestre.</p>' : `<div class="opciones" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
           <button class="opcion" data-causa="${c.id}" data-acc="respetar"><b>Respetar a la Justicia</b><span class="small muted">Gana legitimidad</span></button>
           ${c.imputado.tipo === "ministro" ? `<button class="opcion" data-causa="${c.id}" data-acc="renuncia"><b>Pedirle la renuncia</b><span class="small muted">La causa te pega menos</span></button>` : ""}
+          <button class="opcion" data-causa="${c.id}" data-acc="defensa"><b>Presentar el descargo</b><span class="small muted">Si no hay nada, baja las pruebas</span></button>
           <button class="opcion" data-causa="${c.id}" data-acc="operar"><b>Operar sobre el juez</b><span class="small muted">Enfría la causa; puede filtrarse</span></button>
           <button class="opcion" data-causa="${c.id}" data-acc="consejo"><b>Denunciarlo ante el Consejo de la Magistratura</b><span class="small muted">Necesitás 9 de 13 votos</span></button>
         </div>`}
       </div>`).join("") : '<p class="muted">No hay causas abiertas contra tu gobierno.</p>'}
-      ${cerradas.length ? `<h3 style="margin-top:10px">Causas terminadas</h3><ul class="small">${cerradas.map(c => `<li>${esc(c.tema)} (${esc(c.imputado.nombre)})</li>`).join("")}</ul>` : ""}`;
+      ${cerradas.length ? `<h3 style="margin-top:10px">Causas terminadas</h3><ul class="small">${cerradas.map(c => `<li>${esc(c.tema)}, contra ${esCausaPresidente(c) ? "vos" : esc(c.imputado.nombre)}${c.resultado ? ": " + ({ condena: "condena", absolucion: "absolución", sobreseimiento: "sobreseimiento" }[c.resultado] || "") : ""}</li>`).join("")}</ul>` : ""}`;
   } else if (UI.tabGob === "prensa") {
     cuerpo = `<h3>Tapas de los diarios</h3>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${S.tapas.map(t => `<div class="titular"><b>${esc(t.titulo)}</b><small>${esc(t.medio)} · línea ${t.linea}</small></div>`).join("")}</div>
