@@ -163,15 +163,23 @@ function rechazarSugerencia(id) {
 }
 
 // ---------- Decidir ----------
+// Partidas guardadas con el viejo tope de mandatos: nunca les preguntaron y
+// quizá ya pasó el cierre de listas. Se las deja anotarse hasta el mes de la elección.
+function rezagadoReel() {
+  const Rl = reel();
+  if (!Rl.rezagado && Rl.decision == null && !Rl.estado && !Rl.preguntado && mesDelMandato() > REEL.cierreListas) Rl.rezagado = true;
+  return !!Rl.rezagado && Rl.decision == null;
+}
+function cierreListasReel() { return rezagadoReel() ? REEL.eleccion : REEL.cierreListas; }
 function puedeAnunciarReel() {
   const Rl = reel(), m = mesDelMandato();
-  return reelegible() && !S.terminoMandato && m >= REEL.anunciar && m <= REEL.cierreListas && Rl.estado !== "campana";
+  return reelegible() && !S.terminoMandato && m >= REEL.anunciar && m <= cierreListasReel() && Rl.estado !== "campana";
 }
 function anunciarReeleccion(si) {
   const Rl = reel(), m = mesDelMandato();
   if (si) {
     if (!reelegible()) return { ok: false, msg: textoLimite() };
-    if (m > REEL.cierreListas) return { ok: false, msg: "Ya cerró la presentación de listas." };
+    if (m > cierreListasReel()) return { ok: false, msg: "Ya cerró la presentación de listas." };
     Rl.decision = "si"; Rl.estado = "campana";
     if (m >= REEL.campana && !Rl.sugerencias.length) generarSugerencias();
     log("Anunciaste que vas por la reelección. Tu equipo arma la campaña con lo que hacés en el gobierno.", "bueno");
@@ -317,7 +325,7 @@ function nuevoMandato() {
   if (S.fase === "legislador" && typeof generarAgendaLeg === "function") generarAgendaLeg();
   if (typeof agendaMax === "function") S.agenda = agendaMax();
   if (S.tray) S.tray.cerrada = false;
-  Object.assign(Rl, { decision: null, estado: null, puntos: 0, visitas: {}, nvis: {}, sugerencias: [], balotajeIds: null, bancas: null, preguntado: 0, parte: "" });
+  Object.assign(Rl, { decision: null, estado: null, rezagado: false, puntos: 0, visitas: {}, nvis: {}, sugerencias: [], balotajeIds: null, bancas: null, preguntado: 0, parte: "" });
   const txt = `Asumís tu ${n}.º mandato como ${cargoTexto()}.${extra} Seguís con el mismo gabinete, la misma caja y los mismos problemas: la luna de miel dura poco.`;
   log(txt, "bueno");
   return { titulo: `Empieza tu ${n}.º mandato`, texto: txt, tipo: "bueno" };
@@ -348,7 +356,7 @@ function reelMes(ev) {
   else if (Rl.estado === "balotaje" && mm >= REEL.balotaje) ev.push(...balotajeReel());
   if (S.terminoMandato) { if (Rl.estado === "gano") ev.push(nuevoMandato()); return ev; }
   const mn = mm + 1;
-  if (Rl.decision == null && reelegible() && mn >= REEL.aviso && mn <= REEL.cierreListas && Rl.preguntado !== mn) ev.push(preguntaReel(mn));
+  if (Rl.decision == null && reelegible() && mn >= REEL.aviso && mn <= cierreListasReel() && Rl.preguntado !== mn) ev.push(preguntaReel(mn));
   if (Rl.estado === "campana" && mn >= REEL.campana && mn <= REEL.eleccion) generarSugerencias();
   return ev;
 }
