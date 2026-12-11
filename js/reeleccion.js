@@ -14,10 +14,8 @@
 //   - si ganás, asumís otro mandato con el mismo país, Congreso,
 //     gabinete y caja; el contador de meses sigue corriendo
 //
-//  Límites: presidente, una reelección consecutiva (art. 90; una más
-//  si se aprobó la reforma); gobernador e intendente según la
-//  Constitución provincial (una reelección por defecto, indefinida si
-//  se reformó); diputados y senadores, sin límite.
+//  Sin límites: todos los cargos (intendente, gobernador, presidente,
+//  legisladores y concejales) tienen reelección indefinida.
 // =============================================================
 
 const REEL = { anunciar: 37, aviso: 41, campana: 42, cierreListas: 45, paso: 45, eleccion: 47, balotaje: 48 };
@@ -30,26 +28,15 @@ function reel() {
 }
 function enGobiernoReel() { return !!(S && FASES_GOB_REEL.includes(S.fase)); }
 
-// ---------- Límites de reelección ----------
-function limiteMandatos() {
-  const o = S.cfg.objetivo;
-  if (o === "legislador") return Infinity;
-  if (o === "presidente") return 2 + (S.reeleccionHabilitada ? 1 : 0);
-  if (S.flagsLocal && S.flagsLocal.reeleccion) return Infinity;
-  const T = typeof territorioDeCfg === "function" ? territorioDeCfg(S.cfg) : null;
-  const r = T && T.L && T.L.reeleccion ? String(T.L.reeleccion) : "";
-  if (/indefinida/.test(r)) return Infinity;
-  if (/no inmediata/.test(r)) return 1;
-  return 2;
-}
-function reelegible() { return enGobiernoReel() && mandatoN() < limiteMandatos(); }
+// ---------- Reelección indefinida ----------
+// En Valdora no hay tope de mandatos: intendentes, gobernadores,
+// presidentes, legisladores y concejales pueden ser reelectos sin límite.
+function limiteMandatos() { return Infinity; }
+function reelegible() { return enGobiernoReel(); }
 function textoLimite() {
-  const o = S.cfg.objetivo, lim = limiteMandatos(), n = mandatoN();
-  if (lim === Infinity) return o === "legislador" ? "Los legisladores pueden ser reelectos sin límite." : "Tenés reelección indefinida.";
-  if (lim === 1) return "La Constitución provincial no permite la reelección inmediata.";
-  const cargo = o === "presidente" ? "presidente" : o === "gobernador" ? "gobernador" : "intendente";
-  const regla = o === "presidente" ? (S.reeleccionHabilitada ? "Con la reforma, la Constitución permite dos reelecciones seguidas." : "La Constitución permite una sola reelección consecutiva (art. 90).") : "La Constitución provincial permite una sola reelección consecutiva.";
-  return n < lim ? `${regla} Estás en tu ${n}.º mandato como ${cargo}: podés ir por otro.` : `${regla} Ya cumplís ${n} mandatos seguidos: no podés presentarte de nuevo. Podés seguir tu carrera en otro cargo.`;
+  const o = S.cfg.objetivo, n = mandatoN();
+  const cargo = o === "presidente" ? "presidente" : o === "gobernador" ? "gobernador" : o === "intendente" ? "intendente" : "legislador";
+  return `La reelección es indefinida para todos los cargos. Estás en tu ${n}.º mandato como ${cargo}: podés ir por otro.`;
 }
 
 // ---------- Cuánto te vota la gente: la gestión es la campaña ----------

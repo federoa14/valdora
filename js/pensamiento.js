@@ -241,13 +241,13 @@ const CASOS_LIMITE = [
       alt("Denuncias ante el Consejo de la Magistratura", "El Ministerio de Justicia denuncia a los jueces federales con mal desempeño. Lento pero institucional.", { ind: { legitimidad: 0.5 }, act: { corte: -3 } }),
       alt("Cubrir las vacantes con candidatos propios", "Mandar al Senado los pliegos de los juzgados vacantes. Hace falta negociar los votos.", { ind: { legitimidad: 0.5 }, act: { corte: 2 }, gob: -2 }),
     ] },
-  { id: "elecciones", re: /\b(suspend\w*|posterga\w*|cancela\w*|anula\w*|elimin\w*|no hacer|que no haya|sin) (las )?(eleccion\w*|comicios|paso\b|votaciones|legislativas)\b|\b(re ?reeleccion|reeleccion indefinida|perpetu\w*|tercer mandato|quedarme para siempre|presidente vitalicio|no entregar el poder)\b/, consulta: ["Interior", "Justicia"],
+  { id: "elecciones", re: /\b(suspend\w*|posterga\w*|cancela\w*|anula\w*|elimin\w*|no hacer|que no haya|sin) (las )?(eleccion\w*|comicios|paso\b|votaciones|legislativas)\b|\b(quedarme para siempre|presidente vitalicio|no entregar el poder)\b/, consulta: ["Interior", "Justicia"],
     aplica: (t) => !/\b(elimina\w* las paso|suspend\w* las paso)\b/.test(t),
     veredicto: () => "inviable",
     entendido: () => "suspender las elecciones o quedarte más allá del mandato",
     razones: () => [
       "Las elecciones no se suspenden por decisión del Ejecutivo: el cronograma lo fija la ley electoral y los DNU no pueden tocar materia electoral (art. 99 inc. 3).",
-      "La Constitución permite una sola reelección consecutiva (art. 90). Cambiarlo exige una reforma con dos tercios del Congreso y una Convención Constituyente (art. 30).",
+      "Podés ser reelecto las veces que quieras, pero siempre ganando en las urnas: el mandato no se estira sin elección.",
       "Intentarlo por la fuerza sería un quiebre del orden democrático (art. 36): juicio político, suspensión del Mercosur y la OEA, y la calle en contra.",
     ],
     alternativas: () => [
