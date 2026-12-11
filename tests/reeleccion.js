@@ -142,4 +142,32 @@ for (let i = 0; i < 6; i++) {
 
 console.log(JSON.stringify(res, null, 1));
 if (fallas) { console.error(`${fallas} fallas`); process.exit(1); }
+// partida guardada con el viejo tope de mandatos: nunca le preguntaron y ya pasó
+// el cierre de listas; igual puede anotarse hasta el mes de la elección
+{
+  const ctx = nuevo(); let S = arrancar(ctx, "presidente"), hubo = false, pudo = false;
+  for (let g = 0; g < 60 && !S.perdio && !S.terminoMandato && !hubo; g++) {
+    const m = ctx.mesDelMandato();
+    if (m <= 46 && !pudo) Object.assign(ctx.reel(), { decision: null, estado: null, preguntado: 0 });
+    if (m === 46 && !pudo) {
+      pudo = ctx.puedeAnunciarReel(); ok(pudo, "partida vieja: en el mes 46 todavía puede anotarse"); ok(ctx.anunciarReeleccion(true).ok, "partida vieja: anunciar después del cierre"); }
+    const ev = mes(ctx, "presidente", S, 70) || []; S = ctx.get();
+    if (ev.some(e => e.nocheReel)) hubo = true;
+  }
+  if (!S.perdio) { ok(pudo && hubo, "partida vieja: hubo elección de reelección"); anotar("partida vieja: elección"); }
+}
+// lo mismo, respondiendo la pregunta tardía que le hace el partido
+{
+  const ctx = nuevo(); let S = arrancar(ctx, "presidente"), pregunta = 0, hubo = false;
+  for (let g = 0; g < 60 && !S.perdio && !S.terminoMandato && !hubo; g++) {
+    if (ctx.mesDelMandato() <= 45) Object.assign(ctx.reel(), { decision: null, estado: null, preguntado: 0 });
+    const ev = mes(ctx, "presidente", S, 70) || []; S = ctx.get();
+    for (const e of ev) {
+      if (e.decision === "reeleccion" && ctx.mesDelMandato() > 45) { pregunta = ctx.mesDelMandato(); ok(ctx.resolverDecision("reeleccion", "si").ok !== false, "partida vieja: responder sí a la pregunta tardía"); }
+      if (e.nocheReel) hubo = true;
+    }
+  }
+  if (!S.perdio) { ok(pregunta === 46 && hubo, `partida vieja: pregunta tardía en el mes ${pregunta} y elección`); anotar("partida vieja: pregunta tardía"); }
+}
+if (fallas) { console.error(`${fallas} fallas`); process.exit(1); }
 console.log("Reelección: OK");
