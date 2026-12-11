@@ -51,7 +51,6 @@ const LIMITES_LEY = [
   { re: /confisca|sin indemnizacion|quitarles (las|sus) (propiedades|casas|tierras)/, txt: "La confiscación está abolida (art. 17): una expropiación necesita ley de utilidad pública e indemnización previa." },
   { re: /retroactiv/, txt: "Una ley penal no puede aplicarse hacia atrás en perjuicio del acusado (art. 18). En otras materias, la retroactividad no puede afectar derechos adquiridos." },
   { re: /prohibir (el |al |a los )?partido|proscri/, txt: "Prohibir partidos choca con el art. 38: solo la Justicia electoral puede quitar la personería por causas previstas en la ley." },
-  { re: /reeleccion indefinida|perpetu|tercer mandato/, txt: "La reelección indefinida del presidente exige reformar la Constitución (arts. 30 y 90): dos tercios del Congreso y una Convención." },
   { re: /recuperar las malvinas por la fuerza|guerra|invadir/, txt: "Una ley no puede ordenar una acción militar ofensiva: la Constitución manda recuperar Malvinas por medios pacíficos (Disposición Transitoria Primera) y la Carta de la ONU prohíbe el uso de la fuerza." },
   { re: /por raza|por religion|por nacionalidad|a los extranjeros no|prohibir la entrada de (los )?(bolivianos|paraguayos|peruanos|venezolanos|chinos)/, txt: "Las distinciones por raza, religión u origen son discriminatorias (arts. 16 y 20, y la Convención contra la Discriminación Racial). Alto riesgo de inconstitucionalidad." },
 ];

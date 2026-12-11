@@ -1,6 +1,6 @@
 // Prueba de la reelección en los cuatro cargos: decidir, campaña automática con
 // sugerencias, elección (y balotaje), segundo mandato con el contador de meses
-// corriendo, límite de mandatos, guardado y la elección desde la pantalla final.
+// corriendo, reelección indefinida, guardado y la elección desde la pantalla final.
 // Uso: node tests/reeleccion.js
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const J = path.join(__dirname, "..", "js");
@@ -103,9 +103,8 @@ for (const tipo of Object.keys(CFG)) {
       ctx2.localStorage.setItem("valdora_partida", ctx.localStorage.getItem("valdora_partida"));
       ok(ctx2.cargar(), `${tipo}: cargar el segundo mandato`);
       ok(ctx2.mandatoN() === 2 && ctx2.mesDelMandato() === ctx.mesDelMandato(), `${tipo}: el mandato y el mes se conservan al cargar`);
-      // límite: el presidente, el gobernador y el intendente no pueden ir por un tercero
-      if (tipo !== "legislador" && tipo !== "senador") ok(!ctx.reelegible(), `${tipo}: no hay tercer mandato consecutivo`);
-      else ok(ctx.reelegible(), `${tipo}: los legisladores pueden seguir`);
+      // sin límite: todos los cargos pueden ir por un tercer mandato
+      ok(ctx.reelegible(), `${tipo}: reelección indefinida, puede ir por un tercer mandato`);
       anotar(tipo + " reelecto");
     } else {
       ok(S.terminoMandato && S.reel.estado === "perdio", `${tipo}: si no ganó, terminó el mandato con la reelección perdida`);

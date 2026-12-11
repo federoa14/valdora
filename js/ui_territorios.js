@@ -59,7 +59,7 @@ function fichaTerritorio(T, cfg, enJuego) {
       <div class="terr-sub">${barraDif(d.leg, esProv ? "Legislatura" : "Concejo")}${barraDif(d.caja, "Caja")}${barraDif(d.calle, "Calle")}</div>
       ${d.motivos.length ? `<ul class="terr-motivos">${d.motivos.slice(0, 7).map(([s, t]) => `<li class="${s === "+" ? "up-good" : "up-bad"}"><b>${s === "+" ? "+" : "−"}</b> ${esc(t)}</li>`).join("")}</ul>` : ""}
       <h3 style="margin-top:12px">${cuerpo}</h3>
-      <p class="small">${L.tipo === "bi" ? `<b>${L.dip}</b> diputados y <b>${L.sen}</b> senadores` : `<b>${L.dip}</b> bancas`}. ${esProv ? "Diputados" : "El Concejo"} ${TXT_REN[L.ren]}${L.tipo === "bi" && L.renSen && L.renSen !== L.ren ? `; el Senado ${TXT_REN[L.renSen]}` : ""}. ${esc(L.sistema || "")}${L.reeleccion ? ` Reelección del gobernador: ${esc(L.reeleccion)}.` : ""}${L.premioHasta && !premio ? " En esta época ya no rige el premio de mayoría." : ""}</p>
+      <p class="small">${L.tipo === "bi" ? `<b>${L.dip}</b> diputados y <b>${L.sen}</b> senadores` : `<b>${L.dip}</b> bancas`}. ${esProv ? "Diputados" : "El Concejo"} ${TXT_REN[L.ren]}${L.tipo === "bi" && L.renSen && L.renSen !== L.ren ? `; el Senado ${TXT_REN[L.renSen]}` : ""}. ${esc(L.sistema || "")}${L.premioHasta && !premio ? " En esta época ya no rige el premio de mayoría." : ""}</p>
       <div class="terr-hemis">
         <div class="hemiciclo"><div class="small muted">${L.tipo === "bi" ? "Diputados" : esProv ? "Legislatura" : "Concejo"} ${enJuego ? "actual" : (L.tipo !== "bi" && esProv ? "heredada" : "heredado") + " (aprox.)"}</div>${hemiciclo(comp, L.dip)}</div>
         ${compSen ? `<div class="hemiciclo"><div class="small muted">Senado ${enJuego ? "actual" : "heredado (aprox.)"}</div>${hemiciclo(compSen, L.sen)}</div>` : ""}

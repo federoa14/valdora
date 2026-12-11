@@ -149,7 +149,7 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/ui_preview.js`: cada medida de gobierno muestra qué mueve (inmediato y por trimestre) y a qué grupos les gusta o no; cada acción de campaña muestra qué sube y si tiene riesgo, antes de elegirla
 
 ## Etapa 22: Reelección y campaña automática (pedido de Federico)
-- [x] `js/reeleccion.js`: decidir en el último año (tarjeta desde el mes 37, pregunta en el mes 41, cierre de listas en el 45); límites por cargo (presidente una reelección consecutiva, gobernador e intendente según su Constitución, legisladores sin límite)
+- [x] `js/reeleccion.js`: decidir en el último año (tarjeta desde el mes 37, pregunta en el mes 41, cierre de listas en el 45); reelección indefinida en todos los cargos (pedido de Federico, dic. 2026)
 - [x] La campaña la hace la gestión: intención de voto según aprobación, economía o servicios, legitimidad, tensión, escándalos y trayectoria; del mes 42 al 47 el equipo hace campaña solo y sugiere visitas por zona que se aceptan (un casillero de agenda) o se dejan pasar
 - [x] Elección a fin del mes 47 con noche electoral y balotaje a fin del 48 (presidente); si se gana, nuevo mandato con el mismo estado y el contador de meses corriendo (`S.inicioMandato`, `S.mandatoN`); renovación de la Legislatura o el Congreso con la boleta
 - [x] Pantalla final: presentarse a la reelección si no se hizo durante el mandato; puntaje por mandato

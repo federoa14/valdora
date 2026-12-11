@@ -126,7 +126,6 @@ const LEYES_CATALOGO = [
   L("institucional", "delegacion2", "Delegación de facultades al Ejecutivo", 65, -2, { legitimidad: -2 }, {}, "El Congreso delega facultades en materia económica por un año (art. 76).", { judicial: 0.15, delegacion: true }),
   L("institucional", "ministerios", "Nueva ley de ministerios", 55, 0, { deficit: -0.03 }, {}, "Reduce de 20 a 9 los ministerios."),
   // ---------- Reforma constitucional ----------
-  L("constitucional", "reformaReeleccion", "Necesidad de reforma: reelección presidencial", 50, -5, { legitimidad: -4 }, { media: -0.1 }, "Declara la necesidad de reformar la Constitución para permitir una reelección más.", { materia: "constitucional", act: { prensa: -8 } }),
   L("constitucional", "reformaFederal", "Necesidad de reforma: autonomía municipal y régimen federal", 45, 1, { legitimidad: 2 }, {}, "Convoca a Convención Constituyente para reformar el régimen federal y la coparticipación.", { materia: "constitucional", gob: 8 }),
   L("constitucional", "unicameral", "Necesidad de reforma: Congreso unicameral", 70, 0, { deficit: -0.02 }, { media: 0.05 }, "Propone eliminar el Senado y crear una sola cámara.", { materia: "constitucional", gob: -15 }),
   // ---------- Ambiente y energía ----------

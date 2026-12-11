@@ -413,7 +413,6 @@ function aplicarLeyEfectos(ley, fac) {
       if (ley.limitaDNU) S.limitaDNU = true;
       if (ley.delegacion && ley.baseId === "delegacion2") S.delegacion = 4;
       if (ley.efectoCorte && S.corte) { S.corte.miembros = 9; S.corte.afines += ley.autor === S.jugador.partido ? 4 : 0; }
-      if (ley.reeleccion) S.reeleccionHabilitada = true;
     }
     if (ley.propia && fac > 0) S.ind.imagen += Math.max(-3, Math.min(3, ley.pop / 3)) * dec;
   } else if (ctx.modo === "local") {

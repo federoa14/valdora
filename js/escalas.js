@@ -167,7 +167,8 @@ const DILEMAS_LOCAL = {
       opciones: [{ t: "Enviar la ley de adhesión a la Legislatura", pista: "Inversiones si aprueba", fx: "adherir:rigi" },
                  { t: "No adherir y defender las regalías", pista: "Soberanía provincial; la Nación toma nota", ind: { legitimidad: 1 }, fx: "relNacion:-10" },
                  { t: "Adherir con condiciones de empleo local", pista: "Intermedio", fx: "adherir:rigiCond" }] },
-    { id: "reeleccion", titulo: "Reforma constitucional para la reelección", texto: "Tus legisladores proponen reformar la Constitución provincial para permitir la reelección indefinida.",
+    { id: "reeleccion", cond: () => false, titulo: "Reforma constitucional para la reelección", // ya no sale: la reelección es indefinida (se deja para partidas guardadas)
+      texto: "Tus legisladores proponen reformar la Constitución provincial para permitir la reelección indefinida.",
       opciones: [{ t: "Impulsar la reforma", pista: "Necesitás dos tercios; la oposición grita autoritarismo", fx: "reforma" },
                  { t: "Descartarla públicamente", pista: "Gana legitimidad", ind: { legitimidad: 5, imagen: 2 } },
                  { t: "Dejar correr el rumor", pista: "Nada cambia", ind: { legitimidad: -1 } }] },
