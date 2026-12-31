@@ -37,7 +37,7 @@ function bindZonas() {
   document.querySelectorAll("[data-zsec]").forEach(b => b.onclick = () => { VZ.sec = b.dataset.zsec; VZ.visita = null; VZ.msg = null; refrescarZonas(); $("#zPanel").scrollTop = 0; });
   document.querySelectorAll("[data-zcam]").forEach(b => b.onclick = () => { const m = VZ.mapa, c = b.dataset.zcam; if (c === "noche") { VZ.noche = !VZ.noche; if (VZ.noche) VZ.capa = "normal"; refrescarZonas(); } if (c === "todo") { VZ.sel = null; VZ.visita = null; refrescarZonas(); } if (!m) return; if (c === "mas") m.zoom(.6); if (c === "menos") m.zoom(1.65); if (c === "giro") m.girar(Math.PI / 4); if (c === "todo") m.irTodo(); });
   $("#zPanel").onclick = e => { const b = e.target.closest("[data-z]"); if (b && !b.disabled) accionZona(b.dataset.z.split("|")); };
-  $("#zPanel").onchange = e => { if (e.target.id === "zElegir") elegirZona(e.target.value || null, true); };
+  $("#zPanel").onchange = e => { if (e.target.id === "zElegir") elegirZona(e.target.value || null); };
   if (VZ.id !== id || VZ.falla) {
     if (VZ.mapa) VZ.mapa.destruir(); Object.assign(VZ, { mapa: null, id, falla: false, sel: null, visita: null, msg: null, host: document.createElement("div") }); VZ.host.className = "ciudad-host"; VZ.host.innerHTML = `<p class="ciudad-carga">Desplegando el mapa de ${nombreMapaZ()}…</p>`;
     const host = VZ.host, nombres = Object.fromEntries(PROVINCIAS.map(p => [p.id, p.id === "tdf" ? "Tierra del Fuego" : p.corto || p.nombre]));
@@ -56,9 +56,10 @@ function zonasPlano(host) {
   host.querySelectorAll("[data-zplano]").forEach(p => { p.onclick = () => elegirZona(p.dataset.zplano); p.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegirZona(p.dataset.zplano); } }; });
   VZ.mapa = null; refrescarZonas();
 }
-function elegirZona(id, vuela) {
-  VZ.sel = id; VZ.visita = null; VZ.msg = null; if (id) VZ.sec = "zona";
-  if (VZ.mapa && id && (vuela || VZ.mapa.cam.d > VZ.mapa.T.h * 1.05)) VZ.mapa.irZona(VZ.mapa.zonas.findIndex(q => q.id === id));
+// al elegir una zona el mapa muestra solo esa; sin zona, vuelve a verse todo
+function elegirZona(id) {
+  const antes = VZ.sel; VZ.sel = id; VZ.visita = null; VZ.msg = null; if (id) VZ.sec = "zona";
+  if (VZ.mapa) { if (id) VZ.mapa.irZona(VZ.mapa.zonas.findIndex(q => q.id === id)); else if (antes) VZ.mapa.irTodo(); }
   refrescarZonas(); const p = $("#zPanel"); if (p) p.scrollTop = 0;
 }
 
@@ -72,7 +73,7 @@ function refrescarZonas() {
   if (m) {
     const L = m.zonas; m.colorear(L.map(q => capa === "gob" ? [...colorPartidoZ(q.id), .8] : capa !== "normal" ? [...colorEscala(valorZ(q.id, capa)), .82] : Z.z[q.id].agua > .15 ? [.25, .5, .68, .5] : null));
     m.rotulos(capa === "normal" ? null : L.map(q => textoZ(q.id, capa))); m.noche(VZ.noche); m.elegir(L.findIndex(q => q.id === VZ.sel)); m.marcas(marcasZonas(m));
-  } else if (VZ.host) VZ.host.querySelectorAll("[data-zplano]").forEach(p => { const id = p.dataset.zplano; p.style.fill = capa === "gob" ? `rgb(${colorPartidoZ(id).map(v => Math.round(v * 255))})` : cssEscala(valorZ(id, capa === "normal" ? "humor" : capa)); p.classList.toggle("sel", id === VZ.sel); });
+  } else if (VZ.host) VZ.host.querySelectorAll("[data-zplano]").forEach(p => { const id = p.dataset.zplano; p.style.fill = capa === "gob" ? `rgb(${colorPartidoZ(id).map(v => Math.round(v * 255))})` : cssEscala(valorZ(id, capa === "normal" ? "humor" : capa)); p.classList.toggle("sel", id === VZ.sel); p.style.opacity = VZ.sel && id !== VZ.sel ? .15 : 1; });
   $("#zPanel").innerHTML = PANELES_Z[VZ.sec](); $("#zAviso").innerHTML = VZ.msg ? `<p class="${VZ.msg.tipo || "info"}">${esc(VZ.msg.msg)}</p>` : "";
 }
 const obrasZ = () => ((S.obrasPub && S.obrasPub.obras) || []).filter(o => o.zona && o.estado !== "terminada" && S.zon.z[o.zona]);
@@ -96,7 +97,7 @@ const PANELES_Z = {
       return `${selectorZ()}<h3>Donde más te necesitan</h3><p class="small muted">Tocá ${nac ? "una provincia" : "un departamento"} en el mapa o en la lista. Tenés <b>${Z.eq}</b> equipos y <b>${Z.vis}</b> visitas para este mes.</p>
         <div class="blista">${L.map(p => { const t = peoresTemas(p.id)[0], z = Z.z[p.id]; return `<button type="button" data-z="ir|${p.id}"><b>${esc(p.nombre)}</b><span class="small muted">${t.ico} ${z[t.id] < 45 ? t.malo : t.nombre + ": " + nivelZ(z[t.id]).toLowerCase()}</span><span class="bhumor" style="border-color:${cssEscala(z.humor)}">Humor ${Math.round(z.humor)}</span></button>`; }).join("")}</div>`; }
     const id = VZ.sel, p = zonaGeo(id), z = Z.z[id], ex = datoZExacto(id), o = peoresTemas(id), f = (VZ.tema && temaZ(VZ.tema)) || o[0], sit = Z.sit.filter(s => fichaSituacion(s).zonas.includes(id)), g = nac && S.gobernadores[id], q = VZ.mapa && VZ.mapa.zonas.find(x => x.id === id), trato = Z.trato[id] ? 4 - (S.mes - Z.trato[id]) : 0;
-    return `${selectorZ()}<h3>${esc(p.nombre)}</h3><p class="small muted">${fmt(p.pob, 1)}% de la población${q ? ` · ${numB(q.km2)} km²` : ""}${nac ? ` · ${p.dip} diputados y 3 senadores` : " · 1 banca en el Senado provincial"} · Humor <b>${Math.round(z.humor)}</b></p>
+    return `${selectorZ()}<p class="small"><button type="button" class="link" data-z="ir|">‹ Volver a ver ${nac ? "todo el país" : "toda la provincia"}</button></p><h3>${esc(p.nombre)}</h3><p class="small muted">${fmt(p.pob, 1)}% de la población${q ? ` · ${numB(q.km2)} km²` : ""}${nac ? ` · ${p.dip} diputados y 3 senadores` : " · 1 banca en el Senado provincial"} · Humor <b>${Math.round(z.humor)}</b></p>
       ${g ? `<p class="small">Gobierna: <i class="terr-punto" style="background:${PARTIDOS[g.partido].color}"></i> ${esc(PARTIDOS[g.partido].nombre)}. Relación: <b>${Math.round(g.relacion)}</b></p>` : ""}
       ${z.agua > .15 ? `<p class="baviso malo">🌊 Hay zonas bajo agua.</p>` : ""}${sit.length ? `<p class="baviso">📋 ${sit.length === 1 ? "Una situación espera respuesta" : sit.length + " situaciones esperan respuesta"}. <button type="button" class="link" data-z="sec|sit">Ver</button></p>` : ""}
       ${botonZ(`visitar|${id}`, "🚐 Visitar y escuchar", Z.vis ? `Hablá con la gente del lugar. Quedan ${Z.vis} este mes` : "Ya hiciste las visitas del mes", "fuerte", !Z.vis)}
@@ -130,10 +131,10 @@ function panelVisitaZ() {
 function accionZona([a, x, y, z]) {
   let r = null; VZ.msg = null; const i = id => VZ.mapa ? VZ.mapa.zonas.findIndex(q => q.id === id) : -1;
   switch (a) {
-    case "ir": return elegirZona(x, true);
+    case "ir": return elegirZona(x || null);
     case "sec": VZ.sec = x; break;
     case "tema": VZ.tema = x; break;
-    case "ver": { const s = S.zon.sit.find(q => q.uid === +x); if (s) { VZ.foco = s.uid; VZ.sel = s.z; if (VZ.mapa) VZ.mapa.irZona(i(s.z)); } break; }
+    case "ver": { const s = S.zon.sit.find(q => q.uid === +x); if (s) { VZ.foco = s.uid; const varias = fichaSituacion(s).zonas.length > 1; VZ.sel = varias ? null : s.z; if (VZ.mapa) varias ? VZ.mapa.irTodo() : VZ.mapa.irZona(i(s.z)); } break; }
     case "visitar": r = visitarZona(x); if (r.ok) { VZ.visita = r; if (VZ.mapa) VZ.mapa.irZona(i(x)); r = null; const p = $("#zPanel"); p.scrollTop = 0; } break;
     case "resp": { const v = VZ.visita.voces[+x]; r = responderVisita(VZ.visita.z, v.t, y); if (r.ok) { v.resp = r.msg; r = null; } break; }
     case "fin": VZ.visita = null; break;
