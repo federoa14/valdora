@@ -246,8 +246,8 @@ function renderMapaMovil() {
 // 14 pestañas en una fila con desplazamiento lateral son difíciles de encontrar:
 // en el celular se muestran 4 grupos y, debajo, sólo las pestañas del grupo activo.
 const GRUPOS_PESTANAS = {
-  tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "obras", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
-  ltab: [["Ciudad", ["ciudad"]], ["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["finanzas", "presupuesto", "obras", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
+  tab: [["País", ["zonas"]], ["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "obras", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
+  ltab: [["Ciudad", ["ciudad"]], ["Provincia", ["zonas"]], ["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["finanzas", "presupuesto", "obras", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
 };
 function agruparPestanas() {
   app.querySelectorAll(".grupos-nav").forEach(g => g.remove());
@@ -273,7 +273,7 @@ function agruparPestanas() {
   for (let i = grupos.length - 1; i >= 0; i--) if (!grupos[i][1].some(id => btns.some(b => b.dataset[clave] === id))) grupos.splice(i, 1);
   const gAct = grupos.find(g => g[1].includes(activa)) || grupos[0];
   btns.forEach(b => b.classList.toggle("bm-oculta", !gAct[1].includes(b.dataset[clave])));
-  nav.classList.toggle("una-sola", gAct[1].includes("ciudad") && btns.filter(b => !b.classList.contains("bm-oculta")).length < 2);
+  nav.classList.toggle("una-sola", (gAct[1].includes("ciudad") || gAct[1].includes("zonas")) && btns.filter(b => !b.classList.contains("bm-oculta")).length < 2);
   const avisos = ids => btns.filter(b => ids.includes(b.dataset[clave]) && /\(/.test(b.textContent)).length;
   const gn = document.createElement("div");
   gn.className = "tabs grupos-nav";

@@ -239,4 +239,12 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `js/ui_barrios.js`: pantalla «Ciudad», primera pestaña de la intendencia, en computadora y celular
 - [x] Partidas viejas: suman barrios y comercios al cargarse
 - [x] `tests/barrios.js` en npm test
-- [ ] Llevar la misma mirada a la provincia y a la Nación
+- [x] Llevar la misma mirada a la provincia y a la Nación (etapa 33)
+
+## Etapa 33: v0.33 — La provincia, el país y asumir directamente
+- [x] Límites reales de los 17 departamentos y las 24 jurisdicciones (`tools/territorios/`, `js/geo_limites.js`), también en los mapas de campaña
+- [x] Mapa 3D con relieve, ríos, rutas y ciudades (`js/territorio_*.js`, `js/ui_mapa_territorio.js`), con respaldo plano si no hay WebGL2
+- [x] `js/zonas.js`: seis temas y humor por zona, visitas, equipos, programas, situaciones, urgencias, acuerdos, obra pública ubicada y voto por zona
+- [x] `js/ui_zonas.js`: pantallas «Provincia» y «País», en computadora y celular
+- [x] `js/asumir.js`: al crear la partida se elige asumir directamente o ir a elecciones
+- [x] `tests/zonas.js` en npm test

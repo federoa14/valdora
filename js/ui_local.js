@@ -63,9 +63,13 @@ function renderGobiernoLocal() {
   const P = S.presidente;
   const ciudadReal = typeof barriosActivos === "function" && barriosActivos();
   if (ciudadReal) tabs.unshift(["ciudad", `Ciudad${S.bar.recl.length ? " (" + S.bar.recl.length + ")" : ""}`]);
-  if (!UI.tabLocElegida || (UI.tabLoc === "ciudad" && !ciudadReal)) UI.tabLoc = ciudadReal ? "ciudad" : "despacho";
+  // la gobernación de Entre Ríos: el mapa real por departamentos (js/ui_zonas.js)
+  const provReal = typeof escalaZonas === "function" && escalaZonas() === "gobernador";
+  if (provReal) tabs.unshift(["zonas", `Provincia${zonEst().sit.length ? " (" + S.zon.sit.length + ")" : ""}`]);
+  if (!UI.tabLocElegida || (UI.tabLoc === "ciudad" && !ciudadReal) || (UI.tabLoc === "zonas" && !provReal)) UI.tabLoc = ciudadReal ? "ciudad" : provReal ? "zonas" : "despacho";
   let cuerpo = "";
   if (UI.tabLoc === "ciudad") cuerpo = htmlCiudad();
+  else if (UI.tabLoc === "zonas") cuerpo = htmlZonas();
   else if (UI.tabLoc === "despacho") {
     cuerpo = `<p class="small muted">Lo que llega a tu escritorio este mes. La plata depende de la coparticipación y de la Nación: no podés emitir ni fijar el tipo de cambio. Lo que no decidas se agrava.</p>
       <div class="stack">${S.expedientesLocal.map((e, i) => {
@@ -116,6 +120,7 @@ function renderGobiernoLocal() {
     <div class="card"><h3>Registro</h3><div class="log">${S.log.slice(0, 10).map(l => `<div class="${l.tipo}"><span class="t">${l.sem}</span>${esc(l.txt)}</div>`).join("")}</div></div>`;
   document.querySelectorAll("[data-ltab]").forEach(b => b.onclick = () => { UI.tabLoc = b.dataset.ltab; UI.tabLocElegida = true; renderGobiernoLocal(); });
   if (UI.tabLoc === "ciudad") bindCiudad();
+  if (UI.tabLoc === "zonas") bindZonas();
   bindBoletin(renderGobiernoLocal);
   bindGestion(renderGobiernoLocal);
   bindLeyes(renderGobiernoLocal);

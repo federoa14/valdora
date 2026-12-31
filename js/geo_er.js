@@ -19,6 +19,9 @@ const CIUDAD_DEFECTO = SOLO_ENTRE_RIOS ? "parana" : "lamatanza";
   const norte = ["La Paz", "Feliciano", "Federal", "San Salvador"];
   for (const d of E.deptos) if (norte.includes(d.nombre)) d.perfil = "norte";
   const n = E.deptos.find(d => d.nombre === "Nogoya"); if (n) n.nombre = "Nogoyá";
+  // población del Censo 2022 (datos provisionales, Dirección General de Estadística y Censos de Entre Ríos)
+  const censo = { d30084: 391962, d30015: 199634, d30056: 126765, d30098: 116430, d30028: 79449, d30008: 75091, d30070: 74872, d30049: 57865, d30113: 55192, d30021: 54121, d30077: 42371, d30105: 40777, d30091: 30840, d30035: 29569, d30088: 20816, d30042: 16597, d30063: 14075 };
+  for (const d of E.deptos) if (censo[d.id]) d.hab = censo[d.id];
 })();
 
 // Ciudades entrerrianas jugables como intendente

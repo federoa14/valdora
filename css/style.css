@@ -841,3 +841,8 @@ button.linkish { background: none; color: var(--accent); padding: 0; font-weight
 }
 @media (prefers-reduced-motion: no-preference) { .m3d-pines .pin.urg span { animation: pinUrg 1.3s ease-in-out infinite; } @keyframes pinUrg { 50% { transform: scale(1.18); } } }
 .chip-real { display: inline-block; align-self: flex-start; justify-self: start; width: max-content; background: var(--gold); color: #14100a; border-radius: 5px; font-size: .7rem; font-weight: 700; padding: 1px 6px; vertical-align: 2px; }
+
+/* ---------- Provincia y país en 3D (js/ui_zonas.js) ---------- */
+.ciudad-sec.tres { grid-template-columns: repeat(3, 1fr); }
+.territorio .ciudad-leyenda { flex-wrap: wrap; max-width: calc(100% - 20px); bottom: 40px; }
+@media (max-width: 820px) { .territorio .ciudad-mapa { height: 64vh; } .territorio .ciudad-fuente { font-size: .56rem; } .territorio .ciudad-leyenda { bottom: 48px; } }

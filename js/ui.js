@@ -91,9 +91,11 @@ function htmlSelectorCamara(c) {
 // los mandatos completos de una carrera dan puntos extra de atributos
 function puntosAtrib(c) { return PUNTOS_ATRIB + (c && c.legajoId && typeof puntosExtraLegajo === "function" ? puntosExtraLegajo(legajoPorId(c.legajoId)) : 0); }
 function renderCrear() {
-  UI.cfg = UI.cfg || { nombre: "", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: "presidente", camino: "sumarse", partido: "MNJ", nombrePartido: "", tipoInterna: null, era: "hoy", precampana: 6, legajoId: null };
+  UI.cfg = UI.cfg || { nombre: "", ideo: 45, carisma: 6, oratoria: 6, gestion: 6, negociacion: 6, objetivo: "presidente", camino: "sumarse", partido: "MNJ", nombrePartido: "", tipoInterna: null, era: "hoy", precampana: 6, legajoId: null, inicio: "elecciones" };
   const c = normalizarTerritorio(UI.cfg);
   if (c.precampana == null) c.precampana = 6;
+  if (c.inicio !== "asumir") c.inicio = "elecciones";
+  const asume = c.inicio === "asumir", cargoIni = { presidente: "la presidencia", gobernador: "la gobernación", intendente: "la intendencia", legislador: "la banca" }[c.objetivo];
   const usados = c.carisma + c.oratoria + c.gestion + c.negociacion, maxAtrib = puntosAtrib(c);
   const ideoTxt = c.ideo < 20 ? "Izquierda" : c.ideo < 40 ? "Centroizquierda" : c.ideo < 60 ? "Centro" : c.ideo < 80 ? "Centroderecha" : "Derecha liberal";
   const atr = (k, n, d) => `<div class="attr"><span title="${d}">${n}</span><input type="range" min="1" max="10" value="${c[k]}" data-attr="${k}"><b>${c[k]}</b></div>`;
@@ -138,7 +140,14 @@ function renderCrear() {
       ${c.objetivo === "gobernador" || c.objetivo === "intendente" ? htmlSelectorTerritorio(c) : ""}
       ${c.objetivo === "legislador" ? htmlSelectorCamara(c) : ""}
       <div class="card stack">
-        <h2>4. Tu camino</h2>
+        <h2>4. ¿Cómo empezás?</h2>
+        <div class="opciones" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+          <div class="opcion ${asume ? "" : "sel"}" data-inicio="elecciones"><b>🗳️ Ir a elecciones</b><span class="small muted">Hacés la campaña, peleás la interna y tratás de ganar ${cargoIni}. Podés perder.</span></div>
+          <div class="opcion ${asume ? "sel" : ""}" data-inicio="asumir"><b>🏛️ Asumir directamente</b><span class="small muted">Salteás la campaña: arrancás en el primer mes con ${cargoIni} en tus manos.</span></div>
+        </div>
+      </div>
+      <div class="card stack">
+        <h2>5. ${asume ? "Tu partido" : "Tu camino"}</h2>
         <div class="opciones" style="grid-template-columns:1fr 1fr">
           <div class="opcion ${c.camino === "fundar" ? "sel" : ""}" data-camino="fundar"><b>Fundar un partido propio</b><span class="small muted">Juntar avales, sin estructura, sin plata y sin fiscales. Ideología propia.</span></div>
           <div class="opcion ${c.camino === "sumarse" ? "sel" : ""}" data-camino="sumarse"><b>Sumarte a un partido existente</b><span class="small muted">Estructura, fondos y fiscales, pero hay que ganar la interna.</span></div>
@@ -147,7 +156,7 @@ function renderCrear() {
           <div class="opciones" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
             ${partidos.map(p => { const P = PARTIDOS[p]; return `<div class="opcion ${c.partido === p ? "sel" : ""}" data-partido="${p}" style="border-left:6px solid ${P.color}"><b>${P.nombre}</b><span class="small muted">${P.desc} Interna por defecto: ${P.interna === "dedo" ? "el dedo del líder" : P.interna === "PASO" ? "PASO" : "interna cerrada"}.</span></div>`; }).join("")}
           </div>
-          <div class="campo"><label>Tipo de interna</label>
+          <div class="campo" ${asume ? "hidden" : ""}><label>Tipo de interna</label>
             <select id="iInterna">
               <option value="">La que usa el partido (${PARTIDOS[c.partido].interna === "dedo" ? "dedo" : PARTIDOS[c.partido].interna})</option>
               <option value="PASO" ${c.tipoInterna === "PASO" ? "selected" : ""}>PASO abiertas y obligatorias</option>
@@ -155,16 +164,16 @@ function renderCrear() {
               <option value="dedo" ${c.tipoInterna === "dedo" ? "selected" : ""}>El dedo del líder</option>
             </select></div>`}
       </div>
-      <div class="card stack">
-        <h2>5. ¿Cuándo largás?</h2>
+      ${asume ? "" : `<div class="card stack">
+        <h2>6. ¿Cuándo largás?</h2>
         <p class="small muted">La campaña general dura seis meses y la interna se define al final del segundo. Con precampaña arrancás antes de las PASO o de la interna para instalarte: más tiempo para juntar avales, militantes y conocimiento, mientras los rivales todavía no largaron. Rinde menos que la campaña, repetir el mismo lugar rinde cada vez menos y arrancar muy temprano desgasta.</p>
         <div class="opciones" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">
           ${[[0, "Con la campaña", "Sin precampaña: seis meses en total."], [3, "Tres meses antes", "Precampaña corta, casi sin desgaste."], [6, "Seis meses antes", "Precampaña larga: más votos para traccionar, más desgaste."]].map(([m, n, d]) => `<div class="opcion ${c.precampana === m ? "sel" : ""}" data-pre="${m}"><b>${n}</b><span class="small muted">${d}</span></div>`).join("")}
         </div>
-      </div>
+      </div>`}
       <div class="row" style="justify-content:space-between">
         <button class="sec" id="bVolver">Volver</button>
-        <button id="bEmpezar" ${usados > maxAtrib ? "disabled" : ""}>${c.precampana ? "Largar la precampaña" : "Empezar la campaña"}</button>
+        <button id="bEmpezar" ${usados > maxAtrib ? "disabled" : ""}>${asume ? "Asumir " + cargoIni : c.precampana ? "Largar la precampaña" : "Empezar la campaña"}</button>
       </div>
     </div>`;
   $("#iNombre").oninput = e => c.nombre = e.target.value;
@@ -176,6 +185,7 @@ function renderCrear() {
   document.querySelectorAll("[data-obj]").forEach(el => el.onclick = () => { c.objetivo = el.dataset.obj; renderCrear(); });
   if (c.objetivo === "gobernador" || c.objetivo === "intendente") bindSelectorTerritorio(c, renderCrear);
   document.querySelectorAll("[data-camleg]").forEach(el => el.onclick = () => { c.camaraLeg = el.dataset.camleg; renderCrear(); });
+  document.querySelectorAll("[data-inicio]").forEach(el => el.onclick = () => { c.inicio = el.dataset.inicio; renderCrear(); });
   document.querySelectorAll("[data-camino]").forEach(el => el.onclick = () => { c.camino = el.dataset.camino; renderCrear(); });
   document.querySelectorAll("[data-pre]").forEach(el => el.onclick = () => { c.precampana = +el.dataset.pre; renderCrear(); });
   if (typeof bindCarreras === "function") bindCarreras(c, renderCrear);
@@ -186,7 +196,11 @@ function renderCrear() {
   $("#bEmpezar").onclick = () => {
     if (!c.nombre.trim()) c.nombre = "Julia Montenegro";
     if (c.camino === "fundar" && !c.nombrePartido.trim()) c.nombrePartido = "Movimiento Renovador Federal";
-    iniciarPartida({ ...c });
+    UI.tabGobElegida = UI.tabLocElegida = false;
+    if (asume) {
+      if (!asumirDirecto({ ...c })) { modal(`<h2>No se pudo armar el gobierno</h2><p>Probá de nuevo o elegí ir a elecciones.</p><div class="row" style="justify-content:flex-end"><button id="mOk">Entendido</button></div>`, "aviso"); $("#mOk").onclick = () => { S = null; cerrarModal(); renderCrear(); }; return; }
+      if (typeof autoguardar === "function") autoguardar();
+    } else iniciarPartida({ ...c });
     UI.provSel = PROVINCIAS.slice().sort((a, b) => b.pob - a.pob)[0].id;
     renderJuego();
   };
@@ -397,7 +411,9 @@ function renderGobierno() {
   renderEstado();
   const I = S.ind, yo = S.jugador;
   const pendExp = (S.expedientes || []).filter(e => !e.resuelto).length;
-  const tabs = [["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["obras", `Obras públicas${typeof obrasEst === "function" && S.obrasPub && S.obrasPub.lics.some(licAbierta) ? " (" + S.obrasPub.lics.filter(licAbierta).length + ")" : ""}`], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${typeof pendientesTramite === "function" && pendientesTramite() ? " (" + pendientesTramite() + " pendientes)" : (S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
+  const paisReal = typeof escalaZonas === "function" && escalaZonas() === "presidente";
+  if (paisReal && !UI.tabGobElegida) UI.tabGob = "zonas"; // el mapa real del país es la primera pantalla (js/ui_zonas.js)
+  const tabs = [...(paisReal ? [["zonas", `País${zonEst().sit.length ? " (" + S.zon.sit.length + ")" : ""}`]] : []), ["despacho", `Despacho${pendExp ? " (" + pendExp + ")" : ""}`], ["resumen", "Estadísticas"], ["gabinete", "Jefatura de Gabinete"], ["economia", "Economía"], ["empresas", "Empresas e inversiones"], ["cancilleria", "Cancillería"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["poder", "Factores de poder"], ["presupuesto", "Presupuesto"], ["obras", `Obras públicas${typeof obrasEst === "function" && S.obrasPub && S.obrasPub.lics.some(licAbierta) ? " (" + S.obrasPub.lics.filter(licAbierta).length + ")" : ""}`], ["medidas", "Medidas"], ["congreso", "Congreso y gobernadores"], ["leyes", `Leyes${typeof pendientesTramite === "function" && pendientesTramite() ? " (" + pendientesTramite() + " pendientes)" : (S.leyes && S.leyes.tram.length) ? " (" + S.leyes.tram.length + ")" : ""}`], ["boletin", "Boletín Oficial"], ["justicia", `Justicia${(S.causasJ || []).filter(c => !c.cerrada).length ? " (" + S.causasJ.filter(c => !c.cerrada).length + ")" : ""}`], ["prensa", "Prensa"]];
   const indicadores = [
     ["inflacion", "Inflación mensual", fmt(I.inflacion) + "%", true],
     ["desempleo", "Desempleo", fmt(I.desempleo) + "%", true],
@@ -529,6 +545,7 @@ function renderGobierno() {
     cuerpo = htmlCancilleria() + `<h3 style="margin-top:14px">Otras gestiones</h3><p class="small muted">Alineamiento actual: <b>${S.alineamiento}</b>. Los tratados internacionales los aprueba el Congreso (art. 75 inc. 22).</p>
       <div class="stack">${acc.map(([id, n, d]) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px"><div style="flex:1;min-width:200px"><b>${n}</b><br><span class="small muted">${d}</span></div><button class="sec" data-ext="${id}" ${S.politicaExterior.includes(id) && id !== "islas" ? "disabled" : ""}>Hacer</button></div>`).join("")}</div>`;
   }
+  if (UI.tabGob === "zonas" && paisReal) cuerpo = htmlZonas();
   if (UI.tabGob === "leyes") cuerpo = htmlLeyes();
   if (UI.tabGob === "boletin") cuerpo = htmlBoletin();
   if (UI.tabGob === "gabinete") cuerpo = htmlGabinete();
@@ -538,7 +555,7 @@ function renderGobierno() {
   if (UI.tabGob === "conflictos") cuerpo = htmlConflictos();
   app.innerHTML = `
     <div class="grid gobierno">
-      <div class="card" style="grid-column: span 2">
+      <div class="card" style="min-width:0; grid-column: ${UI.tabGob === "zonas" && paisReal ? "1 / -1" : "span 2"}">
         ${encabezadoPortal(esc(yo.nombre), '<button id="bTrim">Terminar el mes ▸</button>')}
         <div class="tabs portal-nav">${tabs.map(([id, n]) => `<button data-tab="${id}" class="${UI.tabGob === id ? "on" : ""}">${n}</button>`).join("")}</div>
         ${cuerpo}
@@ -549,7 +566,8 @@ function renderGobierno() {
         <div class="log">${S.log.map(l => `<div class="${l.tipo}"><span class="t">${l.sem}</span>${esc(l.txt)}</div>`).join("")}</div>
       </div>
     </div>`;
-  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { UI.tabGob = b.dataset.tab; renderGobierno(); });
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { UI.tabGob = b.dataset.tab; UI.tabGobElegida = true; renderGobierno(); });
+  if (UI.tabGob === "zonas" && paisReal) bindZonas();
   bindLeyes(renderGobierno);
   bindBoletin(renderGobierno);
   bindGestion(renderGobierno);

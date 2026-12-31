@@ -26,6 +26,32 @@ async function sinDesborde(p, donde) {
 
 (async () => {
   const b = await chromium.launch();
+  // asumir directamente: se llega al cargo sin campaña y el mapa real responde al toque
+  for (const [obj, n] of [["gobernador", 17], ["presidente", 24]]) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await ctx.newPage();
+    p.on("pageerror", e => fallas.push(`${obj} mapa: ${e.message}`));
+    await p.goto(URL);
+    await p.evaluate(() => { try { localStorage.setItem(PREF_K, JSON.stringify({ tutorialVisto: true, tutorialGobVisto: true })); } catch (e) { /* */ } });
+    await p.click("#bNueva"); await p.click(`[data-obj="${obj}"]`); await p.click('[data-inicio="asumir"]'); await sinDesborde(p, `${obj} asumir directamente`);
+    await p.click("#bEmpezar"); await p.waitForTimeout(300);
+    for (let i = 0; i < 6; i++) { const q = await p.$("#modal:not(.oculto) .opcion, #modal:not(.oculto) button"); if (!q) break; await q.click(); await p.waitForTimeout(100); }
+    check(await p.isVisible("#zPanel"), `${obj}: al asumir no se ve el mapa`);
+    await p.waitForFunction(() => VZ.mapa || VZ.falla, null, { timeout: 60000 }).catch(() => fallas.push(`${obj}: el mapa no carga`));
+    await p.waitForTimeout(800); await sinDesborde(p, `${obj} mapa`);
+    check(await p.$$eval("#zElegir option", o => o.length) === n + 1, `${obj}: faltan zonas en la lista`);
+    if (await p.evaluate(() => !!VZ.mapa)) {
+      const id = obj === "presidente" ? "chubut" : "d30113"; // lejos de los botones
+      await p.evaluate(() => { S.zon.sit = []; refrescarZonas(); });
+      await p.evaluate(() => document.querySelector("#zHueco").scrollIntoView({ block: "start" })); await p.waitForTimeout(400);
+      const [x, y] = await p.evaluate(id => { const q = VZ.mapa.zonas.find(z => z.id === id), r = VZ.host.getBoundingClientRect(), t = VZ.mapa.pantalla(q.x, q.y); return [r.left + t[0], r.top + t[1]]; }, id);
+      await p.touchscreen.tap(x, y); await p.waitForTimeout(400);
+      check(await p.evaluate(() => VZ.sel) === id, `${obj}: tocar el mapa no elige la zona (${await p.evaluate(() => VZ.sel)})`);
+    } else await p.selectOption("#zElegir", { index: 3 });
+    await p.click('#zPanel [data-z^="visitar"]'); await p.waitForTimeout(100);
+    check(await p.$$eval(".bvoz", v => v.length) === 3, `${obj}: la visita no muestra a los vecinos`);
+    await p.click('#zPanel [data-z="fin"]'); await sinDesborde(p, `${obj} después de visitar`);
+    await ctx.close();
+  }
   for (const C of CARGOS) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const p = await ctx.newPage();
@@ -224,12 +250,12 @@ async function sinDesborde(p, donde) {
       const g = await p.$$(".grupos-nav button");
       await g[g.length - 1].click(); await p.waitForTimeout(100);
       check(await p.evaluate(() => document.querySelector(".grupos-nav button:last-child").classList.contains("on")), `${C.obj} gobierno: el grupo no cambia`);
-      // ninguna pestaña queda fuera de los grupos
+      // ninguna pestaña queda fuera de los grupos (un grupo de una sola pestaña la abre directo, sin mostrar la fila)
       const ids = await p.$$eval(".tabs.portal-nav button", bs => bs.map(b => b.dataset.tab || b.dataset.ltab));
       const vistos = new Set();
       for (let i = 0; i < (await p.$$(".grupos-nav button")).length; i++) {
         await (await p.$$(".grupos-nav button"))[i].click(); await p.waitForTimeout(60);
-        (await p.$$eval(".tabs.portal-nav button", bs => bs.filter(b => b.offsetParent).map(b => b.dataset.tab || b.dataset.ltab))).forEach(x => vistos.add(x));
+        (await p.$$eval(".tabs.portal-nav button", bs => bs.filter(b => b.offsetParent || b.classList.contains("on")).map(b => b.dataset.tab || b.dataset.ltab))).forEach(x => vistos.add(x));
       }
       check(ids.every(x => vistos.has(x)), `${C.obj} gobierno: pestañas inalcanzables: ${ids.filter(x => !vistos.has(x)).join(", ")}`);
     }
