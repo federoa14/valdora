@@ -10,7 +10,7 @@ function anioBase() { return ANIO_BASE[(S && S.cfg && S.cfg.era) || "hoy"] || 20
 // el mandato arranca en diciembre (como en la Argentina desde 1983): mes 1 = diciembre del año base
 function anioDeMes(m) { return anioBase() + Math.floor(((m || 1) - 1 + 11) / 12); }
 const MESES_NOM = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-function fechaDeMes(m) { const i = ((m || 1) - 1 + 11) % 12; return `${MESES_NOM[i]} de ${anioDeMes(m)}`; }
+function fechaDeMes(m) { const r = typeof fechaMandato === "function" ? fechaMandato(m || 1) : ""; if (r) return r.replace(" ", " de "); const i = ((m || 1) - 1 + 11) % 12; return `${MESES_NOM[i]} de ${anioDeMes(m)}`; }
 
 const NUM_INICIAL = { decreto: 14, dnu: 1, resolucion: 31, ley: 27801, leyp: 10512, ordenanza: 18204 };
 function boletin() { if (!S.boletin) S.boletin = { items: [], num: { ...NUM_INICIAL } }; return S.boletin; }

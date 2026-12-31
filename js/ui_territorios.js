@@ -119,6 +119,9 @@ function htmlSelectorTerritorio(c) {
   const filtro = esProv && !unica ? (UI.terrFiltro || "todas") : "todas";
   let vis = lista.filter(x => filtro === "todas" || (filtro === "bi" ? x.T.L.tipo === "bi" : filtro === "uni" ? x.T.L.tipo === "uni" : filtro === "propia" ? x.d.afin >= 45 : true));
   vis.sort(orden === "facil" ? (a, b) => a.d.total - b.d.total : orden === "dificil" ? (a, b) => b.d.total - a.d.total : orden === "pob" ? (a, b) => b.T.pobAbs - a.T.pobAbs : (a, b) => a.T.nombre.localeCompare(b.T.nombre));
+  // las ciudades con mapa real van primero
+  const esReal = x => !esProv && typeof GEO_REALES !== "undefined" && !!GEO_REALES[x.T.id];
+  vis = [...vis.filter(esReal), ...vis.filter(x => !esReal(x))];
   const sel = lista.find(x => x.T.id === selId) || lista[0];
   const yo = familiaJugador(c);
   return `<div class="card stack">
@@ -135,7 +138,7 @@ function htmlSelectorTerritorio(c) {
       ${esProv ? `<div class="tabs terr-filtros">${[["todas", "Todas"], ["uni", "Unicamerales"], ["bi", "Bicamerales"], ["propia", "Con mayoría de tu partido"]].map(([k, n]) => `<button class="${filtro === k ? "on" : ""}" data-terrf="${k}">${n}</button>`).join("")}</div>` : ""}
     </div>
     <div class="terr-grilla">${vis.map(({ T, d }) => `<button class="opcion terr-op ${T.id === selId ? "sel" : ""}" data-terr="${T.id}" style="border-left:5px solid ${COLOR_DIF[d.etiqueta]}">
-        <b>${esc(esProv ? T.nombre.replace("Ciudad Autónoma de Buenos Aires", "CABA") : T.nombre)}</b>
+        <b>${esc(esProv ? T.nombre.replace("Ciudad Autónoma de Buenos Aires", "CABA") : T.nombre)}${esReal({ T }) ? ' <span class="chip-real">Mapa real en 3D</span>' : ""}</b>
         <span class="small muted">${d.etiqueta} (${d.total}) · ${T.L.tipo === "bi" ? `${T.L.dip}+${T.L.sen} bancas` : `${T.L.dip} bancas`}${esProv || SOLO_ENTRE_RIOS ? "" : " · " + esc(T.prov)}</span>
         <span class="small muted">Tu partido ≈${d.afin}% · ${T.P.dep}% de plata de afuera</span></button>`).join("") || '<p class="small muted">Ninguna coincide con el filtro.</p>'}</div>`}
   </div>`;

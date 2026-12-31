@@ -61,8 +61,12 @@ function renderGobiernoLocal() {
   const pend = S.expedientesLocal.filter(e => !e.resuelto).length;
   const tabs = [["despacho", `Despacho${pend ? " (" + pend + ")" : ""}`], ["resumen", "Estadísticas"], ["finanzas", "Finanzas"], ["presupuesto", "Presupuesto"], ["obras", `Obras públicas${typeof obrasEst === "function" && S.obrasPub && S.obrasPub.lics.some(licAbierta) ? " (" + S.obrasPub.lics.filter(licAbierta).length + ")" : ""}`], ["leg", gob ? "Legislatura" : "Concejo Deliberante"], ["leyes", `${gob ? "Leyes" : "Ordenanzas"}${typeof pendientesTramite === "function" && pendientesTramite() ? " (" + pendientesTramite() + ")" : ""}`], ["boletin", "Boletín Oficial"], ["conflictos", `Conflictos${conflictosActivos().length ? " (" + conflictosActivos().length + ")" : ""}`], ["nacion", `${gob ? "Gestiones ante la Nación" : "Gestiones ante la provincia"}${typeof pendientesRelLocal === "function" && pendientesRelLocal() ? " (" + pendientesRelLocal() + ")" : ""}`], ["territorio", gob ? "Ficha de la provincia" : "Ficha del municipio"]];
   const P = S.presidente;
+  const ciudadReal = typeof barriosActivos === "function" && barriosActivos();
+  if (ciudadReal) tabs.unshift(["ciudad", `Ciudad${S.bar.recl.length ? " (" + S.bar.recl.length + ")" : ""}`]);
+  if (!UI.tabLocElegida || (UI.tabLoc === "ciudad" && !ciudadReal)) UI.tabLoc = ciudadReal ? "ciudad" : "despacho";
   let cuerpo = "";
-  if (UI.tabLoc === "despacho") {
+  if (UI.tabLoc === "ciudad") cuerpo = htmlCiudad();
+  else if (UI.tabLoc === "despacho") {
     cuerpo = `<p class="small muted">Lo que llega a tu escritorio este mes. La plata depende de la coparticipación y de la Nación: no podés emitir ni fijar el tipo de cambio. Lo que no decidas se agrava.</p>
       <div class="stack">${S.expedientesLocal.map((e, i) => {
         const d = DILEMAS_LOCAL[S.cfg.objetivo].find(x => x.id === e.id);
@@ -110,7 +114,8 @@ function renderGobiernoLocal() {
       <div>${cuerpo}</div>
     </div>
     <div class="card"><h3>Registro</h3><div class="log">${S.log.slice(0, 10).map(l => `<div class="${l.tipo}"><span class="t">${l.sem}</span>${esc(l.txt)}</div>`).join("")}</div></div>`;
-  document.querySelectorAll("[data-ltab]").forEach(b => b.onclick = () => { UI.tabLoc = b.dataset.ltab; renderGobiernoLocal(); });
+  document.querySelectorAll("[data-ltab]").forEach(b => b.onclick = () => { UI.tabLoc = b.dataset.ltab; UI.tabLocElegida = true; renderGobiernoLocal(); });
+  if (UI.tabLoc === "ciudad") bindCiudad();
   bindBoletin(renderGobiernoLocal);
   bindGestion(renderGobiernoLocal);
   bindLeyes(renderGobiernoLocal);

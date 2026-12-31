@@ -231,3 +231,12 @@ Documento de diseño: https://claude.ai/artifact/2W7cuhDDo71UUFCJoaj9xx
 - [x] `tests/cerebro.js` en npm test: 248 frases con tasa de comprensión (mínimo 95%) y ejecución de opciones
 - [x] Enchufe opcional de IA apagado (`js/ui_ia.js`, `ia/proxy-worker.js`, `ia/LEEME.md`): sin claves en el juego, la IA solo elige intenciones del catálogo
 
+
+## Etapa 32: v0.32 — La ciudad por dentro (intendencia)
+- [x] Mapa 3D con calles y construcciones reales de Gualeguaychú, Concepción del Uruguay y Concordia (`tools/ciudades/`, `js/ciudad_*.js`, `js/geo_reales.js`, `js/ui_mapa3d.js`), con noche, capas y respaldo plano si no hay WebGL2
+- [x] `js/barrios.js`: seis servicios por barrio, recorridas con vecinos, reclamos, urgencias basadas en noticias de 2026, innovación, equipo, concejales, promesas y entrevista
+- [x] `js/comercio.js`: impuestos, programas, controles, aperturas y cierres de comercios; turismo con temporadas y fiestas
+- [x] `js/ui_barrios.js`: pantalla «Ciudad», primera pestaña de la intendencia, en computadora y celular
+- [x] Partidas viejas: suman barrios y comercios al cargarse
+- [x] `tests/barrios.js` en npm test
+- [ ] Llevar la misma mirada a la provincia y a la Nación
