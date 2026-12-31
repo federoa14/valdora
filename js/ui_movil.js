@@ -247,7 +247,7 @@ function renderMapaMovil() {
 // en el celular se muestran 4 grupos y, debajo, sólo las pestañas del grupo activo.
 const GRUPOS_PESTANAS = {
   tab: [["Despacho", ["despacho", "resumen", "boletin", "prensa"]], ["Economía", ["economia", "presupuesto", "obras", "gabinete", "medidas"]], ["Política", ["congreso", "leyes", "poder", "conflictos"]], ["Estado", ["justicia", "cancilleria"]]],
-  ltab: [["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["finanzas", "presupuesto", "obras", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
+  ltab: [["Ciudad", ["ciudad"]], ["Despacho", ["despacho", "resumen", "boletin"]], ["Caja", ["finanzas", "presupuesto", "obras", "nacion"]], ["Política", ["leg", "leyes", "conflictos"]], ["Territorio", ["territorio"]]],
 };
 function agruparPestanas() {
   app.querySelectorAll(".grupos-nav").forEach(g => g.remove());
@@ -266,12 +266,14 @@ function agruparPestanas() {
     const id = b.dataset[clave];
     if (grupos.some(g => g[1].includes(id))) return;
     const txt = id + " " + b.textContent;
-    const destino = ECO_RE.test(txt) ? grupos[1] : grupos[grupos.length - 1];
+    const destino = ECO_RE.test(txt) ? grupos.find(g => /Caja|Economía/.test(g[0])) || grupos[1] : grupos[grupos.length - 1];
     destino[1].push(id);
   });
   const activa = (btns.find(b => b.classList.contains("on")) || btns[0]).dataset[clave];
+  for (let i = grupos.length - 1; i >= 0; i--) if (!grupos[i][1].some(id => btns.some(b => b.dataset[clave] === id))) grupos.splice(i, 1);
   const gAct = grupos.find(g => g[1].includes(activa)) || grupos[0];
   btns.forEach(b => b.classList.toggle("bm-oculta", !gAct[1].includes(b.dataset[clave])));
+  nav.classList.toggle("una-sola", gAct[1].includes("ciudad") && btns.filter(b => !b.classList.contains("bm-oculta")).length < 2);
   const avisos = ids => btns.filter(b => ids.includes(b.dataset[clave]) && /\(/.test(b.textContent)).length;
   const gn = document.createElement("div");
   gn.className = "tabs grupos-nav";

@@ -793,3 +793,51 @@ button.linkish { background: none; color: var(--accent); padding: 0; font-weight
   .inv-ft { display: block; font-size: .72rem; }
   .inv-clima { flex-direction: row; gap: 8px; width: 100%; justify-content: center; }
 }
+
+/* ---------- Ciudad por barrios (intendencia) ---------- */
+.ciudad { display: grid; grid-template-columns: minmax(0, 1fr) 384px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; height: max(540px, calc(100vh - 310px)); background: var(--bg2); }
+.ciudad-mapa { position: relative; min-width: 0; background: #b8d0e4; overflow: hidden; }
+.ciudad-hueco, .ciudad-host { position: absolute; inset: 0; }
+.m3d-gl, .m3d-txt, .m3d-pines { position: absolute; left: 0; top: 0; }
+.m3d-gl { touch-action: none; cursor: grab; } .m3d-gl.agarra { cursor: grabbing; } .m3d-gl:focus-visible { outline: 3px solid var(--sel); outline-offset: -3px; }
+.m3d-txt, .m3d-pines { pointer-events: none; }
+.ciudad-carga { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: #0b1a33; font-family: var(--serif); font-size: 1.15rem; padding: 20px; text-align: center; }
+.ciudad-plano { width: 100%; height: 100%; background: var(--bg2); } .ciudad-plano .prov { cursor: pointer; } .ciudad-plano .prov.sel { stroke: var(--sel); stroke-width: 3px; }
+.m3d-pines .pin { position: absolute; left: 0; top: 0; pointer-events: auto; width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50% 50% 50% 4px; background: #fff; border: 2px solid #0b1a33; box-shadow: 0 3px 8px rgba(0,0,0,.4); font-size: 17px; line-height: 1; display: grid; place-items: center; }
+.m3d-pines .pin.urg { background: #ffd9d3; border-color: #b3261e; width: 46px; height: 46px; font-size: 23px; z-index: 2; }
+.m3d-pines .pin.obra { border-radius: 8px; background: #ffe7ad; } .m3d-pines .pin.fiesta { border-radius: 50%; background: #f3dcff; }
+.ciudad-capas { position: absolute; left: 10px; top: 10px; right: 62px; display: flex; gap: 4px; flex-wrap: wrap; }
+.ciudad-capas button, .ciudad-mandos button { background: rgba(11,26,51,.9); color: #e4ebf5; border: 1px solid rgba(255,255,255,.16); font-weight: 500; padding: 6px 11px; border-radius: 8px; font-size: .84rem; min-height: 34px; }
+.ciudad-capas button[aria-pressed=true], .ciudad-mandos button[aria-pressed=true] { background: #ffd34d; color: #0b1a33; border-color: #ffd34d; font-weight: 700; }
+.ciudad-mandos { position: absolute; right: 10px; top: 10px; display: grid; gap: 5px; } .ciudad-mandos button { width: 42px; height: 42px; padding: 0; font-size: 1.15rem; }
+.ciudad-leyenda { position: absolute; left: 10px; bottom: 26px; background: rgba(11,26,51,.9); color: #e4ebf5; border-radius: 8px; padding: 5px 10px; font-size: .8rem; display: flex; gap: 7px; align-items: center; } .ciudad-leyenda:empty { display: none; }
+.ciudad-leyenda i { width: 110px; height: 9px; border-radius: 5px; background: linear-gradient(90deg, rgb(184,41,46), rgb(237,122,56) 35%, rgb(245,214,115) 55%, rgb(115,181,212) 75%, rgb(33,102,184)); }
+.ciudad-fuente { position: absolute; left: 0; bottom: 0; background: rgba(255,255,255,.82); color: #1b2a41; font-size: .66rem; padding: 2px 7px; border-radius: 0 6px 0 0; max-width: 100%; pointer-events: none; }
+.ciudad-lado { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: var(--panel); }
+.ciudad-sec { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); flex: none; }
+.ciudad-sec button { background: none; color: var(--muted); border-radius: 0; font-weight: 500; font-size: .74rem; padding: 8px 2px 7px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; border-bottom: 3px solid transparent; }
+.ciudad-sec button span { font-size: 1.15rem; } .ciudad-sec button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--gold); background: rgba(201,165,76,.1); }
+.ciudad-n { position: absolute; top: 4px; right: 16%; background: #c9372c; color: #fff; border-radius: 9px; font-size: .68rem; padding: 0 5px; min-width: 17px; text-align: center; }
+.ciudad-aviso p { margin: 0; padding: 10px 14px; font-size: .9rem; border-left: 4px solid var(--accent); background: var(--panel2); } .ciudad-aviso p.bueno { border-color: var(--good); } .ciudad-aviso p.malo { border-color: var(--bad); } .ciudad-aviso p.aviso { border-color: var(--warn); }
+.ciudad-panel { overflow: auto; padding: 14px; flex: 1; min-height: 0; } .ciudad-panel h3 { margin: 14px 0 4px; } .ciudad-panel h4 { margin: 14px 0 6px; } .ciudad-panel > h3:first-child, .ciudad-panel article h3 { margin-top: 4px; }
+.ciudad-panel p { margin: 4px 0 8px; } .ciudad-panel .link { background: none; color: #8fbcff; padding: 4px 0; min-height: 0; font-weight: 500; text-decoration: underline; text-align: left; font-size: .86rem; }
+.bopc { width: 100%; margin: 6px 0; display: block; } .bopc:disabled { opacity: .55; } .bopc .small { display: block; margin-top: 2px; } .bopc.fuerte { background: var(--accent); border-color: var(--accent); color: #fff; } .bopc.fuerte .muted { color: #e3edff; }
+.bsel { display: flex; gap: 8px; align-items: center; font-size: .86rem; color: var(--muted); } .bsel select { flex: 1; min-width: 0; }
+.blista { display: grid; gap: 4px; } .blista button { display: grid; grid-template-columns: 1fr auto; text-align: left; background: var(--panel2); color: var(--ink); font-weight: 400; border: 1px solid var(--line); padding: 8px 10px; gap: 0 8px; } .blista .bhumor { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: .8rem; border-left: 4px solid; padding-left: 7px; }
+.bserv { display: grid; grid-template-columns: 1fr auto; font-size: .88rem; margin: 8px 0; gap: 3px 8px; } .bserv-v { color: var(--muted); font-variant-numeric: tabular-nums; } .bserv-b { grid-column: 1 / -1; height: 7px; background: var(--chip); border-radius: 4px; overflow: hidden; } .bserv-b i { display: block; height: 100%; } .bserv-o { grid-column: 1 / -1; color: var(--warn); }
+.baviso { background: var(--panel2); border-left: 4px solid var(--warn); padding: 7px 10px; font-size: .88rem; } .baviso.malo { border-color: var(--bad); }
+.bchips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .bchips button { background: var(--chip); color: var(--ink); font-weight: 500; font-size: .83rem; padding: 6px 10px; } .bchips button[aria-pressed=true] { background: var(--gold); color: #14100a; }
+.brecl { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; background: var(--panel2); } .brecl.urgente { border-color: var(--bad); } .brecl.foco { outline: 2px solid var(--sel); }
+.bnum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; } .bnum div { border-top: 2px solid var(--gold); padding-top: 5px; } .bnum b { display: block; font-size: 1.2rem; font-variant-numeric: tabular-nums; } .bnum span { font-size: .75rem; color: var(--muted); display: block; line-height: 1.25; }
+.bimp { padding: 9px 0; border-bottom: 1px solid var(--line); } .bimp .small { display: block; } .bimp-c { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; margin-top: 6px; } .bimp-c button { padding: 4px; font-size: 1.1rem; }
+.btemp { display: flex; align-items: flex-end; gap: 3px; height: 66px; margin: 8px 0; } .btemp div { flex: 1; text-align: center; font-size: .7rem; color: var(--muted); } .btemp i { display: block; background: var(--line); border-radius: 3px 3px 0 0; } .btemp .hoy { color: var(--ink); font-weight: 700; } .btemp .hoy i { background: var(--gold); }
+.bpers { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); } .bpers > svg { flex: none; } .bpers div > span { display: block; } .bpers-a { display: flex !important; gap: 14px; } .bvoz { margin-bottom: 14px; } .bvoz .bpers { border: 0; padding-bottom: 2px; } .bvoz blockquote { margin: 4px 0 6px; padding: 8px 12px; background: var(--panel2); border-radius: 4px 12px 12px 12px; font-family: var(--serif); }
+.bhecho { border-left: 4px solid var(--good); background: var(--panel2); padding: 8px 12px; margin: 6px 0; } .bhecho.no { border-color: var(--warn); } .bhecho span { display: block; }
+.bconc > button { width: 100%; display: grid; grid-template-columns: 12px 1fr auto; gap: 0 8px; text-align: left; background: none; color: var(--ink); font-weight: 400; border-bottom: 1px solid var(--line); border-radius: 0; padding: 8px 2px; align-items: center; } .bconc i { width: 10px; height: 10px; border-radius: 50%; grid-row: 1 / span 2; } .bconc .muted { grid-column: 2; } .bconc > button .small:last-child { grid-column: 3; grid-row: 1 / span 2; } .bconc-a { padding: 2px 0 8px 14px; }
+@media (max-width: 900px) {
+  .ciudad { display: block; height: auto; border-radius: 10px; } .ciudad-mapa { height: 56vh; min-height: 320px; } .ciudad-lado { border-left: 0; border-top: 1px solid var(--line); }
+  .ciudad-panel { overflow: visible; } .ciudad-capas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; right: 60px; } .ciudad-capas button { white-space: nowrap; flex: none; min-height: 40px; } .m3d-pines .pin { width: 40px; height: 40px; min-height: 0; } .ciudad-mandos [data-cam=giro] { display: none; }
+  .tabs.portal-nav.una-sola { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .m3d-pines .pin.urg span { animation: pinUrg 1.3s ease-in-out infinite; } @keyframes pinUrg { 50% { transform: scale(1.18); } } }
+.chip-real { display: inline-block; align-self: flex-start; justify-self: start; width: max-content; background: var(--gold); color: #14100a; border-radius: 5px; font-size: .7rem; font-weight: 700; padding: 1px 6px; vertical-align: 2px; }
